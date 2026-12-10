@@ -1,0 +1,14 @@
+; Engine configuration file.
+; Development host for the OpenUI Godot renderer: addon, demo and tests.
+
+config_version=5
+
+[application]
+
+config/name="OpenUI Godot"
+config/description="Native OpenUI Lang renderer for Godot (development project)"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/openui/plugin.cfg")

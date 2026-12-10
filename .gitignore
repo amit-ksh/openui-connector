@@ -1,0 +1,10 @@
+# Godot
+godot/.godot/
+*.tmp
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+# Local secrets
+.env
+*.key
