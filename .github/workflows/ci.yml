@@ -80,3 +80,29 @@ jobs:
             dist/*.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
+
+  blender-core:
+    name: Blender host core (Python 3.11 and 3.13)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Conformance, prompt and net tests (no bpy)
+        run: bash blender/tools/test.sh --no-blender
+
+  powershell:
+    name: PowerShell host (Windows PowerShell 5.1 and PowerShell 7)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows PowerShell 5.1
+        shell: powershell
+        run: powershell -NoProfile -File powershell\tools\test.ps1; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: PowerShell 7
+        shell: pwsh
+        run: pwsh -NoProfile -File powershell\tools\test.ps1; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
