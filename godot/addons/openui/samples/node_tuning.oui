@@ -1,0 +1,17 @@
+$rot = [0]
+$scale = [1]
+$tint = "#ffffff"
+sel = Query("get_selection", {}, {count: 0, nodes: [{name: "(nothing selected)", class: "", path: ".", props: {}}]})
+root = Stack([title, panel, apply_row, done])
+title = TextContent("Tune " + sel.nodes[0].name + " (" + sel.nodes[0].class + ")", "large-heavy")
+panel = Card([CardHeader("Transform and look", "Applied to the selected node with undo support"), form])
+form = Form("node_tuning", Buttons([]), [rotField, scaleField, tintField])
+rotField = FormControl("Rotation (degrees)", Slider("rot", "continuous", -180, 180, 1, [0], "Rotation", null, $rot))
+scaleField = FormControl("Uniform scale", Slider("scale", "continuous", 0.1, 4, 0.1, [1], "Scale", null, $scale))
+tintField = FormControl("Tint (hex colour)", Input("tint", "#ffffff", "text", null, $tint))
+setRot = Mutation("set_node_property", {path: sel.nodes[0].path, property: "rotation_degrees", value: $rot[0]})
+setScale = Mutation("set_node_property", {path: sel.nodes[0].path, property: "scale", value: $scale[0]})
+setTint = Mutation("set_node_property", {path: sel.nodes[0].path, property: "modulate", value: $tint})
+apply = Button("Apply to node", Action([@Run(setRot), @Run(setScale), @Run(setTint)]), "primary")
+apply_row = Buttons([apply])
+done = setTint.status == "success" ? Callout("success", "Applied", "Press Ctrl+Z in the editor to undo.") : null
