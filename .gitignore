@@ -13,3 +13,7 @@ __pycache__/
 *.pyc
 .env.*
 !.env.example
+
+# Demo video tooling stays local
+tools/video/
+blender/demo/
