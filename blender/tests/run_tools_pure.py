@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common  # noqa: E402
 from _common import finish
 
-from openui_blender import conversation, tools_core as tc  # noqa: E402
+from openui_blender import assets_core as ac, conversation, tools_core as tc  # noqa: E402
 from openui_blender.core.query_manager import Pending, ToolError  # noqa: E402
 from openui_blender.net.replay import ReplayClient  # noqa: E402
 from openui_blender.render import draw, session as S, view  # noqa: E402
@@ -258,8 +258,175 @@ def test_session_and_draw():
     check("online needs a key", not s5.generate("hi") and s5.status[1] == "error")
 
 
+class AssetBackend(FakeBackend):
+    def __init__(self):
+        super().__init__()
+        self.built = []
+        self.can_create = ""
+
+    def check_create(self):
+        return self.can_create
+
+    def create_assets(self, tool, params):
+        n = ac.object_count(tool, params)
+        self.built.append((tool, params))
+        return {"objects": ["OUI_%s_%d" % (tool, i) for i in range(n)], "collection": ac.COLLECTION}
+
+
+def _mesh_ok(name, o):
+    m = o["mesh"]
+    nv = len(m["verts"])
+    good = nv > 3 and len(m["faces"]) == len(m["mat"])
+    good = good and all(len(f) >= 3 and len(set(f)) == len(f) and all(0 <= i < nv for i in f) for f in m["faces"])
+    good = good and all(0 <= mi < len(o["materials"]) for mi in m["mat"])
+    good = good and all(all(map(lambda c: c == c and abs(c) < 1e4, v)) for v in m["verts"])
+    check("%s: valid indices, materials and finite coordinates" % name, good)
+    area_ok = all(sum(abs(c) for c in ac._normal(m["verts"], f)) > 1e-9 for f in m["faces"])
+    check("%s: no degenerate faces" % name, area_ok)
+
+
+def _outward_ok(name, m):
+    """Every face of a convex piece points away from the piece's centre."""
+    bad = 0
+    n = len(m["verts"])
+    c = [sum(v[i] for v in m["verts"]) / n for i in range(3)]
+    for f in m["faces"]:
+        nx, ny, nz = ac._normal(m["verts"], f)
+        fc = [sum(m["verts"][i][k] for i in f) / len(f) - c[k] for k in range(3)]
+        if nx * fc[0] + ny * fc[1] + nz * fc[2] < 0:
+            bad += 1
+    check("%s: faces wound outward" % name, bad == 0, str(bad))
+
+
+def test_assets():
+    N = ac.normalize
+    p, notes, err = N("build_house", {})
+    check("house defaults", err == "" and p["width"] == 8.0 and p["floors"] == 2 and p["roof"] == "gable" and p["door"] is True and not notes, str(p))
+    p, notes, err = N("build_house", {"width": 99, "floors": 9, "roof_pitch": -5, "windows_per_floor": 3.6, "location": [1, 2, 3000]})
+    check("numbers are clamped and reported", err == "" and p["width"] == 16.0 and p["floors"] == 3 and p["roof_pitch"] == 10.0
+          and p["windows_per_floor"] == 4 and p["location"] == [1.0, 2.0, 200.0] and len(notes) == 4, str(notes))
+    for bad, frag in (({"roof": "dome"}, "gable"), ({"wall_color": "red"}, "colour"), ({"width": "wide"}, "number"), ({"door": "maybe"}, "true"),
+                      ({"name": "a/b"}, "letters"), ({"name": ""}, "letters"), ({"location": [1, 2]}, "[x, y, z]"), ({"location": "x"}, "[x, y, z]"),
+                      ({"floors": True}, "number"), ({"width": float("nan")}, "number")):
+        _, _, err = N("build_house", bad)
+        check("house rejects %s" % bad, err != "" and frag in err, err)
+    check("enum is forgiving about case", N("build_house", {"roof": " Hip "})[0]["roof"] == "hip")
+    check("string numbers and booleans", N("build_house", {"width": "9", "door": "false"})[0]["width"] == 9.0 and N("build_house", {"door": "false"})[0]["door"] is False)
+    _, notes, _ = N("build_house", {"bogus": 1})
+    check("unknown arguments are ignored with a note", any("bogus" in n for n in notes))
+    check("arguments must be an object", N("build_house", [1])[2] != "" and N("nope", {})[2] != "")
+    _, _, err = N("build_props", {})
+    check("props need a kind", "kind" in err and "crate" in err, err)
+    check("props kinds are the documented six", ac.PROP_KINDS == ["crate", "barrel", "lamp_post", "bench", "fence", "rock"])
+    p, notes, err = N("build_props", {"kind": "crate", "count": 500, "spacing": 0.01, "seed": -3})
+    check("props count/spacing/seed clamped", p["count"] == 40 and p["spacing"] == 0.3 and p["seed"] == 0 and len(notes) == 3)
+    p, _, err = N("add_primitive", {"kind": "cube", "scale": 2, "rotation": [0, 0, 90]})
+    check("primitive scale number is uniform", err == "" and p["scale"] == [2.0, 2.0, 2.0] and p["rotation"] == [0.0, 0.0, 90.0], err)
+    check("primitive scale clamped", N("add_primitive", {"kind": "cube", "scale": [0, 1000, 1]})[0]["scale"] == [0.01, 50.0, 1.0])
+    check("hex forms", ac.parse_hex("#E07A3F") == "#e07a3f" and ac.parse_hex("0f0") == "#00ff00" and ac.parse_hex("#12345") is None and ac.parse_hex(5) is None)
+    check("every tool has a schema and an example", all(("Mutation(\"%s\"" % t["name"]) in t["description"] for t in ac.tool_specs()))
+    check("descriptions name units and ranges", "metres" in ac.tool_specs()[0]["description"] and "3..16" in ac.tool_specs()[0]["description"]
+          and "1..40" in ac.tool_specs()[1]["description"])
+
+    # geometry
+    house = ac.plan_house(N("build_house", {})[0])["objects"][0]
+    _mesh_ok("house", house)
+    lo, hi = ac.bounds(house["mesh"])
+    check("house footprint and height", abs(lo[2]) < 1e-6 and 7.0 < hi[2] < 10.5 and hi[0] - lo[0] > 8.0, str((lo, hi)))
+    check("house uses six materials", len(house["materials"]) == 6 and set(house["mesh"]["mat"]) == set(range(6)))
+    heights = {}
+    for roof in ("gable", "hip", "flat"):
+        for fl in (1, 2, 3):
+            h = ac.plan_house(N("build_house", {"roof": roof, "floors": fl})[0])["objects"][0]
+            _mesh_ok("house %s %d" % (roof, fl), h)
+            heights[(roof, fl)] = ac.bounds(h["mesh"])[1][2]
+    check("more floors are taller", heights[("gable", 1)] < heights[("gable", 2)] < heights[("gable", 3)])
+    check("flat roof is lowest", heights[("flat", 2)] < heights[("hip", 2)] <= heights[("gable", 2)] + 1e-9, str(heights))
+    nw = lambda **kw: len(ac.plan_house(N("build_house", kw)[0])["objects"][0]["mesh"]["faces"])
+    check("windows, door and chimney add geometry", nw(windows_per_floor=0, door=False, chimney=False) < nw(windows_per_floor=0, door=False, chimney=True)
+          < nw(windows_per_floor=0, door=True, chimney=True) < nw(windows_per_floor=4, door=True, chimney=True))
+    deep = ac.plan_house(N("build_house", {"width": 4, "depth": 12})[0])["objects"][0]
+    check("ridge follows the longer side", ac.bounds(deep["mesh"])[1][1] > 6.0)
+    check("house colours and placement", house["materials"][0]["color"] == "#e8dcc4" and house["materials"][1]["color"] == "#8a3b2e"
+          and ac.plan_house(N("build_house", {"location": [5, 6, 7], "rotation": 90, "name": "My House"})[0])["objects"][0]["name"] == "OUI_My House")
+    for nm, m in (("box", ac.box(0, 0, 0, 1, 2, 3)), ("cylinder", ac.cylinder(1, 2)), ("cone", ac.lathe([(1, 0), (0, 1)], 8)),
+                  ("uv sphere", ac.uv_sphere(1)), ("ico sphere", ac.ico_sphere(1, 2)), ("gable", ac.roof_mesh("gable", 8, 6, 35, 3, 0)[0]),
+                  ("hip", ac.roof_mesh("hip", 8, 6, 35, 3, 0)[0])):
+        _outward_ok(nm, m)
+    check("ico sphere subdivision counts", len(ac.ico_sphere(1, 0)["faces"]) == 20 and len(ac.ico_sphere(1, 2)["faces"]) == 320)
+
+    for kind in ac.PROP_KINDS:
+        pl = ac.plan_props(N("build_props", {"kind": kind, "count": 3})[0])
+        check("%s: three objects named OUI_" % kind, len(pl["objects"]) == 3 and all(o["name"].startswith("OUI_") for o in pl["objects"]))
+        _mesh_ok(kind, pl["objects"][0])
+        lo, hi = ac.bounds(pl["objects"][0]["mesh"])
+        check("%s sits on the ground and is human sized" % kind, -0.03 <= lo[2] <= 0.03 and 0.3 < hi[2] < 4.2, str((lo, hi)))
+    check("barrel and lamp use smooth shading", ac.plan_props(N("build_props", {"kind": "barrel"})[0])["objects"][0]["smooth"])
+    a = ac.plan_props(N("build_props", {"kind": "rock", "count": 2, "seed": 5})[0])
+    b = ac.plan_props(N("build_props", {"kind": "rock", "count": 2, "seed": 5})[0])
+    c = ac.plan_props(N("build_props", {"kind": "rock", "count": 2, "seed": 6})[0])
+    check("same seed, same rocks", a == b)
+    check("different seed, different rocks", a["objects"][0]["mesh"] != c["objects"][0]["mesh"])
+    check("rocks differ from each other", a["objects"][0]["mesh"]["verts"] != a["objects"][1]["mesh"]["verts"])
+    xs = [o["location"][0] for o in ac.plan_props(N("build_props", {"kind": "crate", "count": 5, "spacing": 2, "location": [10, 0, 0]})[0])["objects"]]
+    check("row is centred on the location", xs == [6.0, 8.0, 10.0, 12.0, 14.0], str(xs))
+    pos = ac.layout(12, 1.0, "crate")
+    check("big counts become a grid", len({y for _, y in pos}) > 1 and len(set(pos)) == 12)
+    fence = ac.plan_props(N("build_props", {"kind": "fence", "count": 4, "spacing": 2})[0])["objects"]
+    check("fence segments touch in a row", [o["location"][0] for o in fence] == [-3.0, -1.0, 1.0, 3.0])
+    rot = ac.plan_props(N("build_props", {"kind": "crate", "count": 2, "spacing": 2, "rotation": 90})[0])["objects"]
+    check("layout rotation turns the row", abs(rot[0]["location"][0]) < 1e-9 and abs(rot[0]["location"][1] + 1.0) < 1e-9)
+    check("colour override", ac.plan_props(N("build_props", {"kind": "crate", "color": "#112233"})[0])["objects"][0]["materials"][0]["color"] == "#112233")
+    for k in ac.PRIM_KINDS:
+        o = ac.plan_primitive(N("add_primitive", {"kind": k})[0])["objects"][0]
+        _mesh_ok("primitive " + k, o)
+        check("primitive %s is about 1 m" % k, 0.5 <= max(ac.bounds(o["mesh"])[1][i] - ac.bounds(o["mesh"])[0][i] for i in range(3)) <= 1.1)
+
+    # through HostTools: confirmation, caps, refusals
+    be = AssetBackend()
+    t = tc.HostTools(be)
+    asked = []
+    t.confirm = lambda text: (asked.append(text), _resolved(True))[1]
+    r = t.create_assets("build_house", {"width": 99})
+    check("house built after confirmation, clamp reported", isinstance(r, Pending) and r.value["ok"] and r.value["objects"] and r.value["notes"] and len(asked) == 1, str(getattr(r, "value", r)))
+    check("popup text names the build", "Build house" in asked[0] and "16" in asked[0], asked[0])
+    r = t.create_assets("build_props", {"kind": "crate", "count": 5})
+    check("second build needs no popup", isinstance(r, dict) and r["ok"] and len(r["objects"]) == 5 and len(asked) == 1, str(r))
+    check("tool map has the asset tools", {"build_house", "build_props", "add_primitive"} <= set(t.tool_map()))
+    r = t.tool_map()["build_props"]({"kind": "ghost"})
+    check("bad kind is a tool error", isinstance(r, tc.ToolError) and "crate" in r.message, str(getattr(r, "message", r)))
+    t2 = tc.HostTools(AssetBackend())
+    t2.confirm = lambda text: _resolved(True)
+    t2.create_assets("build_props", {"kind": "rock", "count": 40})
+    for _ in range(9):
+        t2.create_assets("build_props", {"kind": "rock", "count": 40})
+    r = t2.create_assets("build_props", {"kind": "rock", "count": 1})
+    check("generation cap of %d objects" % ac.MAX_OBJECTS_PER_GENERATION, isinstance(r, tc.ToolError) and "limit" in r.message, str(getattr(r, "message", r)))
+    t2.begin_generation()
+    t2.confirm = lambda text: _resolved(True)
+    check("a new generation resets the cap", isinstance(t2.create_assets("build_props", {"kind": "rock", "count": 1}), tc.Pending))
+    t3 = tc.HostTools(AssetBackend())
+    t3.confirm = lambda text: _resolved(False)
+    r = t3.create_assets("build_house", {})
+    check("declined build creates nothing", isinstance(r, tc.Pending) and isinstance(r.value, tc.ToolError) and not t3.backend.built)
+    be4 = AssetBackend()
+    be4.can_create = "Switch to Object Mode first"
+    t4 = tc.HostTools(be4)
+    t4.confirm = lambda text: _resolved(True)
+    check("refuses outside object mode", isinstance(t4.create_assets("build_house", {}), tc.ToolError))
+    t5 = tc.HostTools(AssetBackend())
+    check("no confirmation provider refuses", isinstance(t5.create_assets("build_house", {}), tc.ToolError))
+    check("per-call object cap is above the largest allowed count", ac.PROPS["count"]["hi"] <= ac.MAX_OBJECTS_PER_CALL)
+
+
+def _resolved(v):
+    p = Pending()
+    p.resolve(v)
+    return p
+
+
 def main():
-    for t in (test_validation, test_confirm_flow, test_helpers, test_session_and_draw):
+    for t in (test_assets, test_validation, test_confirm_flow, test_helpers, test_session_and_draw):
         try:
             t()
         except Exception:

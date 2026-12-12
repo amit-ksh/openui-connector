@@ -417,6 +417,86 @@ def test_tools_in_blender():
             check("operator rejects %s" % payload["op"], True)
 
 
+def test_asset_tools():
+    cube = make_scene()
+    s = new_session()
+    tmap = s.tools.tool_map()
+    check("asset tools registered", {"build_house", "build_props", "add_primitive"} <= set(tmap))
+    others = set(o.name for o in bpy.data.objects)
+    mesh_count = len(bpy.data.meshes)
+    s.tools.begin_generation()
+    asked = []
+    s.confirm_provider = lambda text: (asked.append(text), s.answer_confirm(True))
+    bpy.ops.ed.undo_push(message="before assets")
+    r = tmap["build_house"]({"name": "Cottage", "width": 8, "depth": 6, "floors": 2, "roof": "gable", "windows_per_floor": 2,
+                             "wall_color": "#e8dcc4", "roof_color": "#8a3b2e", "location": [0, 0, 0]})
+    check("house waits for the popup, then builds", isinstance(r, tc.Pending) and r.done and r.value["ok"] and r.value["objects"] == ["OUI_Cottage"] and len(asked) == 1, str(getattr(r, "value", r)))
+    house = bpy.data.objects.get("OUI_Cottage")
+    coll = bpy.data.collections.get("OpenUI Assets")
+    check("house is a real mesh in the OpenUI Assets collection", house is not None and house.type == "MESH" and coll is not None
+          and house.name in coll.objects and coll.name in bpy.context.scene.collection.children.keys() and len(house.users_collection) == 1)
+    check("house has real geometry", len(house.data.polygons) > 150 and len(house.data.vertices) > 200 and len(house.data.materials) == 6,
+          "%d %d" % (len(house.data.polygons), len(house.data.vertices)))
+    check("house dimensions", house.dimensions.x > 8.0 and house.dimensions.z > 7.0, str(tuple(house.dimensions)))
+    check("polygons use all six materials", len({p.material_index for p in house.data.polygons}) == 6)
+    wall = house.data.materials[0]
+    node = wall.node_tree.nodes.get("Principled BSDF")
+    check("wall material colour", tc.to_hex(node.inputs["Base Color"].default_value) == "#e8dcc4", tc.to_hex(node.inputs["Base Color"].default_value))
+    check("no mesh errors", house.data.validate() is False)
+    r = tmap["build_props"]({"kind": "barrel", "count": 4, "spacing": 1.2, "seed": 2, "location": [7, 0, 0]})
+    check("second build runs without a new popup", isinstance(r, dict) and r["ok"] and len(r["objects"]) == 4 and len(asked) == 1, str(r))
+    barrels = [bpy.data.objects[n] for n in r["objects"]]
+    check("barrels are real meshes at the location", all(o.type == "MESH" and o.name in coll.objects for o in barrels) and 4.5 < barrels[0].location.x < 9.0)
+    check("barrels are smooth shaded", all(p.use_smooth for p in barrels[0].data.polygons))
+    r = tmap["build_props"]({"kind": "lamp_post", "count": 1, "location": [0, -6, 0]})
+    lamp = bpy.data.objects[r["objects"][0]]
+    em = next(m for m in lamp.data.materials if m.name.startswith("OUI_lamp")).node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value
+    check("lamp bulb emits light", em > 1.0, str(em))
+    for k in ("crate", "bench", "fence", "rock"):
+        r = tmap["build_props"]({"kind": k, "count": 2})
+        check("%s builds" % k, isinstance(r, dict) and r["ok"] and len(r["objects"]) == 2, str(r))
+    r = tmap["add_primitive"]({"kind": "torus", "name": "Ring", "scale": [2, 2, 2], "rotation": [90, 0, 0], "color": "#33aaff"})
+    ring = bpy.data.objects["OUI_Ring"]
+    check("primitive created, scaled and rotated", isinstance(r, dict) and abs(ring.scale.x - 2) < 1e-6 and abs(ring.rotation_euler.x - 1.5708) < 1e-3)
+    check("assets never touch the user's objects", cube.name in bpy.data.objects and set(bpy.data.objects.keys()) >= others)
+    check("only the assets collection was added", set(bpy.data.collections.keys()) - {"Collection"} == {"OpenUI Assets"}, str(bpy.data.collections.keys()))
+    r = tmap["build_props"]({"kind": "crate", "count": 3, "unknown": 1, "spacing": 99})
+    check("clamped numbers are reported back", isinstance(r, dict) and any("spacing" in n for n in r.get("notes", [])), str(r))
+    # undo: everything built so far reverts together with the data
+    bpy.ops.ed.undo_push(message="OpenUI: Apply Change")
+    n_objs = len(bpy.data.objects)
+    bpy.ops.ed.undo()
+    check("undo removes the last build", len(bpy.data.objects) < n_objs, "%d -> %d" % (n_objs, len(bpy.data.objects)))
+    for _ in range(40):
+        if "OUI_Cottage" not in bpy.data.objects:
+            break
+        if not bpy.ops.ed.undo.poll():
+            break
+        bpy.ops.ed.undo()
+    check("repeated undo removes the house too", "OUI_Cottage" not in bpy.data.objects and "Cube" in bpy.data.objects)
+    # caps and refusals
+    s.tools.begin_generation()
+    bad = [{"kind": "ghost"}, {"kind": "crate", "count": "many"}, {"kind": "crate", "color": "blue"}, {"kind": "crate", "location": [1, 2]}]
+    for args in bad:
+        check("build_props rejects %s" % json.dumps(args), isinstance(tmap["build_props"](args), tc.ToolError))
+    check("build_house rejects a bad roof", isinstance(tmap["build_house"]({"roof": "dome"}), tc.ToolError))
+    check("add_primitive rejects a bad name", isinstance(tmap["add_primitive"]({"kind": "cube", "name": "../x"}), tc.ToolError))
+    for payload in ({"op": "assets", "tool": "os.system", "params": {}}, {"op": "assets", "tool": "build_props", "params": {"kind": "ghost"}},
+                    {"op": "assets", "tool": "build_props", "params": {"kind": "crate", "count": 1000}}):
+        try:
+            r = bpy.ops.openui.apply_write(payload=json.dumps(payload))
+            ok = "CANCELLED" in r or len([o for o in bpy.data.objects if o.name.startswith("OUI_Crate")]) <= 40
+            check("operator contains asset payload %s" % payload["tool"], ok)
+        except RuntimeError:
+            check("operator rejects asset payload %s" % payload["tool"], True)
+    before = len(bpy.data.objects)
+    bpy.context.view_layer.objects.active = bpy.data.objects["Cube"]
+    bpy.ops.object.mode_set(mode='EDIT')
+    r = tmap["build_house"]({})
+    bpy.ops.object.mode_set(mode='OBJECT')
+    check("assets refuse outside object mode", isinstance(r, tc.ToolError) and len(bpy.data.objects) == before)
+
+
 def test_modifier_sample():
     cube = make_scene()
     s = new_session()
@@ -466,7 +546,7 @@ def main():
     bpy.ops.ed.undo_push(message="init")  # background mode starts without an undo system
     try:
         for t in (test_registration, test_samples_render, test_live_samples, test_widget_variety, test_streaming_identity, test_slot_roundtrip,
-                  test_dispatch_and_events, test_offline_flow_and_edit, test_tools_in_blender, test_modifier_sample, test_settings):
+                  test_dispatch_and_events, test_offline_flow_and_edit, test_tools_in_blender, test_asset_tools, test_modifier_sample, test_settings):
             try:
                 t()
             except Exception:

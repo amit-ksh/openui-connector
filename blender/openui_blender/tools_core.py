@@ -16,6 +16,7 @@ import math
 import re
 from typing import Any, Callable
 
+from . import assets_core as ac
 from .core.query_manager import Pending, ToolError
 
 MAX_STRING = 1000
@@ -232,7 +233,7 @@ def specs() -> list[dict]:
         {"name": "add_modifier",
          "description": "Add a modifier to an object. Undoable; the user confirms. Types: %s." % ", ".join(MODIFIERS),
          "inputSchema": {"type": "object", "properties": {"name": name, "type": {"type": "string"}}, "required": ["name", "type"]}},
-    ]
+    ] + ac.tool_specs()
 
 
 class Backend:
@@ -265,6 +266,15 @@ class Backend:
         """Add a modifier of a whitelisted type. Returns {"modifier": name}. Must be undoable."""
         raise NotImplementedError
 
+    def check_create(self) -> str:
+        """'' when new objects can be created now, else the reason (wrong mode...)."""
+        return ""
+
+    def create_assets(self, tool: str, params: dict) -> dict:
+        """Build the validated asset call (build_house, build_props, add_primitive) into the "OpenUI
+        Assets" collection. Must be undoable. Returns {"objects": [names], "collection": name}."""
+        raise NotImplementedError
+
 
 class HostTools:
     def __init__(self, backend: Backend) -> None:
@@ -272,10 +282,12 @@ class HostTools:
         # (text) -> Pending resolving True/False. None = no confirmation available: writes are refused.
         self.confirm: Callable[[str], Pending] | None = None
         self._approved = False
+        self._created = 0   # objects created by asset tools in this generation
 
     def begin_generation(self) -> None:
         """A new generation starts: the next write asks again."""
         self._approved = False
+        self._created = 0
 
     @property
     def approved(self) -> bool:
@@ -288,6 +300,9 @@ class HostTools:
             "list_scene_objects": self.list_scene_objects,
             "set_object_property": self.set_object_property,
             "add_modifier": self.add_modifier,
+            "build_house": lambda a: self.create_assets("build_house", a),
+            "build_props": lambda a: self.create_assets("build_props", a),
+            "add_primitive": lambda a: self.create_assets("add_primitive", a),
         }
 
     # Queries
@@ -359,6 +374,31 @@ class HostTools:
             return ToolError(why)
         text = "Add a %s modifier to %s" % (mtype, name)
         return self._after_confirm(text, lambda: self._do_add(name, mtype))
+
+    def create_assets(self, tool: str, args: Any) -> Any:
+        params, notes, err = ac.normalize(tool, args)
+        if err:
+            return ToolError(err)
+        n = ac.object_count(tool, params)
+        if n > ac.MAX_OBJECTS_PER_CALL:
+            return ToolError("At most %d objects per call" % ac.MAX_OBJECTS_PER_CALL)
+        if self._created + n > ac.MAX_OBJECTS_PER_GENERATION:
+            return ToolError("Asset limit reached: at most %d objects per generation" % ac.MAX_OBJECTS_PER_GENERATION)
+        why = self.backend.check_create()
+        if why != "":
+            return ToolError(why)
+        return self._after_confirm(ac.describe(tool, params), lambda: self._do_create(tool, params, notes, n))
+
+    def _do_create(self, tool: str, params: dict, notes: list, n: int) -> Any:
+        try:
+            r = self.backend.create_assets(tool, params)
+        except Exception as exc:
+            return ToolError(str(exc))
+        self._created += len(r.get("objects", [])) or n
+        out = {"ok": True, **r}
+        if notes:
+            out["notes"] = notes
+        return out
 
     def _do_write(self, name: str, spec: dict, value: Any) -> Any:
         try:

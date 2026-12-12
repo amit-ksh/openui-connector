@@ -143,8 +143,8 @@ Test suites (all green here; counts as observed):
 | `run_conformance.py` | 59 + 12 | Official program and interaction fixtures (system Python and Blender Python) |
 | `run_prompt.py` | 5 | System prompt byte-equal to the reference goldens |
 | `run_net.py` | 75 | SSE parsing (split mid-line and mid-code-point), URL/body building, replay, a loopback HTTP streaming request |
-| `run_tools_pure.py` | 85 | Tool validation and whitelists, confirm-then-write, offline sample matching, session and draw with fake slots and layout |
-| `run_blender_ui.py` | 240 | Inside Blender: registration, every sample through the real slot pool, streaming identity, slot round trips, operators, undoable writes |
+| `run_tools_pure.py` | 209 | Tool validation and whitelists, asset schemas, clamping and geometry, confirm-then-write, offline sample matching, session and draw with fake slots and layout |
+| `run_blender_ui.py` | 272 | Inside Blender: registration, every sample through the real slot pool, streaming identity, slot round trips, operators, undoable writes, real asset creation (collection, materials, caps, undo) |
 | `install_smoke.py` | ok / FAILED | Installs the built zip into a throwaway profile, enables it, registers the panel, replays an offline sample |
 
 CI runs the pure-Python suites on Python 3.11 and 3.13 and the Blender suites plus the packaged-extension install on Blender 4.2.23 in background mode. Locally I ran everything on Blender 5.2.2 LTS and Python 3.13.1; the 4.2 job is configured in `.github/workflows/ci.yml` but I did not run 4.2 myself for this page.
@@ -178,13 +178,15 @@ Data-only helpers (`Col`, `Series`, `*Item`) are consumed by their parent.
 
 ## Host tools and safety
 
-Tools the generated UI can call (`tools_core.py`): `get_selection`, `get_object_props`, `list_scene_objects` (read), `set_object_property`, `add_modifier` (write).
+Tools the generated UI can call (`tools_core.py`): `get_selection`, `get_object_props`, `list_scene_objects` (read), `set_object_property`, `add_modifier` (write), and three asset tools: `build_house`, `build_props`, `add_primitive`.
 
 What a model answer **can** do:
 
 - Read names, types and whitelisted properties of up to 100 scene objects and 5 selected objects.
 - Set `location`, `rotation_euler` (degrees), `scale`, `hide_viewport`, `material.base_color`, `material.roughness`, `material.metallic`, and parameters of modifiers of these types only: Subdivision, Bevel, Solidify, Decimate, Wireframe, Displace, Array. Values are bounded (for example location within 100000, scale 0.001 to 1000, subdivision levels 0 to 6).
 - Writes happen only after you confirm (the first write of each generation; an unanswered popup counts as declined after 120 s), and run through `bpy.ops.openui.apply_write` with `{'REGISTER', 'UNDO'}`, so Ctrl+Z reverts them. The operator re-validates its payload with the same pure functions.
+
+- Build assets: `build_house` (procedural low-poly house: walls per floor, gable, hip or flat roof, windows, door, chimney, as one mesh), `build_props` (crate, barrel, lamp post, bench, fence, rock; row or grid, seeded) and `add_primitive` (cube, cylinder, cone, UV sphere, ico sphere, plane, torus). Geometry is planned in pure Python (`assets_core.py`), everything lands in an `OpenUI Assets` collection with `OUI_`-prefixed names, numbers are clamped into documented ranges (the result lists what was clamped), and there are caps of 60 objects per call and 400 per generation. Same confirm-first rule and one undo step per call.
 
 What it **cannot** do: run code or `eval`, touch files, the preferences, or other data blocks, use object names that fail validation, set anything off the whitelist, or call a tool that is not registered. Model text is shown as plain labels.
 

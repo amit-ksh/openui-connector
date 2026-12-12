@@ -16,6 +16,7 @@ import bpy
 from bpy.props import StringProperty
 from bpy.types import Operator
 
+from . import assets_core as ac
 from . import tools_core as tc
 
 DEFAULT_MODIFIER_NAMES = {"SUBSURF": "Subdivision", "BEVEL": "Bevel", "SOLIDIFY": "Solidify", "DECIMATE": "Decimate",
@@ -107,6 +108,12 @@ class BlenderBackend(tc.Backend):
     def add_modifier(self, name, mod_type):
         return self._run({"op": "add_modifier", "name": name, "type": mod_type})
 
+    def check_create(self):
+        return "" if _in_object_mode() else "Switch to Object Mode first"
+
+    def create_assets(self, tool, params):
+        return self._run({"op": "assets", "tool": tool, "params": params})
+
     @staticmethod
     def _run(payload):
         _last["result"], _last["error"] = None, ""
@@ -119,10 +126,82 @@ class BlenderBackend(tc.Backend):
         return _last["result"]
 
 
+def _material(spec):
+    """One shared material per (role, colour), created on first use."""
+    name = "OUI_%s_%s" % (spec["role"], spec["color"].lstrip("#"))
+    mat = bpy.data.materials.get(name)
+    if mat is not None:
+        return mat
+    mat = bpy.data.materials.new(name)
+    if mat.node_tree is None:
+        mat.use_nodes = True
+    h = spec["color"].lstrip("#")
+    rgb = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [tc.srgb_to_linear(c) for c in rgb]
+    mat.diffuse_color = lin + [1.0]
+    node = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if node is not None:
+        node.inputs["Base Color"].default_value = lin + [1.0]
+        node.inputs["Roughness"].default_value = float(spec["roughness"])
+        node.inputs["Metallic"].default_value = float(spec["metallic"])
+        if spec.get("emission", 0) > 0:
+            node.inputs["Emission Color"].default_value = lin + [1.0]
+            node.inputs["Emission Strength"].default_value = float(spec["emission"])
+    return mat
+
+
+def _assets_collection():
+    coll = bpy.data.collections.get(ac.COLLECTION)
+    if coll is None:
+        coll = bpy.data.collections.new(ac.COLLECTION)
+    scene = bpy.context.scene
+    if coll.name not in scene.collection.children:
+        scene.collection.children.link(coll)
+    return coll
+
+
+def create_assets(tool, params):
+    """Build the validated asset call into mesh data and objects in the "OpenUI Assets" collection.
+    Only bpy.data is touched (meshes, materials, objects, one collection); no operators, no files."""
+    params, _notes, err = ac.normalize(tool, params)
+    if err:
+        raise ValueError(err)
+    n = ac.object_count(tool, params)
+    if n > ac.MAX_OBJECTS_PER_CALL:
+        raise ValueError("At most %d objects per call" % ac.MAX_OBJECTS_PER_CALL)
+    plan = ac.plan(tool, params)
+    coll = _assets_collection()
+    names = []
+    for spec in plan["objects"]:
+        m = spec["mesh"]
+        mesh = bpy.data.meshes.new(spec["name"])
+        mesh.from_pydata([tuple(v) for v in m["verts"]], [], [tuple(f) for f in m["faces"]])
+        for ms in spec["materials"]:
+            mesh.materials.append(_material(ms))
+        mesh.update()
+        mesh.validate()
+        for poly, mi in zip(mesh.polygons, m["mat"]):
+            poly.material_index = mi
+        if spec.get("smooth"):
+            mesh.shade_smooth()
+        obj = bpy.data.objects.new(spec["name"], mesh)
+        obj.location = spec["location"]
+        obj.rotation_euler = [math.radians(a) for a in spec["rotation"]]
+        if "scale" in spec:
+            obj.scale = spec["scale"]
+        coll.objects.link(obj)
+        names.append(obj.name)
+    return {"objects": names, "collection": coll.name}
+
+
 def perform(payload):
     """Validate and apply one write. Returns the stored JSON value (set) or {"modifier": name}
     (add_modifier); raises ValueError with a user-facing message on any rejection."""
     op = payload.get("op")
+    if op == "assets":
+        if payload.get("tool") not in ac.SCHEMAS:
+            raise ValueError("Unknown asset tool")
+        return create_assets(payload["tool"], payload.get("params"))
     name = payload.get("name")
     if not tc.valid_object_name(name):
         raise ValueError("Invalid object name")
