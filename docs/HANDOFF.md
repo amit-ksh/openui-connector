@@ -77,4 +77,4 @@ The repo is now submitted as three Renderer-track entries, each with its own lan
 
 ## Blender asset tools (added 2026-12-13)
 
-`blender/openui_blender/assets_core.py` (pure: schemas, clamping, low-poly geometry plans) plus `tools.py` (`create_assets`, bpy.data only, inside `openui.apply_write`) add `build_house`, `build_props` and `add_primitive` host tools. Caps: 60 objects per call, 400 per generation; output goes to the `OpenUI Assets` collection. Demo video: `python -I tools/video/make_blender_demo.py --auto 5` (install frames, a live Nebius run that builds a house and props, ElevenLabs narration).
+`blender/openui_blender/assets_core.py` (pure: schemas, clamping, low-poly geometry plans) plus `tools.py` (`create_assets`, bpy.data only, inside `openui.apply_write`) add `build_house`, `build_props` and `add_primitive` host tools. Caps: 60 objects per call, 400 per generation; output goes to the `OpenUI Assets` collection.
