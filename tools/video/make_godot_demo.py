@@ -165,7 +165,7 @@ def _starts(order, W):
         t += dur(W / f"{name}.mp4")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # noqa
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-capture", action="store_true")
     ap.add_argument("--takes", type=int, default=3)

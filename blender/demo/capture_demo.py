@@ -154,7 +154,7 @@ def phase_install():
 
 # ------------------------------------------------------------------ 3D scene phases
 
-def setup_scene():
+def setup_scene(assets=False):
     common_prefs()
     yield 1.0
     with ov():
@@ -169,22 +169,32 @@ def setup_scene():
     for o in list(bpy.data.objects):  # clean viewport: only the cube
         if o.type in ('CAMERA', 'LIGHT'):
             bpy.data.objects.remove(o)
-    bpy.ops.object.select_all(action='DESELECT') if bpy.context.mode == 'OBJECT' else None
-    cube.select_set(True)
-    bpy.context.view_layer.objects.active = cube
-    if not cube.data.materials:
-        m = bpy.data.materials.new("Material")
-        m.use_nodes = True
-        cube.data.materials.append(m)
-    node = cube.active_material.node_tree.nodes.get("Principled BSDF")
-    node.inputs["Base Color"].default_value = (0.30, 0.45, 0.65, 1.0)
+    if assets:
+        make_ground()
+        bpy.data.objects.remove(cube)  # the asset tools build the scene; nothing else is in it
+        cube = None
+    if cube is not None:
+        bpy.ops.object.select_all(action='DESELECT') if bpy.context.mode == 'OBJECT' else None
+        cube.select_set(True)
+        bpy.context.view_layer.objects.active = cube
+        if not cube.data.materials:
+            m = bpy.data.materials.new("Material")
+            m.use_nodes = True
+            cube.data.materials.append(m)
+        node = cube.active_material.node_tree.nodes.get("Principled BSDF")
+        node.inputs["Base Color"].default_value = (0.30, 0.45, 0.65, 1.0)
     # a nicer angle, cube centred in the free viewport area
     r3d = sp.region_3d
     from mathutils import Euler
     r3d.view_perspective = 'PERSP'
-    r3d.view_rotation = Euler((1.1, 0.0, 0.85), 'XYZ').to_quaternion()
-    r3d.view_distance = 9.5
-    r3d.view_location = (0.0, 0.0, 0.0)
+    if assets:
+        r3d.view_rotation = Euler((1.12, 0.0, 0.42), 'XYZ').to_quaternion()
+        r3d.view_distance = float(os.environ.get("OPENUI_DEMO_DIST", "26"))
+        r3d.view_location = (0.0, -4.0, 1.5)
+    else:
+        r3d.view_rotation = Euler((1.1, 0.0, 0.85), 'XYZ').to_quaternion()
+        r3d.view_distance = 9.5
+        r3d.view_location = (0.0, 0.0, 0.0)
     yield 1.0
     # widen the sidebar with a real drag of its edge
     ui = region_ui()
@@ -204,6 +214,20 @@ def setup_scene():
     yield from click(tab[0], h - tab[1])
     mouse(w * 0.3, h * 0.6)
     yield 0.8
+
+
+def make_ground():
+    """Demo-only backdrop (not made by the add-on): a big grass plane so the assets read well."""
+    mesh = bpy.data.meshes.new("DemoGround")
+    r = 60.0
+    mesh.from_pydata([(-r, -r, -0.02), (r, -r, -0.02), (r, r, -0.02), (-r, r, -0.02)], [], [(0, 1, 2, 3)])
+    mat = bpy.data.materials.new("DemoGrass")
+    mat.use_nodes = True
+    mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.035, 0.10, 0.03, 1.0)
+    mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1.0
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new("DemoGround", mesh)
+    bpy.context.scene.collection.objects.link(obj)
 
 
 def typed(text, st):
@@ -332,6 +356,136 @@ def interact(s):
     yield from hold(2.5, "final")
 
 
+def find_field(s, var):
+    """Field key whose bound variable name contains `var` (case-insensitive): 'b:$wallColor#Input' <- 'wallcol'."""
+    for key in s.fields:
+        name = key.split("$", 1)[-1].split("#", 1)[0].lower() if "$" in key else key.lower()
+        if var in name:
+            return key
+    return None
+
+
+def axis_field(s, axis):
+    """The prop kit's X or Y position field (any name like propX, posY, centreX; never the house's)."""
+    import re
+    for key in s.fields:
+        name = key.split("$", 1)[-1].split("#", 1)[0].lower() if "$" in key else key.lower()
+        if "house" not in name and re.search(r"(^|[a-z_])%s$|%s(pos|position|offset|loc)$" % (axis, axis), name) and re.search(r"prop|pos|loc|cent|row|place|^%s$" % axis, name):
+            return key
+    return None
+
+
+def setv(s, var, value):
+    view = mod('render.view')
+    key = axis_field(s, var[-1]) if var in ("propx", "propy") else find_field(s, var)
+    if key is None:
+        log("no field for", var)
+        return False
+    pool = bpy.context.window_manager.openui.slots
+    i = pool.find(key)
+    t = s.fields[key]["type"]
+    if t == view.ENUM:
+        pool[i].e = str(value)
+    elif t == view.STR:
+        pool[i].s = str(value)
+    elif t == view.NUM:
+        pool[i].v = float(value)
+    else:
+        return False
+    return True
+
+
+def set_asset_controls(s):
+    log("fields:", [(k, f["type"]) for k, f in s.fields.items()])
+    mark("setting house controls")
+    for var, val in (("width", "8"), ("depth", "6"), ("pitch", "38"), ("windows", "3"), ("wallcol", "#f1dfb8"), ("roofcol", "#a3402c"),
+                     ("roofstyle", "gable"), ("floors", "2")):
+        setv(s, var, val)
+        snap("controls")
+        yield 0.35
+    yield from hold(1.0, "controls set")
+
+
+def press(s, key, label):
+    mark("press button: " + label)
+    w, h = wsize()
+    mouse(1000, h // 2)  # the confirmation popup opens at the pointer: keep it inside the zoomed crop
+    yield 0.25
+    with ov(region_ui()):
+        bpy.ops.openui.dispatch(key=key)
+    yield from hold(1.2, "button pressed / confirmation")
+    if s._confirm is not None and not s._confirm.done:
+        mark("confirmation popup open; Enter = Allow")
+        w, h = wsize()
+        win().event_simulate(type='RET', value='PRESS', x=int(w * 0.7), y=int(h * 0.5))
+        yield 0.05
+        win().event_simulate(type='RET', value='RELEASE', x=int(w * 0.7), y=int(h * 0.5))
+    yield from hold(float(os.environ.get("OPENUI_DEMO_AFTER", "2.5")), "after button")
+    mark("scene objects: %s" % sorted(o.name for o in bpy.data.objects if o.name.startswith("OUI_")))
+
+
+def scroll_sidebar(n):
+    ui = region_ui()
+    wx, wy = ui.x + ui.width // 2, ui.y + ui.height // 2
+    mouse(wx, wy)
+    yield 0.2
+    for _ in range(n):
+        win().event_simulate(type='WHEELDOWNMOUSE', value='PRESS', x=wx, y=wy)
+        snap("scroll")
+        yield 0.08
+
+
+def phase_assets():
+    preferences = mod('preferences')
+    yield from setup_scene(assets=True)
+    yield from hold(1.0, "idle panel, offline on")
+    prefs = preferences.get()
+    prefs.offline = False
+    prefs.provider = "nebius_flash"
+    mark("offline mode switched off, provider nebius_flash")
+    yield from hold(1.0, "live mode")
+    s = yield from send_and_capture(PROMPT_LIVE)
+    yield from set_asset_controls(s)
+    yield from scroll_sidebar(int(os.environ.get("OPENUI_DEMO_SCROLL", "8")))
+    yield from hold(0.5, "scrolled")
+    acts = list(s.actions.items())
+    log("actions:", [a["label"] for _, a in acts])
+    house = next(((k, a) for k, a in acts if "house" in a["label"].lower()), None)
+    if house:
+        yield from press(s, house[0], house[1]["label"])
+    # the model put the prop kit on its own tab: select it like a click on the tab button would
+    for tkey in [k for k in s.ui if str(k).startswith("tabs:")]:
+        pv = next((t for t in ("props", "prop", "kit", "assets") if True), "props")
+        with ov(region_ui()):
+            bpy.ops.openui.toggle(key=tkey, value="props", kind="tab")
+        mark("props tab selected")
+    yield from hold(1.0, "props tab")
+    props = next(((k, a) for k, a in s.actions.items() if "prop" in a["label"].lower() and "fence" not in a["label"].lower()), None)
+    log("actions after tab:", [a["label"] for a in s.actions.values()])
+    if props:
+        # three rows in front of the house: crates left, barrels right, a short fence between them
+        for kind, count, spacing, x, y in (("crate", 3, 1.6, -5, -7), ("barrel", 3, 1.5, 5, -7), ("fence", 6, 2.5, 0, -11)):
+            mark("props: %s x%d at (%g, %g)" % (kind, count, x, y))
+            for var, val in (("kind", kind), ("count", count), ("spacing", spacing), ("propx", x), ("propy", y)):
+                setv(s, var, val)
+            yield from hold(0.8, "props controls")
+            ks = [k for k, a in s.actions.items() if "prop" in a["label"].lower() and "fence" not in a["label"].lower()]
+            yield from press(s, ks[0] if ks else props[0], props[1]["label"])
+    # slow real orbit of the viewport so the result reads in 3D
+    from mathutils import Euler
+    r3d = area3d().spaces.active.region_3d
+    z0 = 0.42
+    t0 = time.monotonic()
+    mark("orbit start")
+    while time.monotonic() - t0 < 4.0:
+        z = z0 - 0.35 * (time.monotonic() - t0) / 4.0
+        r3d.view_rotation = Euler((1.12, 0.0, z), 'XYZ').to_quaternion()
+        snap("orbit")
+        yield 0.01
+    mark("scene objects at end: %s" % sorted(o.name for o in bpy.data.objects if o.name.startswith("OUI_")))
+    yield from hold(1.0, "final")
+
+
 def phase_offline():
     host = mod('render.host')
     yield from setup_scene()
@@ -371,7 +525,7 @@ def driver():
     global GEN
     try:
         if GEN is None:
-            GEN = {"install": phase_install, "offline": phase_offline, "live": phase_live}[PHASE]()
+            GEN = {"install": phase_install, "offline": phase_offline, "live": phase_live, "assets": phase_assets}[PHASE]()
         d = next(GEN)
         return d if d else 0.01
     except StopIteration:

@@ -1,13 +1,15 @@
-"""Builds dist/video/openui-powershell-demo.mp4 from real footage.
+"""Builds dist/video/openui-powershell-demo.mp4 (about 60 s, 1x everywhere, ElevenLabs voice-over) from real footage.
 
-    python -I tools/video/make_powershell_demo.py            # build from dist/video/powershell/raw (the last recording)
     python -I tools/video/make_powershell_demo.py --record   # first run tools/video/record_powershell.ps1 (pwsh 7, needs .env.local)
     python -I tools/video/make_powershell_demo.py --take 2   # choose the live take (default: first ok take with 0 errors)
+    python -I tools/video/make_powershell_demo.py --reuse-cards
 
 Footage: (1) terminal cards rendered ONLY from the real console output captured while the release zip was installed
 (raw/transcript.json), (2) WPF window frames captured by the app's own dispatcher with RenderTargetBitmap
-(raw/offline, raw/liveN/frames, with wall-clock timestamps in frames.csv; played back in real time via the ffmpeg
-concat demuxer), (3) cards from video_kit. No desktop recording; no voice-over; no music.
+(raw/liveN/frames, wall-clock timestamps in frames.csv; played back in real time via the ffmpeg concat demuxer; a shot
+that has to wait for its narration line holds its last frame, never slows down), (3) cards from video_kit.
+Voice-over lines are generated one by one with video_kit.py tts (ElevenLabs, cached by text) and laid over the shots.
+No desktop recording, no music.
 """
 from __future__ import annotations
 
@@ -141,17 +143,53 @@ def write_srt(path: Path, cues: list[tuple[float, float, str]]) -> None:
 def pick_take(want: int | None) -> int:
     if want:
         return want
-    best = None
     for d in sorted(RAW.glob("live*")):
         t = json.loads((d / "take.json").read_text(encoding="utf-8"))
         if t.get("ok") and t.get("errors", 1) == 0:
-            # prefer a take whose table shows real values (no all-zero KPI is checked by eye; see report)
-            n = int(d.name[4:])
-            if best is None:
-                best = n
-    if best is None:
-        sys.exit("no ok live take in " + str(RAW))
-    return best
+            return int(d.name[4:])
+    sys.exit("no ok live take in " + str(RAW))
+
+
+def frames_range(frames_dir: Path, out: Path, a_ms: int, b_ms: int, hold_s: float) -> float:
+    """Real-time clip of the captured frames between a_ms and b_ms (wall clock), then the last frame held for hold_s."""
+    rows = []
+    for ln in (frames_dir / "frames.csv").read_text().splitlines():
+        a, b = ln.split(",", 1)
+        if a != "end" and not a.startswith("#"):
+            rows.append((int(a), b))
+    cur = [r for r in rows if r[0] <= a_ms]
+    seq = [(a_ms, cur[-1][1] if cur else rows[0][1])] + [r for r in rows if a_ms < r[0] < b_ms]
+    lines = []
+    for i, (ms, name) in enumerate(seq):
+        nxt = seq[i + 1][0] if i + 1 < len(seq) else b_ms
+        dur = max(nxt - ms, 1) / 1000 + (hold_s if i + 1 == len(seq) else 0)
+        lines.append(f"file '{(frames_dir / name).resolve().as_posix()}'\nduration {dur:.3f}\n")
+    lines.append(f"file '{(frames_dir / seq[-1][1]).resolve().as_posix()}'\nduration 0.04\n")
+    lst = out.with_suffix(".txt")
+    lst.write_text("".join(lines), encoding="utf-8")
+    total = (b_ms - a_ms) / 1000 + hold_s
+    ff("-f", "concat", "-safe", "0", "-i", str(lst), "-vf", f"fps=30,{vk.FIT}", "-t", f"{total:.3f}", *vk.ENC, "-an", str(out))
+    return total
+
+
+def probe(p: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True, check=True)
+    return float(r.stdout.strip())
+
+
+# The narration. One line per shot; text is what ElevenLabs speaks (so "I D" spells the letters).
+VO = [
+    "OpenUI for PowerShell turns a plain sentence into a real Windows app window.",
+    "Installing takes three commands. Unblock the zip, expand it, and import the module. No SDK needed.",
+    "Next, I pipe a few common Windows processes into Show-OpenUI, and ask a live model for a dashboard.",
+    "It streams in piece by piece, live from the model. Cards slide into place, and the numbers count up.",
+    "Here is a memory chart, and a table filled with real values from a tool I registered.",
+    "To stop a process, I type its I D, and press Stop.",
+    "Because this tool changes things, the window asks first. It is a dry run, so nothing is really closed.",
+    "The new light look is now the default, and dark is one switch away. Download it from GitHub, free and open source.",
+]
+GAP = 0.9      # silence after a line before the next shot may end
+LEAD = 0.35    # a line starts this long after its shot begins
 
 
 def main() -> None:
@@ -159,6 +197,7 @@ def main() -> None:
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--take", type=int, default=0)
     ap.add_argument("--reuse-cards", action="store_true")
+    ap.add_argument("--dialog-end-ms", type=int, default=0, help="capture ms of the first frame after the confirm dialog closed (the run_cap event can lag the frames)")
     a = ap.parse_args()
     global REUSE
     REUSE = a.reuse_cards
@@ -169,99 +208,110 @@ def main() -> None:
     ev = tj["events"]
     tr = json.loads((RAW / "transcript.json").read_text(encoding="utf-8"))
     WORK.mkdir(parents=True, exist_ok=True)
+    VOD = OUT_DIR / "vo"
+    VOD.mkdir(parents=True, exist_ok=True)
+    vo_len = []
+    for i, text in enumerate(VO, 1):
+        vo_len.append(vk.tts(str(VOD / f"l{i}.mp3"), text))
+    print("VO seconds:", [round(x, 2) for x in vo_len], "chars:", sum(len(t) for t in VO), "words:", sum(len(t.split()) for t in VO))
+
     clips: list[Path] = []
-    shots: list[tuple[str, float]] = []
+    shots: list[dict] = []   # name, secs, start
 
-    def add(name: str, clip: Path, secs: float | None = None) -> None:
+    def need(i: int) -> float:
+        return LEAD + vo_len[i] + GAP
+
+    def add(name: str, clip: Path, line: int | None) -> None:
+        start = sum(s["secs"] for s in shots)
         clips.append(clip)
-        shots.append((name, secs if secs is not None else probe(clip)))
-
-    def probe(p: Path) -> float:
-        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True, check=True)
-        return float(r.stdout.strip())
+        shots.append({"name": name, "secs": probe(clip), "start": start, "line": line})
 
     # 1. title
     c = WORK / "01_title.png"
     vk.card(str(c), "[ PowerShell / WPF ]", "OpenUI for PowerShell", "Native WPF windows from a model or your pipeline, streamed live.", "Burn The Chat | Renderer track | entry 3 of 3")
-    vk.still(str(c), str(WORK / "01_title.mp4"), 3.5); add("Title card", WORK / "01_title.mp4")
+    vk.still(str(c), str(WORK / "01_title.mp4"), need(0)); add("Title card", WORK / "01_title.mp4", 0)
 
-    # 2. install steps
-    c = WORK / "02_install.png"
-    vk.steps(str(c), "[ Install ]", "From the release zip", ["Download `openui-powershell-0.1.0.zip`", "`Unblock-File`, then `Expand-Archive`", "`Import-Module` OpenUI.psd1"], "Windows PowerShell 5.1 or PowerShell 7. No .NET SDK, no binaries.")
-    vk.still(str(c), str(WORK / "02_install.mp4"), 4.0); add("Install steps card", WORK / "02_install.mp4")
-
-    # 3. real install transcript
+    # 2. real install transcript (three commands), held to its line
     title = f"PowerShell {tr['ps']}"
     inst = [e for e in tr["install"] if e["mark"] != "window"]
-    off_entry = [e for e in tr["install"] if e["mark"] == "window"]
-    for e in off_entry:
-        e["cmd"] = e["cmd"].replace(" -Theme Dark", "")
-    st = terminal_states(inst + off_entry, title, WORK / "term_install")
-    stills_to_clip(st, WORK / "03_term_install.mp4")
-    srt = WORK / "03.srt"
-    write_srt(srt, [(0.3, 4.2, "Real console output from the release zip")])
-    vk.caption(str(WORK / "03_term_install.mp4"), str(WORK / "03c.mp4"), str(srt)); add("Install: real console transcript", WORK / "03c.mp4")
+    inst = [e for e in inst if e["cmd"].split()[0] in ("Unblock-File", "Expand-Archive", "Import-Module")]
+    st = terminal_states(inst, title, WORK / "term_install")
+    extra = need(1) - sum(x for _, x in st)
+    if extra > 0:
+        st[-1] = (st[-1][0], st[-1][1] + extra)
+    stills_to_clip(st, WORK / "02_term_install.mp4")
+    write_srt(WORK / "02.srt", [(0.3, 3.5, "Real console output from the release zip")])
+    vk.caption(str(WORK / "02_term_install.mp4"), str(WORK / "02c.mp4"), str(WORK / "02.srt")); add("Install: real console transcript", WORK / "02c.mp4", 1)
 
-    # 4. offline window
-    secs, t0 = frames_to_clip(RAW / "offline", WORK / "04_off.mp4")
-    srt = WORK / "04.srt"
-    write_srt(srt, [(0.2, min(secs - 0.2, 3.4), "Offline sample, replayed from a recording"), (3.6, secs - 0.1, "No key, no network needed")])
-    vk.caption(str(WORK / "04_off.mp4"), str(WORK / "04c.mp4"), str(srt)); add("Use: offline sample in a real WPF window", WORK / "04c.mp4")
-
-    # 4b. what comes next
-    c = WORK / "04b_build.png"
-    vk.steps(str(c), "[ Build ]", "A real prompt, live", ["Register tools (`stop_process` is a dry run)", "Pipe `Get-Process` into `Show-OpenUI`", "Nebius DeepSeek V4.1 Flash streams the UI"], "Native WPF controls, not a console. Mutations always ask first.")
-    vk.still(str(c), str(WORK / "04b_build.mp4"), 4.0); add("Build steps card", WORK / "04b_build.mp4")
-
-    # 5. live command terminal
+    # 3. the real pipeline command
     live_entries = []
     for e in tr["live"]:
         e = dict(e)
-        e["cmd"] = e["cmd"].replace(" -Offscreen", "").replace(" -Theme Dark", "")
+        e["cmd"] = e["cmd"].replace(" -Offscreen", "")
         live_entries.append(e)
+    live_entries = [live_entries[0], live_entries[-1]]
     st = terminal_states(live_entries, title, WORK / "term_live")
-    stills_to_clip(st, WORK / "05_term_live.mp4")
-    srt = WORK / "05.srt"
-    tl = sum(x for _, x in st)
-    write_srt(srt, [(0.3, 2.6, "Tools registered; stop_process is a dry run"), (3.0, 6.0, "A fixed list of common Windows processes"), (tl - 4.0, tl - 0.2, "Pipeline objects plus a real prompt")])
-    vk.caption(str(WORK / "05_term_live.mp4"), str(WORK / "05c.mp4"), str(srt)); add("Build: tools registered, pipeline command", WORK / "05c.mp4")
+    extra = need(2) - sum(x for _, x in st)
+    if extra > 0:
+        st[-1] = (st[-1][0], st[-1][1] + extra)
+    stills_to_clip(st, WORK / "03_term_live.mp4")
+    write_srt(WORK / "03.srt", [(0.3, 2.2, "stop_process is a dry run"), (need(2) - 3.2, need(2) - 0.3, "Pipeline objects plus a real prompt")])
+    vk.caption(str(WORK / "03_term_live.mp4"), str(WORK / "03c.mp4"), str(WORK / "03.srt")); add("Build: tools registered, pipeline command", WORK / "03c.mp4", 2)
 
-    # 6. live window, real time
-    secs, t0 = frames_to_clip(RAW / f"live{take}" / "frames", WORK / "06_live.mp4")
+    # 4-7. live window, four real-time segments cut from one capture; a segment waits (frozen last frame) for its line
+    fdir = RAW / f"live{take}" / "frames"
+    rows = [ln.split(",", 1) for ln in (fdir / "frames.csv").read_text().splitlines()]
+    t0 = int(rows[0][0])
+    end_ms = int([r for r in rows if r[0] == "end"][0][1])
+    bounds = [t0, ev["scroll_start_cap_ms"], ev["type_start_cap_ms"], ev["dialog_cap_ms"], end_ms]
+    names = ["Live: streaming into the light-theme window", "Live: KPIs, chart, table", "Live: type a process id, click Stop", "Live: confirm dialog, dry-run result"]
+    seg_start = []
+    for k in range(4):
+        natural = (bounds[k + 1] - bounds[k]) / 1000
+        hold = max(0.0, need(3 + k) - natural)
+        out = WORK / f"0{4 + k}_live.mp4"
+        frames_range(fdir, out, bounds[k], bounds[k + 1], hold)
+        seg_start.append(sum(s["secs"] for s in shots))
+        add(names[k], out, 3 + k)
 
-    def rel(k: str) -> float:
-        return (ev[k] - t0) / 1000
+    def at(k: int, abs_ms: int) -> float:   # shot-local seconds of a capture event inside segment k
+        return seg_start[k] + (abs_ms - bounds[k]) / 1000
 
+    # captions over the live part (global timeline)
+    run_ms = a.dialog_end_ms or ev["run_cap_ms"]
     ttft = tj["ttft_ms"] / 1000
     total = tj["total_ms"] / 1000
     cues = [
-        (0.1, rel("first_control_cap_ms") - 0.05, "Live: Nebius DeepSeek V4.1 Flash"),
-        (rel("first_control_cap_ms"), rel("stream_done_cap_ms"), "Streaming in, component by component"),
-        (rel("stream_done_cap_ms") + 0.05, rel("stream_done_cap_ms") + 2.6, f"Real time: first token {ttft:.1f} s, done {total:.1f} s"),
-        (rel("scroll_start_cap_ms") + 0.8, rel("type_start_cap_ms") - 0.2, "Table filled by a registered tool"),
-        (rel("type_start_cap_ms"), rel("click_cap_ms") - 0.2, "User types a process id"),
-        (rel("click_cap_ms"), rel("dialog_cap_ms") - 0.05, "Click Stop (green ring marks the click)"),
-        (rel("dialog_cap_ms"), rel("run_cap_ms") - 1.2, "Mutation tools ask before running"),
-        (rel("run_cap_ms") - 1.1, rel("run_cap_ms") - 0.05, "User confirms: Run it"),
-        (rel("run_cap_ms") + 0.05, secs - 0.1, "Dry run: nothing was stopped"),
+        (at(0, ev["first_control_cap_ms"]) - 1.2, at(0, ev["first_control_cap_ms"]) - 0.05, "Live: Nebius DeepSeek V4.1 Flash"),
+        (at(0, ev["stream_done_cap_ms"]) + 0.1, at(0, ev["stream_done_cap_ms"]) + 3.3, f"Real time: first token {ttft:.1f} s, done {total:.1f} s"),
+        (seg_start[1] + 0.3, seg_start[1] + 3.6, "Chart and table filled by a registered tool"),
+        (at(2, ev["type_start_cap_ms"]), at(2, ev["click_cap_ms"]) - 0.2, "User types a process id"),
+        (at(2, ev["click_cap_ms"]), seg_start[3] - 0.05, "Click Stop (green ring marks the click)"),
+        (seg_start[3] + 0.3, at(3, run_ms) - 0.3, "Mutation tools ask before running"),
+        (at(3, run_ms) + 0.1, seg_start[3] + shots[-1]["secs"] - 0.1, "Dry run: nothing was stopped"),
     ]
-    srt = WORK / "06.srt"
-    write_srt(srt, cues)
-    vk.caption(str(WORK / "06_live.mp4"), str(WORK / "06c.mp4"), str(srt)); add(f"Build + interact: live take {take}, real time", WORK / "06c.mp4")
+    write_srt(WORK / "live_caps.srt", [c_ for c_ in cues if c_[1] > c_[0]])
 
-    # 7. end
-    c = WORK / "07_end.png"
-    vk.card(str(c), "[ Conformance ]", "59/59 + 12/12", "Official OpenUI fixtures pass on PowerShell 5.1 and 7.", "Download: github.com/amit-ksh/openui-connector/releases")
-    vk.still(str(c), str(WORK / "07_end.mp4"), 6.0); add("End card", WORK / "07_end.mp4")
+    # 8. end
+    c = WORK / "08_end.png"
+    vk.card(str(c), "[ Light by default ]", "59/59 + 12/12", "Dark is one switch: -Theme Dark. Official OpenUI fixtures pass on PowerShell 5.1 and 7.", "Voice: ElevenLabs | github.com/amit-ksh/openui-connector/releases")
+    vk.still(str(c), str(WORK / "08_end.mp4"), need(7)); add("End card", WORK / "08_end.mp4", 7)
 
+    # silent master with the live captions burned in (terminal clips already carry their own), then the voice
     DIST.mkdir(parents=True, exist_ok=True)
-    vk.concat(str(FINAL), [str(x) for x in clips])
-    # companions
+    silent = WORK / "silent.mp4"
+    vk.concat(str(WORK / "plain.mp4"), [str(x) for x in clips])
+    vk.caption(str(WORK / "plain.mp4"), str(silent), str(WORK / "live_caps.srt"))
+    specs = []
+    for sh in shots:
+        if sh["line"] is not None:
+            specs.append(f"{(VOD / ('l' + str(sh['line'] + 1) + '.mp3'))}@{sh['start'] + LEAD:.2f}")
+    vk.mux(str(silent), str(FINAL), specs)
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copy(WORK / "06.srt", OUT_DIR / "live.srt")
-    shutil.copy(WORK / "03.srt", OUT_DIR / "install.srt")
-    shutil.copy(WORK / "04.srt", OUT_DIR / "offline.srt")
-    shutil.copy(WORK / "05.srt", OUT_DIR / "commands.srt")
+    for n_, nm in (("02", "install"), ("03", "commands")):
+        shutil.copy(WORK / f"{n_}.srt", OUT_DIR / f"{nm}.srt")
+    shutil.copy(WORK / "live_caps.srt", OUT_DIR / "live.srt")
     src = RAW / f"live{take}"
     shutil.copy(src / "program.oui", OUT_DIR / "chosen_program.oui")
     shutil.copy(src / "take.json", OUT_DIR / "chosen_take.json")
@@ -269,16 +319,17 @@ def main() -> None:
     (OUT_DIR / "chosen_stream.txt").write_text("".join(c_["text"] for c_ in chunks), encoding="utf-8")
     shutil.copy(src / "stream.json", OUT_DIR / "chosen_stream.json")
     shutil.copy(RAW / "transcript.json", OUT_DIR / "transcript.json")
-    t = 0.0
-    lines = ["# Shot list (final video)\n"]
-    for name, s in shots:
-        lines.append(f"- {int(t // 60):02d}:{t % 60:04.1f}  {name}  ({s:.1f} s)\n")
-        t += s
+    (OUT_DIR / "script.md").write_text("# Voice-over script (ElevenLabs, voice Matilda)\n\n" + "".join(
+        f"{i}. [{shots[[s['line'] for s in shots].index(i - 1)]['start'] + LEAD:05.1f} s, {vo_len[i - 1]:.1f} s] {t}\n" for i, t in enumerate(VO, 1)), encoding="utf-8")
     total_s = probe(FINAL)
-    lines.append(f"\nTotal: {total_s:.1f} s (sum of clips {t:.1f} s)\n")
+    lines = ["# Shot list (final video)\n"]
+    for s in shots:
+        lines.append(f"- {int(s['start'] // 60):02d}:{s['start'] % 60:04.1f}  {s['name']}  ({s['secs']:.1f} s)" + (f"  VO line {s['line'] + 1}" if s["line"] is not None else "") + "\n")
+    lines.append(f"\nTotal: {total_s:.1f} s. Speed: 1x everywhere (waiting shots hold their last frame).\n")
     lines.append(f"\nLive take {take}: TTFT {tj['ttft_ms']} ms, first control {tj['first_control_ms']} ms, total {tj['total_ms']} ms, chunks {tj['chunks']}, reconciles {tj['reconciles']}, diagnostics {tj['errors']}.\n")
     lines.append("Window frames: RenderTargetBitmap on the window's dispatcher, written only when the picture changed, real wall-clock timestamps (frames.csv), played back in real time.\n")
     lines.append("Overlays added to captured frames: the green ring marking the click, and a dim layer behind the confirm dialog (it is its own window, composited centered).\n")
+    lines.append(f"Voice-over: ElevenLabs premade voice Matilda, {len(VO)} lines, {sum(len(t) for t in VO)} characters.\n")
     (OUT_DIR / "shotlist.md").write_text("".join(lines), encoding="utf-8")
     print(f"wrote {FINAL} ({total_s:.1f} s)")
     print("".join(lines))

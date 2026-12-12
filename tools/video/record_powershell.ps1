@@ -58,31 +58,14 @@ function Invoke-Shown([string]$Cmd, [string]$Mark = '') {
 $ErrorActionPreference = 'Stop'
 Invoke-Shown "Unblock-File .\$zipName"
 Invoke-Shown "Expand-Archive .\$zipName -DestinationPath .\openui"
-Invoke-Shown 'Get-ChildItem .\openui\OpenUI | Select-Object Name'
 Invoke-Shown 'Import-Module .\openui\OpenUI\OpenUI.psd1'
-Invoke-Shown 'Get-OpenUISample | Format-Table Name, HasStream'
 
-# --- 2. offline window, captured ------------------------------------------------------------
 function New-Capture($ui, [string]$dir) {
     $c = [OuiCapture]::new($ui.Win, $dir, 1920, 1080)
     $c.SizeClient(1440, 810)
     return $c
 }
-$offDir = Join-Path $Out 'offline'
-if (Test-Path $offDir) { Remove-Item -Recurse -Force $offDir }
-$offCmd = '$ui = Show-OpenUI -Sample dashboard -Offline -Theme Dark'
-[void]$transcript.Add([ordered]@{ cwd = (Get-Location).Path; cmd = $offCmd; output = ''; ms = 0; mark = 'window' })
-$ui = Show-OpenUI -Sample dashboard -Offline -Theme Dark -Offscreen
-$cap = New-Capture $ui $offDir
-$cap.Start()
-$sw = [Diagnostics.Stopwatch]::StartNew()
-while ($sw.Elapsed.TotalSeconds -lt 30) { if (-not $ui.IsBusy -and $sw.ElapsedMilliseconds -gt 500) { break }; Start-Sleep -Milliseconds 50 }
-[void]$ui.WaitIdle(5000)
-Start-Sleep -Milliseconds 2200
-$offFrames = $cap.Stop()
-$offDump = $ui.TextDump()
-$ui.Close(); [void]$ui.WaitForClose(5000)
-Write-Host "offline: $offFrames frames, max tick $($cap.MaxTickMs) ms, avg $([int]($cap.TotalTickMs / [Math]::Max(1,$cap.Ticks))) ms (render $($cap.RenderMs) copy $($cap.CopyMs) of $($cap.TotalTickMs) over $($cap.Ticks) ticks)"
+$offDump = ''; $offFrames = 0   # the light-theme video no longer shows the offline window
 
 # --- 3. live takes ---------------------------------------------------------------------------
 # a notepad of our own is the Stop target; only processes started here are ever touched
@@ -120,7 +103,7 @@ function Move-Scroll($cap, [double]$from, [double]$to, [int]$ms) {
 $liveCmd = @'
 $ui = Get-Process -Name explorer,svchost,dwm,csrss,lsass,services,winlogon,spoolsv,audiodg,SearchHost,RuntimeBroker,notepad -ErrorAction SilentlyContinue |
     Select-Object Name, Id, CPU, WS |
-    Show-OpenUI -Provider Nebius -Theme Dark -Offscreen -Record $rec -Prompt 'Sysadmin dashboard of these processes, loaded with Query(get_processes), whose rows have the fields name, id, cpu and memoryMB: 3 KPI metrics (row count, the largest memoryMB with its process name, total cpu seconds; memoryMB is already in megabytes), a memory bar chart and a table. Below it a form with a numeric process id input and a destructive Stop button that runs stop_process and shows the message field of the result (stopResult.data.message) in a Callout below the form (give the Callout only variant, title and description, no visible argument).'
+    Show-OpenUI -Provider Nebius -Offscreen -Record $rec -Prompt 'Sysadmin dashboard of these processes, loaded with Query(get_processes), whose rows have the fields name, id, cpu and memoryMB: 3 KPI metrics, each in its own Card, side by side in one row (row count, the largest memoryMB with its process name, total cpu seconds; memoryMB is already in megabytes), a memory bar chart (labels = @Each over the rows picking name, values = @Each over the same rows picking memoryMB; no indexing into a sorted copy) and a table of the same rows. Below it a form with a numeric process id input and a destructive Stop button that runs stop_process and shows the message field of the result (stopResult.data.message) in a Callout below the form (give the Callout only variant, title and description, no visible argument).'
 '@
 $results = New-Object System.Collections.ArrayList
 for ($take = 1; $take -le $Takes; $take++) {
@@ -154,16 +137,16 @@ for ($take = 1; $take -le $Takes; $take++) {
         $res.errors = @($ui.Diagnostics).Count; $res.diagnostics = @($ui.Diagnostics)
         if ($ui.Status -like 'Failed*') { throw "generation failed: $($ui.Status)" }
         $cap.SetFollow($false)
-        Start-Sleep -Milliseconds 1500
-        # look through the finished UI: smooth scroll down, then back up
+        # the stream ended near the bottom (follow mode): glide back to the top, rest on the KPI cards,
+        # then look through the finished UI: smooth scroll down to the form
         $max = $cap.ScrollMax()
+        if ($max -gt 10) { Move-Scroll $cap $max 0 1100 }
+        Start-Sleep -Milliseconds 2300
         $ev['scroll_start_cap_ms'] = $cap.ElapsedMs
         if ($max -gt 10) {
-            Move-Scroll $cap 0 $max 2600
-            Start-Sleep -Milliseconds 600
-            Move-Scroll $cap $max 0 900
+            Move-Scroll $cap 0 $max 3800
+            Start-Sleep -Milliseconds 500
         }
-        Start-Sleep -Milliseconds 600
         # the interaction
         $labels = @($cap.ButtonLabels())
         $res.buttons = $labels

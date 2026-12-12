@@ -10,6 +10,11 @@ host captures from its own window/viewport, never a desktop recording.
     python tools/video/video_kit.py still card.png out.mp4 --seconds 3          # card -> clip with fade
     python tools/video/video_kit.py caption in.mp4 out.mp4 --srt captions.srt   # burn captions (docs style)
     python tools/video/video_kit.py concat out.mp4 a.mp4 b.mp4 ...              # join clips (re-encoded, uniform)
+    python tools/video/video_kit.py tts out.mp3 --text "..."                    # ElevenLabs voice-over line
+    python tools/video/video_kit.py mux video.mp4 out.mp4 --vo a.mp3@0.5 --vo b.mp3@12.0  # lay voice lines at times (s)
+
+Voice-over: ElevenLabs premade voice "Matilda" (female), model eleven_multilingual_v2. The key is read
+from repo-root .env.local (ELEVENLABS_API_KEY) into this process only; it is never printed or written.
 
 Needs ffmpeg on PATH and Microsoft Edge or Chrome (or set BROWSER).
 """
@@ -130,6 +135,53 @@ def concat(out: str, clips: list[str]) -> None:
         _ff("-f", "concat", "-safe", "0", "-i", str(lst), "-vf", FIT, *ENC, "-an", out)
 
 
+VOICE_ID = "XrExE9yKIg1WjnnlVkGX"   # Matilda (premade; library voices need a paid plan)
+TTS_MODEL = "eleven_multilingual_v2"
+
+
+def _env_key(name: str) -> str:
+    env = Path(__file__).resolve().parents[2] / ".env.local"
+    for line in env.read_text(encoding="utf-8").splitlines():
+        if line.startswith(name + "="):
+            return line.split("=", 1)[1].strip().strip('"')
+    sys.exit(f"{name} not set in .env.local")
+
+
+def tts(out: str, text: str, voice: str = VOICE_ID) -> float:
+    """Synthesize one narration line; returns its duration in seconds. Cached by text+voice."""
+    import hashlib, json, urllib.request
+    cache = Path(out).with_suffix(".txt")
+    tag = hashlib.sha256(f"{voice}|{TTS_MODEL}|{text}".encode()).hexdigest()
+    if not (Path(out).exists() and cache.exists() and cache.read_text(encoding="utf-8").startswith(tag)):
+        if os.environ.get("OUI_TTS_OFFLINE") == "1":
+            sys.exit(f"tts cache miss for {out} with OUI_TTS_OFFLINE=1 (would spend ElevenLabs credits)")
+        req = urllib.request.Request(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128",
+            data=json.dumps({"text": text, "model_id": TTS_MODEL,
+                             "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.15}}).encode(),
+            headers={"xi-api-key": _env_key("ELEVENLABS_API_KEY"), "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            Path(out).write_bytes(r.read())
+        cache.write_text(tag + "\n" + text, encoding="utf-8")
+    d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out],
+                       capture_output=True, text=True, check=True).stdout.strip()
+    return float(d)
+
+
+def mux(video: str, out: str, lines: list[str]) -> None:
+    """lines: ["file.mp3@start_seconds", ...]. Mixes voice lines onto the (silent) video, loudness-normalised."""
+    args, parts = ["-i", video], []
+    for i, spec in enumerate(lines):
+        f, at = spec.rsplit("@", 1)
+        args += ["-i", f]
+        ms = int(float(at) * 1000)
+        parts.append(f"[{i + 1}:a]adelay={ms}|{ms}[a{i}]")
+    mix = "".join(f"[a{i}]" for i in range(len(lines)))
+    flt = ";".join(parts) + f";{mix}amix=inputs={len(lines)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
+    _ff(*args, "-filter_complex", flt, "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
+        "-c:a", "aac", "-b:a", "160k", "-shortest", out)
+
+
 def main() -> None:
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found on PATH")
@@ -141,6 +193,8 @@ def main() -> None:
     t = sub.add_parser("still"); t.add_argument("img"); t.add_argument("out"); t.add_argument("--seconds", type=float, default=3.0)
     p = sub.add_parser("caption"); p.add_argument("inp"); p.add_argument("out"); p.add_argument("--srt", required=True)
     j = sub.add_parser("concat"); j.add_argument("out"); j.add_argument("clips", nargs="+")
+    v = sub.add_parser("tts"); v.add_argument("out"); v.add_argument("--text", required=True); v.add_argument("--voice", default=VOICE_ID)
+    m = sub.add_parser("mux"); m.add_argument("video"); m.add_argument("out"); m.add_argument("--vo", action="append", default=[])
     a = ap.parse_args()
     if a.cmd == "card": card(a.out, a.kicker, a.title, a.sub, a.foot)
     elif a.cmd == "steps": steps(a.out, a.kicker, a.title, a.step, a.foot)
@@ -148,6 +202,8 @@ def main() -> None:
     elif a.cmd == "still": still(a.img, a.out, a.seconds)
     elif a.cmd == "caption": caption(a.inp, a.out, a.srt)
     elif a.cmd == "concat": concat(a.out, a.clips)
+    elif a.cmd == "tts": print("%.2f" % tts(a.out, a.text, a.voice))
+    elif a.cmd == "mux": mux(a.video, a.out, a.vo)
 
 
 if __name__ == "__main__":
