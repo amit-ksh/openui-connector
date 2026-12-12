@@ -3,320 +3,352 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenUI connector guide</title>
-<meta name="claude:search" content="A one-page user guide for the OpenUI connector: native OpenUI Lang renderers for Godot, Blender and PowerShell with WPF windows. It walks through installing each one, generating streaming native UI from a prompt, giving the model safe tools, and connecting an OpenAI-compatible model such as Nebius. Reads like product documentation with copyable code blocks and a ruled reference table.">
+<title>OpenUI connector docs</title>
+<meta name="claude:search" content="Documentation site for the OpenUI connector, which renders streaming OpenUI Lang as native UI in Godot, Blender and PowerShell WPF windows. A dark docs layout with a searchable left sidebar, short step-by-step pages and copyable code blocks, styled with a green glow, grid lines and condensed uppercase headings. Covers install, first UI, tools, safety and connecting a model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#111111,#ece8e2);--mute:light-dark(#5b5650,#a9a29a);--rule:light-dark(#cfcac2,#38332e);--brick:light-dark(#c8371e,#ef6a4f);--code:light-dark(#1b1916,#0f0e0c);--codeink:#efe9e1}
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f7,#060807);--side:light-dark(#ffffff,#0a0d0c);--panel:light-dark(#ffffff,#0e1312);
+--ink:light-dark(#0b100e,#e9efec);--mute:light-dark(#56615c,#8d9a94);--rule:light-dark(#dfe6e2,#1a2220);
+--g:light-dark(#0c8f5f,#2fd29b);--gsoft:light-dark(#e3f4ec,#0f2a20);--code:#0b0f0e;--codeink:#dfe8e4;
+--glow:light-dark(rgba(12,143,95,.14),rgba(47,210,155,.16));--info:light-dark(#eaf3ff,#0c1a2c);--infob:light-dark(#b9d4f5,#1c3656);--infoi:light-dark(#1f5fb0,#7db4f3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
-h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;font-weight:800}
-h3{font-size:19px;margin:28px 0 8px;font-weight:700}
-p{margin:0 0 12px;max-width:68ch}
-a{color:var(--brick)}
-code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
-p code,li code,td code{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:1px 5px;font-size:13.5px}
-.lede{font-size:18.5px;color:var(--mute);max-width:60ch}
-nav{position:static;background:var(--ink);color:var(--bg)}
-nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
-nav a{color:var(--bg);text-decoration:none;padding:12px 14px;border-radius:6px;font-weight:600;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
-nav a:hover,nav a:focus-visible{background:var(--brick);color:#fff;outline:none}
-@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-.chip{background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
-.chip b{color:var(--brick)}
-.flow{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
-@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}}
-.src{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px 14px;font:13px/1.65 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
-.src i{font-style:normal;color:#ff8f78}.src u{text-decoration:none;color:#9fd6a8}
-.caret{display:inline-block;width:7px;height:14px;background:#ff8f78;vertical-align:-2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.caret{animation:none}}
-.arrow{font-size:26px;color:var(--brick);font-weight:800}
-.ui{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--bg);display:grid;gap:9px}
-.ui .t{font-weight:700}
-.ui .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13.5px}
-.ui .bar{height:6px;background:var(--rule);border-radius:3px;position:relative}
-.ui .bar span{position:absolute;inset:0 auto 0 0;background:var(--brick);border-radius:3px}
-.ui .btns{display:flex;gap:8px}
-.ui .btn{background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 12px;font-size:13px;font-weight:700}
-.ui .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--rule)}
-.hosts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}
-.hosts span{border:1px solid var(--rule);border-radius:4px;padding:2px 8px}
-.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
-@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}}
-.pick a{display:block;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px;text-decoration:none;color:var(--ink);min-height:44px}
-.pick a:hover,.pick a:focus-visible{border-color:var(--brick);outline:none}
-.pick strong{display:block;font-size:20px;margin-bottom:4px}
-.pick span{color:var(--mute);font-size:15px}
-.sec{border-top:1px solid var(--rule)}
-.sec .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:6px}
-.sec .meta{color:var(--mute);font-size:15px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
-@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
-ol.steps{list-style:none;padding:0;margin:8px 0 0;counter-reset:s}
-ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px;max-width:64ch}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
-.code{position:relative;margin:10px 0 16px}
-.code pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 16px;margin:0;font:13.5px/1.6 "JetBrains Mono",monospace}
-.code .lbl{font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:600}
-.copy{position:absolute;top:30px;right:8px;background:#3a3530;color:#efe9e1;border:0;border-radius:6px;padding:0 12px;min-height:34px;font:600 13px "Schibsted Grotesk",sans-serif;cursor:pointer}
-.copy:hover,.copy:focus-visible{background:var(--brick);outline:none}
-.note{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--brick);border-radius:6px;padding:12px 14px;margin:12px 0;max-width:72ch}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--g)}
+code,pre,kbd,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* top bar */
+header{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:16px;padding:0 max(16px,2vw);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo svg{flex:none}
+.pill{font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:999px;padding:2px 10px}
+.tabs{display:flex;gap:4px;margin-left:auto;margin-right:auto}
+.tabs a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;min-height:40px}
+.tabs a.on{background:var(--gsoft);color:var(--g)}
+.tabs a:hover{color:var(--ink)}
+.menu{display:none;margin-left:auto;background:none;border:1px solid var(--rule);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px;font:600 15px Inter,sans-serif}
+@media(max-width:960px){.tabs{display:none}.menu{display:block}}
+/* shell */
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100% - 64px)}
+aside{position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 18px 40px}
+.search{position:relative;margin-bottom:22px}
+.search input{width:100%;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 64px 0 40px}
+.search input:focus{outline:2px solid var(--g);outline-offset:1px}
+.search svg{position:absolute;left:13px;top:13px;color:var(--mute)}
+.search kbd{position:absolute;right:10px;top:11px;font-size:12px;color:var(--mute);border:1px solid var(--rule);border-radius:5px;padding:1px 6px}
+.grp{font-weight:700;font-size:15px;margin:18px 0 6px}
+aside nav a{display:block;padding:9px 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:15px;min-height:40px}
+aside nav a:hover{color:var(--ink)}
+aside nav a.on{background:var(--gsoft);color:var(--g);font-weight:600}
+.none{color:var(--mute);font-size:14px;padding:8px 14px;display:none}
+@media(max-width:960px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:64px 0 0 0;height:auto;z-index:15;display:none}body.open aside{display:block}}
+/* main with glow + grid like the reference */
+main{position:relative;padding:44px clamp(16px,5vw,72px) 80px;isolation:isolate}
+main::before{content:"";position:absolute;inset:0 0 auto 0;height:420px;z-index:-1;
+background:radial-gradient(60% 70% at 85% 0%,var(--glow),transparent 70%),
+linear-gradient(var(--rule) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,var(--rule) 1px,transparent 1px) 0 0/56px 56px;
+mask-image:linear-gradient(#000 30%,transparent);-webkit-mask-image:linear-gradient(#000 30%,transparent);opacity:.9}
+article{max-width:780px;display:none}
+article.on{display:block}
+.crumb{font:500 13px "JetBrains Mono",monospace;color:var(--g);letter-spacing:.02em;margin-bottom:10px}
+h1{font:400 clamp(34px,5vw,50px)/1.04 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 12px;letter-spacing:.005em}
+.intro{font-size:17px;color:var(--mute);margin:0 0 28px;max-width:62ch}
+h2{font-size:17px;font-weight:700;margin:30px 0 4px}
+p{margin:0 0 10px;max-width:66ch}
+.step{margin:26px 0 0}
+.step h2{margin-top:0;display:flex;gap:10px;align-items:baseline}
+.step h2 span{font:500 12.5px "JetBrains Mono",monospace;color:var(--g);border:1px solid var(--g);border-radius:5px;padding:1px 7px;flex:none}
+.step p{color:var(--mute)}
+p code,li code,td code{font-size:13.5px;background:var(--gsoft);color:var(--g);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.code{position:relative;margin:12px 0 4px;border:1px solid var(--rule);border-radius:12px;background:var(--code);overflow:hidden}
+.code .bar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 14px;border-bottom:1px solid #1b2422;color:#7f8f88;font:12.5px "JetBrains Mono",monospace}
+.code pre{margin:0;padding:14px 16px;color:var(--codeink);font-size:14px;line-height:1.65;overflow-x:auto}
+.k{color:#c792ea}.s{color:#f4b183}.f{color:#5ee0b0}.c{color:#6c7d76}
+.copy{background:#16201d;color:#cfe1da;border:1px solid #23302c;border-radius:7px;min-height:32px;padding:0 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.copy:hover,.copy:focus-visible{border-color:var(--g);color:#fff;outline:none}
+.info{display:flex;gap:12px;background:var(--info);border:1px solid var(--infob);border-radius:12px;padding:14px 16px;margin:20px 0 6px}
+.info svg{flex:none;color:var(--infoi);margin-top:3px}
+.info b{display:block;margin-bottom:2px}
+.info p{margin:0;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cards a{display:block;border:1px solid var(--rule);background:var(--panel);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.cards a:hover,.cards a:focus-visible{border-color:var(--g);outline:none}
+.cards .lab{font:500 12px "JetBrains Mono",monospace;color:var(--g)}
+.cards strong{display:block;font:400 26px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 6px}
+.cards span{color:var(--mute);font-size:14.5px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--rule)}
+.stats div{font:400 30px/1 Anton,Impact,sans-serif}
+.stats small{display:block;font:500 12.5px Inter,sans-serif;color:var(--mute);margin-top:6px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-size:15px}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:700;background:light-dark(#f4f2ee,#2a2622)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 12.5px "JetBrains Mono",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 tr:last-child td{border-bottom:0}
-.ok{color:var(--brick);font-weight:700}
-footer{color:var(--mute);font-size:14px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--rule)}
+.pager a{display:block;border:1px solid var(--rule);border-radius:10px;padding:10px 16px;text-decoration:none;color:var(--ink);min-height:44px;max-width:48%}
+.pager a small{display:block;color:var(--mute);font-size:12.5px}
+.pager a:hover{border-color:var(--g)}
+.pager .nx{margin-left:auto;text-align:right}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(7em + 12px)}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<header class="band">
-  <div class="wrap hero">
-    <div>
-      <h1>Type a prompt, get native UI that builds itself as the model streams</h1>
-      <p class="lede">The OpenUI connector reads OpenUI Lang and draws real controls in Godot, Blender and Windows (WPF from PowerShell). This guide covers installing each one, generating your first interface, giving the model safe tools, and connecting a live model.</p>
-      <div class="chips">
-        <span class="chip">Official conformance <b>59/59 · 12/12</b> on every host</span>
-        <span class="chip">Works offline, no key needed</span>
-        <span class="chip">MIT licensed</span>
-      </div>
-    </div>
-    <figure class="flow" aria-label="OpenUI Lang streaming into a native panel">
-      <div class="src">root = Card([title, speed, jump, btns])
-title = CardHeader(<u>"Player tuning"</u>)
-speed = Slider(<u>"speed"</u>, <i>"continuous"</i>, 0, 20)
-jump  = Slider(<u>"jump"</u>, <i>"continuous"</i>, 0, 10)
-btns  = Buttons([apply, reset])<span class="caret"></span></div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div>
-        <div class="ui">
-          <div class="t">Player tuning</div>
-          <div class="row"><span>Speed</span><div class="bar"><span style="width:62%"></span></div><span>12.4</span></div>
-          <div class="row"><span>Jump</span><div class="bar"><span style="width:45%"></span></div><span>4.5</span></div>
-          <div class="btns"><span class="btn">Apply</span><span class="btn alt">Reset</span></div>
-        </div>
-        <div class="hosts"><span>Godot Control</span><span>Blender panel</span><span>WPF window</span></div>
-      </div>
-    </figure>
-  </div>
+<header>
+  <a class="logo" href="#quick-start" aria-label="OpenUI connector home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="var(--g)"/><path d="M8 20V10l5 5 5-5v10M21 10v10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    OpenUI connector <span class="pill">Docs</span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#quick-start" data-tab="guides" class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Guides</a>
+    <a href="#conformance" data-tab="reference"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Reference</a>
+    <a href="https://github.com/amit-ksh/openui-connector"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21"/></svg>GitHub</a>
+  </nav>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button>
 </header>
 
-<nav aria-label="Sections"><div class="scroll">
-  <a href="#start">Pick a platform</a><a href="#godot">Godot</a><a href="#blender">Blender</a><a href="#powershell">PowerShell</a><a href="#model">Connect a model</a><a href="#tools">Tools &amp; safety</a><a href="#help">Troubleshooting</a>
-</div></nav>
+<div class="shell">
+  <aside id="side">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search…" aria-label="Search the docs"><kbd>Ctrl K</kbd></label>
+    <nav id="nav" aria-label="Docs pages">
+      <div class="grp">Introduction</div>
+      <a href="#quick-start">Quick start</a>
+      <a href="#model">Connect a model</a>
+      <div class="grp">Godot</div>
+      <a href="#godot-install">Install</a>
+      <a href="#godot-dock">Editor dock</a>
+      <a href="#godot-game">In-game UI</a>
+      <div class="grp">Blender</div>
+      <a href="#blender-install">Install</a>
+      <a href="#blender-use">Generate a panel</a>
+      <div class="grp">PowerShell</div>
+      <a href="#ps-install">Install</a>
+      <a href="#ps-pipeline">Dashboards from the pipeline</a>
+      <a href="#ps-tools">Your own tools</a>
+      <div class="grp">Reference</div>
+      <a href="#safety">What the model can do</a>
+      <a href="#conformance">Conformance</a>
+      <a href="#help">Troubleshooting</a>
+    </nav>
+    <div class="none" id="none">No pages match.</div>
+  </aside>
 
-<section class="band" id="start">
-  <div class="wrap">
-    <h2>Pick your platform and go offline first</h2>
-    <p>Every host ships recorded sample streams, so you can watch UI stream in before you set up any API key. Add a key later to generate from your own prompts.</p>
-    <div class="pick">
-      <a href="#godot"><strong>Godot 4.4+</strong><span>Editor dock that writes UI for your scene, plus an <code>OpenUISurface</code> node for in-game UI.</span></a>
-      <a href="#blender"><strong>Blender 4.2+</strong><span>An “OpenUI” tab in the 3D Viewport sidebar that builds panels for the selected object.</span></a>
-      <a href="#powershell"><strong>PowerShell 5.1 / 7</strong><span><code>Show-OpenUI</code> opens a native Windows window, including from pipeline output.</span></a>
-    </div>
+  <main id="main">
+
+<article id="quick-start">
+  <div class="crumb">[ Introduction ]</div>
+  <h1>Prompt in. Native UI out, live.</h1>
+  <p class="intro">OpenUI connector draws real controls in Godot, Blender and Windows while the model is still streaming. Pick your platform: each one runs offline first, no API key needed.</p>
+  <div class="cards">
+    <a href="#godot-install"><span class="lab">[ Godot 4.4+ ]</span><strong>Godot</strong><span>Editor dock and an in-game <code>OpenUISurface</code> node.</span></a>
+    <a href="#blender-install"><span class="lab">[ Blender 4.2+ ]</span><strong>Blender</strong><span>An OpenUI tab in the 3D Viewport sidebar.</span></a>
+    <a href="#ps-install"><span class="lab">[ PowerShell 5.1 / 7 ]</span><strong>PowerShell</strong><span>Native WPF windows from one cmdlet.</span></a>
   </div>
-</section>
-
-<section class="band sec" id="godot">
-  <div class="wrap">
-    <div class="head"><h2>Godot</h2><span class="meta">Pure GDScript addon · Godot 4.4 or newer (tested on 4.7.2)</span></div>
-    <div class="cols">
-      <div>
-        <h3>Install</h3>
-        <ol class="steps">
-          <li>Download <code>openui-godot-0.1.0.zip</code> and copy its <code>addons/openui/</code> folder into your project.</li>
-          <li>Open <b>Project → Project Settings → Plugins</b> and enable <b>OpenUI</b>.</li>
-          <li>The <b>OpenUI</b> dock appears on the right. Offline mode is on by default.</li>
-        </ol>
-        <h3>Use the editor dock</h3>
-        <ol class="steps">
-          <li>Select a node in your scene (for example your player). Its name and type show in the dock's context strip.</li>
-          <li>Type a prompt such as “a tuning panel for this character: speed, jump height, gravity” and press <b>Send</b>.</li>
-          <li>Controls stream into the <b>UI</b> tab. Drag a slider and the node's property changes; the first change asks you to confirm, and <b>Ctrl+Z</b> undoes it.</li>
-          <li>Ask a follow-up (“add a reset button”). Only the changed parts update, so your slider values stay.</li>
-        </ol>
-        <p>The <b>Source</b> tab shows what the model wrote, <b>Diagnostics</b> lists any errors with a “Send fixes to model” button, and <b>History</b> re-renders earlier results.</p>
-      </div>
-      <div>
-        <h3>Put generated UI in your game</h3>
-        <p>Add an <code>OpenUISurface</code> node (it is a <code>Control</code>), register the game functions the model may call, then generate. The UI inherits your game's Theme and works with keyboard and gamepad.</p>
-        <div class="code"><div class="lbl">shop_npc.gd</div><button class="copy" type="button">Copy</button><pre>@onready var ui: OpenUISurface = $OpenUISurface
-
-func _ready() -> void:
-    ui.provider = "nebius_flash"          # or "openai", "custom"
-    ui.register_tool("get_gold", func(_a): return {"gold": gold})
-    ui.register_tool("get_inventory", _get_inventory)
-    ui.register_tool("buy_item", _buy_item)   # return a value or OUIRuntime.ToolError
-    ui.host_event.connect(_on_ui_event)
-
-func _on_talk_pressed() -> void:
-    ui.generate("Show the shop for a level 7 ranger")</pre></div>
-        <p>Other calls: <code>render_source(text)</code> draws OpenUI Lang you already have, <code>stop()</code> cancels, <code>clear()</code> resets, and <code>register_action(name, callable)</code> adds a custom <code>@Action</code>. Signals: <code>generation_started</code>, <code>generation_finished</code>, <code>generation_failed</code>, <code>tool_called</code>, <code>host_event</code>.</p>
-        <div class="note">Try it now: open <code>godot/project.godot</code> and press <b>F5</b> for the streaming demo, or open <code>demo/shop/shop.tscn</code> and talk to the shopkeeper.</div>
-      </div>
-    </div>
+  <div class="stats">
+    <div>59/59<small>Official program fixtures</small></div>
+    <div>12/12<small>Interaction fixtures</small></div>
+    <div>~1.5 s<small>To first control, live model</small></div>
   </div>
-</section>
+</article>
 
-<section class="band sec" id="blender">
-  <div class="wrap">
-    <div class="head"><h2>Blender</h2><span class="meta">Pure Python extension · Blender 4.2 LTS or newer</span></div>
-    <div class="cols">
-      <div>
-        <h3>Install</h3>
-        <ol class="steps">
-          <li>Download <code>openui_blender-0.1.0.zip</code>.</li>
-          <li>In Blender: <b>Edit → Preferences → Get Extensions</b>, open the menu at the top right, choose <b>Install from Disk</b> and pick the zip.</li>
-          <li>Make sure <b>OpenUI</b> is enabled in the extensions list.</li>
-        </ol>
-        <div class="code"><div class="lbl">Or from a terminal</div><button class="copy" type="button">Copy</button><pre>blender --command extension install-file -r user_default --enable openui_blender-0.1.0.zip</pre></div>
-      </div>
-      <div>
-        <h3>Use it</h3>
-        <ol class="steps">
-          <li>In the 3D Viewport press <b>N</b> and open the <b>OpenUI</b> tab.</li>
-          <li>Select an object, type “a panel to tweak bevel, subdivision, base color, roughness and metallic” and press <b>Send</b>.</li>
-          <li>Sliders and buttons stream in as Blender's own panel UI. Changing them updates the object; every change is one undo step (<b>Ctrl+Z</b>).</li>
-          <li>Check <b>Source</b> and <b>Diagnostics</b> in the sub-panels below the generated UI.</li>
-        </ol>
-        <div class="note">With Offline mode on (the default), pick a sample in the dropdown, such as the modifier lab or object tuning panel, and press <b>Send</b> to watch a real recorded stream.</div>
-      </div>
-    </div>
-  </div>
-</section>
+<article id="model">
+  <div class="crumb">[ Introduction ]</div>
+  <h1>Connect a model</h1>
+  <p class="intro">Any OpenAI-compatible endpoint works. The default preset is Nebius with DeepSeek V4.1 Flash, reasoning off.</p>
+  <div class="step"><h2><span>01</span>Set your key once</h2><p>Restart the app afterwards so it sees the variable.</p>
+    <div class="code"><div class="bar">Windows terminal<button class="copy" type="button">Copy</button></div><pre><span class="f">setx</span> NEBIUS_API_KEY <span class="s">"your-key-here"</span></pre></div></div>
+  <div class="step"><h2><span>02</span>Pick the provider</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Host</th><th>Where</th></tr></thead><tbody>
+      <tr><td>Godot</td><td>Dock → Settings → Provider</td></tr>
+      <tr><td>Blender</td><td>Add-on preferences → Provider</td></tr>
+      <tr><td>PowerShell</td><td><code>Set-OpenUIEndpoint -Provider Nebius</code></td></tr>
+    </tbody></table></div></div>
+  <div class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Other presets</b><p>Nebius Pro (<code>NEBIUS_API_KEY</code>), OpenAI (<code>OPENAI_API_KEY</code>) or Custom (<code>OPENUI_API_KEY</code>). Keys never go into your project.</p></div></div>
+</article>
 
-<section class="band sec" id="powershell">
-  <div class="wrap">
-    <div class="head"><h2>PowerShell</h2><span class="meta">Native WPF windows · Windows PowerShell 5.1 and PowerShell 7 · no .NET SDK needed</span></div>
-    <div class="cols">
-      <div>
-        <h3>Install and first window</h3>
-        <ol class="steps">
-          <li>Download and unzip the module, then import it. The first import compiles the core once (under a second) and caches it.</li>
-          <li>Open a recorded sample to see a native window stream in.</li>
-        </ol>
-        <div class="code"><div class="lbl">PowerShell</div><button class="copy" type="button">Copy</button><pre>Import-Module .\OpenUI\OpenUI.psd1
-Get-OpenUISample                         # list the offline samples
-Show-OpenUI -Offline -Sample dashboard</pre></div>
-        <h3>Turn pipeline output into a dashboard</h3>
-        <div class="code"><div class="lbl">PowerShell</div><button class="copy" type="button">Copy</button><pre>Get-Process | Sort-Object WS -Descending | Select-Object -First 15 |
-    Show-OpenUI -Prompt "memory dashboard with a total, a table and a chart"</pre></div>
-        <p>Add <code>-Wait</code> to block until the window closes and get back the final state, host events and tool calls. <code>-PassThru</code> returns a window handle instead.</p>
-      </div>
-      <div>
-        <h3>Give the model your own tools</h3>
-        <p>The model never runs PowerShell it wrote. It can only call script blocks you register. Tools marked <code>-Mutation</code> always open a confirm dialog showing the exact tool and arguments.</p>
-        <div class="code"><div class="lbl">PowerShell</div><button class="copy" type="button">Copy</button><pre>Register-OpenUITool -Name get_disk -Description "Free space on C:" `
-    -ScriptBlock { Get-PSDrive C | Select-Object Used, Free }
+<article id="godot-install">
+  <div class="crumb">[ Godot ]</div>
+  <h1>Install in Godot</h1>
+  <p class="intro">Pure GDScript. Copy one folder, enable the plugin.</p>
+  <div class="step"><h2><span>01</span>Copy the addon</h2><p>Unzip <code>openui-godot-0.1.0.zip</code> and copy <code>addons/openui/</code> into your project.</p></div>
+  <div class="step"><h2><span>02</span>Enable it</h2><p>Project → Project Settings → Plugins → enable <b>OpenUI</b>. The OpenUI dock appears on the right.</p></div>
+  <div class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Just want to see it?</b><p>Open <code>godot/project.godot</code> from the repo and press F5.</p></div></div>
+</article>
 
-Register-OpenUITool -Name restart_service -Mutation `
-    -Description "Restart a Windows service" `
-    -ScriptBlock { param($a) Restart-Service -Name $a.name }
+<article id="godot-dock">
+  <div class="crumb">[ Godot ]</div>
+  <h1>Editor dock</h1>
+  <p class="intro">Build a tuning panel for any node in your scene.</p>
+  <div class="step"><h2><span>01</span>Select a node</h2><p>For example your player. It shows in the dock's context strip.</p></div>
+  <div class="step"><h2><span>02</span>Send a prompt</h2><p>“Tuning panel for this character: speed, jump height, gravity.” Controls stream into the UI tab.</p></div>
+  <div class="step"><h2><span>03</span>Drag, undo, refine</h2><p>Sliders change the node (confirm once). Ctrl+Z undoes. Ask “add a reset button” and your values stay.</p></div>
+</article>
 
-Show-OpenUI -Prompt "service panel for the Spooler service with a restart button" -Wait</pre></div>
-        <div class="note"><code>Register-OpenUIDemoTools</code> adds a <code>get_processes</code> query and a dry-run <code>stop_process</code> for the process dashboard sample. It only stops real processes if you pass <code>-AllowMutations</code>, and still asks first.</div>
-      </div>
-    </div>
-  </div>
-</section>
+<article id="godot-game">
+  <div class="crumb">[ Godot ]</div>
+  <h1>In-game UI</h1>
+  <p class="intro">Add an <code>OpenUISurface</code> node, register what the model may call, generate.</p>
+  <div class="code"><div class="bar">shop_npc.gd<button class="copy" type="button">Copy</button></div><pre><span class="k">@onready var</span> ui: OpenUISurface = $OpenUISurface
 
-<section class="band sec" id="model">
-  <div class="wrap">
-    <h2>Connect a live model in one setting</h2>
-    <p>Any OpenAI-compatible endpoint works. Each host ships presets that fill in the endpoint, model and request options for you. The default is Nebius with DeepSeek V4.1 Flash and reasoning turned off, which put the first control on screen in about 1.5 seconds in our live tests.</p>
-    <div class="scroll">
-      <table class="stack">
-        <thead><tr><th>Host</th><th>Where to choose the provider</th><th>Where the key goes</th></tr></thead>
-        <tbody>
-          <tr><td>Godot</td><td>Dock → Settings → Provider, or <code>OpenUISurface.provider</code></td><td>Dock settings (saved in your editor settings, never in the project) or an environment variable</td></tr>
-          <tr><td>Blender</td><td>Add-on preferences → Provider</td><td>Add-on preferences or an environment variable (safer: Blender stores preferences unencrypted)</td></tr>
-          <tr><td>PowerShell</td><td><code>Set-OpenUIEndpoint -Provider Nebius</code> or <code>Show-OpenUI -Provider</code></td><td><code>-ApiKey (Read-Host -AsSecureString)</code> for this session only, or an environment variable</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>Presets</h3>
-    <div class="scroll">
-      <table class="stack">
-        <thead><tr><th>Preset</th><th>Model</th><th>Key variable</th></tr></thead>
-        <tbody>
-          <tr><td>Nebius, fast <span class="ok">(default)</span></td><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017-fast</code></td><td><code>NEBIUS_API_KEY</code></td></tr>
-          <tr><td>Nebius, quality</td><td><code>deepseek-ai/DeepSeek-V4-Pro-0813</code></td><td><code>NEBIUS_API_KEY</code></td></tr>
-          <tr><td>OpenAI</td><td><code>gpt-4o-mini</code></td><td><code>OPENAI_API_KEY</code></td></tr>
-          <tr><td>Custom</td><td>Any OpenAI-compatible base URL and model</td><td><code>OPENUI_API_KEY</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p style="margin-top:12px">Key lookup order on every host: the key you entered, then <code>OPENUI_API_KEY</code>, then the preset's own variable. Keys are never written into your project, scene or repo.</p>
-    <div class="code"><div class="lbl">Set the key for your user account (Windows), then restart the app</div><button class="copy" type="button">Copy</button><pre>setx NEBIUS_API_KEY "your-key-here"</pre></div>
-  </div>
-</section>
+<span class="k">func</span> <span class="f">_ready</span>() -> void:
+    ui.register_tool(<span class="s">"get_gold"</span>, <span class="k">func</span>(_a): <span class="k">return</span> {<span class="s">"gold"</span>: gold})
+    ui.register_tool(<span class="s">"buy_item"</span>, _buy_item)
 
-<section class="band sec" id="tools">
-  <div class="wrap">
-    <h2>What the model can and cannot do</h2>
-    <p>Generated UI is data, never code. The model can only describe controls and call tools that you or the host registered.</p>
-    <div class="scroll">
-      <table class="stack">
-        <thead><tr><th>Host</th><th>Built-in tools</th><th>Guard rails</th></tr></thead>
-        <tbody>
-          <tr><td>Godot editor</td><td><code>get_selection</code>, <code>get_node_props</code>, <code>list_scene_nodes</code>, <code>set_node_property</code>, <code>create_node</code></td><td>Simple property types only, 28 allowed node classes, paths inside the edited scene, confirm on first write, undo with Ctrl+Z</td></tr>
-          <tr><td>Godot game</td><td>Only what you pass to <code>register_tool</code></td><td>You decide; <code>tool_called</code> lets you gate risky calls</td></tr>
-          <tr><td>Blender</td><td><code>get_selection</code>, <code>get_object_props</code>, <code>list_scene_objects</code>, <code>set_object_property</code>, <code>add_modifier</code></td><td>Location, rotation, scale, material color, roughness and metallic, and 7 safe modifier types; Object Mode only; confirm on first write; undoable</td></tr>
-          <tr><td>PowerShell</td><td>Only script blocks you register</td><td>Never runs model-written code; <code>-Mutation</code> tools always ask, showing tool and arguments</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p style="margin-top:12px">Text from the model is always shown as plain text: it cannot inject BBCode in Godot, XAML in WPF, or links that open on their own. Images load only from local project paths.</p>
-  </div>
-</section>
+<span class="k">func</span> <span class="f">_on_talk</span>() -> void:
+    ui.generate(<span class="s">"Show the shop for a level 7 ranger"</span>)</pre></div>
+  <p>It uses your game's Theme and works with keyboard and gamepad. See <code>demo/shop/shop.tscn</code>.</p>
+</article>
 
-<section class="band sec" id="help">
-  <div class="wrap">
-    <h2>Troubleshooting</h2>
-    <div class="scroll">
-      <table class="stack">
-        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
-        <tbody>
-          <tr><td>“No API key” or nothing happens on Send</td><td>Turn Offline mode on to use samples, or set a key as shown above and restart the app so it sees the environment variable.</td></tr>
-          <tr><td>A provider error such as insufficient balance</td><td>The message comes from your provider. Add credits there, or switch preset.</td></tr>
-          <tr><td>Slow first response or an empty answer</td><td>Use a Nebius preset: they turn the model's hidden reasoning off. With reasoning on, some models spend their whole token budget thinking.</td></tr>
-          <tr><td>Some parts show in Diagnostics but the UI still renders</td><td>The model made a small mistake, such as a wrong option name. Invalid values are dropped and defaults used. Press “Send fixes to model” in Godot or “Ask the model to fix these” in Blender.</td></tr>
-          <tr><td>Godot: the OpenUI dock is missing</td><td>Check the plugin is enabled under Project Settings → Plugins, and that the folder is exactly <code>addons/openui/</code>.</td></tr>
-          <tr><td>PowerShell: first import is slow</td><td>The first import compiles the core once; later imports load the cached copy from <code>%LOCALAPPDATA%\OpenUI\cache</code>.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+<article id="blender-install">
+  <div class="crumb">[ Blender ]</div>
+  <h1>Install in Blender</h1>
+  <p class="intro">A pure Python extension for Blender 4.2 and newer.</p>
+  <div class="step"><h2><span>01</span>Install from disk</h2><p>Edit → Preferences → Get Extensions → menu (top right) → Install from Disk → <code>openui_blender-0.1.0.zip</code>.</p></div>
+  <div class="step"><h2><span>02</span>Or from a terminal</h2>
+    <div class="code"><div class="bar">terminal<button class="copy" type="button">Copy</button></div><pre><span class="f">blender</span> --command extension install-file -r user_default --enable openui_blender-0.1.0.zip</pre></div></div>
+</article>
 
-<footer class="band sec">
-  <div class="wrap">
-    <p>OpenUI connector 0.1.0 · MIT License · Unofficial, not affiliated with Thesys. The cores are ports of the MIT-licensed <a href="https://github.com/thesysdev/openui">OpenUI</a> reference implementation and pass its official conformance fixtures.</p>
-  </div>
-</footer>
+<article id="blender-use">
+  <div class="crumb">[ Blender ]</div>
+  <h1>Generate a panel</h1>
+  <p class="intro">Native Blender UI for the selected object.</p>
+  <div class="step"><h2><span>01</span>Open the tab</h2><p>In the 3D Viewport press N → OpenUI.</p></div>
+  <div class="step"><h2><span>02</span>Select and send</h2><p>Select an object. “Panel for bevel, subdivision, color and roughness.” Send.</p></div>
+  <div class="step"><h2><span>03</span>Tweak and undo</h2><p>Every change is one undo step (Ctrl+Z).</p></div>
+  <div class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Offline is on by default</b><p>Pick a sample such as the modifier lab and press Send to replay a real stream.</p></div></div>
+</article>
+
+<article id="ps-install">
+  <div class="crumb">[ PowerShell ]</div>
+  <h1>Install in PowerShell</h1>
+  <p class="intro">Windows PowerShell 5.1 or PowerShell 7. No .NET SDK needed.</p>
+  <div class="step"><h2><span>01</span>Import and open a sample</h2>
+    <div class="code"><div class="bar">PowerShell<button class="copy" type="button">Copy</button></div><pre><span class="f">Import-Module</span> .\OpenUI\OpenUI.psd1
+<span class="f">Show-OpenUI</span> -Offline -Sample dashboard</pre></div></div>
+  <p>The first import compiles once (under a second), then loads from cache.</p>
+</article>
+
+<article id="ps-pipeline">
+  <div class="crumb">[ PowerShell ]</div>
+  <h1>Dashboards from the pipeline</h1>
+  <p class="intro">Pipe any objects in, get a native window out.</p>
+  <div class="code"><div class="bar">PowerShell<button class="copy" type="button">Copy</button></div><pre><span class="f">Get-Process</span> | <span class="f">Sort-Object</span> WS -Descending | <span class="f">Select-Object</span> -First 15 |
+    <span class="f">Show-OpenUI</span> -Prompt <span class="s">"memory dashboard with a chart"</span></pre></div>
+  <p>Add <code>-Wait</code> to get the final state and events back when the window closes.</p>
+</article>
+
+<article id="ps-tools">
+  <div class="crumb">[ PowerShell ]</div>
+  <h1>Your own tools</h1>
+  <p class="intro">The model never runs code it wrote. It can only call script blocks you register.</p>
+  <div class="code"><div class="bar">PowerShell<button class="copy" type="button">Copy</button></div><pre><span class="f">Register-OpenUITool</span> -Name restart_service -Mutation `
+    -Description <span class="s">"Restart a Windows service"</span> `
+    -ScriptBlock { <span class="k">param</span>($a) <span class="f">Restart-Service</span> -Name $a.name }
+
+<span class="f">Show-OpenUI</span> -Prompt <span class="s">"Spooler service panel with a restart button"</span> -Wait</pre></div>
+  <div class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Mutations always ask</b><p>A <code>-Mutation</code> tool opens a confirm dialog showing the exact tool and arguments.</p></div></div>
+</article>
+
+<article id="safety">
+  <div class="crumb">[ Reference ]</div>
+  <h1>What the model can do</h1>
+  <p class="intro">Generated UI is data, never code. It can only call registered tools.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Host</th><th>Model can</th><th>Guard rails</th></tr></thead><tbody>
+    <tr><td>Godot editor</td><td>Read the scene, set node properties, create nodes</td><td>Allow-listed types, confirm, Ctrl+Z</td></tr>
+    <tr><td>Godot game</td><td>Only your <code>register_tool</code> calls</td><td>You decide</td></tr>
+    <tr><td>Blender</td><td>Transform, material, 7 safe modifiers</td><td>Confirm, undoable, Object Mode</td></tr>
+    <tr><td>PowerShell</td><td>Only your script blocks</td><td>Mutations always confirm</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:14px">Model text always renders as plain text: no BBCode, XAML or auto-opening links.</p>
+</article>
+
+<article id="conformance">
+  <div class="crumb">[ Reference ]</div>
+  <h1>Conformance</h1>
+  <p class="intro">Three cores (GDScript, Python, C#) pass the official OpenUI fixtures, in CI.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Host</th><th>Program</th><th>Interactions</th><th>Runs on</th></tr></thead><tbody>
+    <tr><td>Godot</td><td>59/59</td><td>12/12</td><td>Godot 4.7.2</td></tr>
+    <tr><td>Blender</td><td>59/59</td><td>12/12</td><td>Blender 4.2 LTS, 5.2</td></tr>
+    <tr><td>PowerShell</td><td>59/59</td><td>12/12</td><td>PowerShell 5.1, 7.7</td></tr>
+  </tbody></table></div>
+</article>
+
+<article id="help">
+  <div class="crumb">[ Reference ]</div>
+  <h1>Troubleshooting</h1>
+  <p class="intro">Quick fixes for the common snags.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
+    <tr><td>Nothing on Send</td><td>Turn Offline on, or set a key and restart the app.</td></tr>
+    <tr><td>Insufficient balance</td><td>Your provider needs credits. Switch preset or top up.</td></tr>
+    <tr><td>Slow or empty answer</td><td>Use a Nebius preset (reasoning off).</td></tr>
+    <tr><td>Items in Diagnostics</td><td>Small model slips; UI still renders. Use “Send fixes to model”.</td></tr>
+    <tr><td>Godot dock missing</td><td>Enable the plugin; folder must be <code>addons/openui/</code>.</td></tr>
+  </tbody></table></div>
+</article>
+
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
 
 <script>
 {
+  const links = [...document.querySelectorAll('#nav a')];
+  const pages = links.map(a => a.getAttribute('href').slice(1));
+  const pager = document.getElementById('pager');
+  const title = id => links.find(a => a.getAttribute('href') === '#' + id).textContent;
+
+  function show() {
+    const id = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'quick-start';
+    for (const el of document.querySelectorAll('article')) el.classList.toggle('on', el.id === id);
+    for (const a of links) a.classList.toggle('on', a.getAttribute('href') === '#' + id);
+    const ref = ['safety', 'conformance', 'help'].includes(id);
+    for (const t of document.querySelectorAll('.tabs a[data-tab]')) t.classList.toggle('on', (t.dataset.tab === 'reference') === ref);
+    const i = pages.indexOf(id), pv = pages[i - 1], nx = pages[i + 1];
+    pager.innerHTML = (pv ? `<a href="#${pv}"><small>Previous</small>${title(pv)}</a>` : '') +
+                      (nx ? `<a class="nx" href="#${nx}"><small>Next</small>${title(nx)}</a>` : '');
+    document.body.classList.remove('open');
+    document.getElementById('menu').setAttribute('aria-expanded', 'false');
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', show);
+  show();
+
+  const q = document.getElementById('q'), none = document.getElementById('none');
+  q.addEventListener('input', () => {
+    const t = q.value.trim().toLowerCase(); let hits = 0;
+    for (const a of links) {
+      const page = document.getElementById(a.getAttribute('href').slice(1));
+      const hit = !t || (a.textContent + ' ' + page.textContent).toLowerCase().includes(t);
+      a.style.display = hit ? '' : 'none'; if (hit) hits++;
+    }
+    for (const g of document.querySelectorAll('#nav .grp')) {
+      let n = g.nextElementSibling, any = false;
+      while (n && !n.classList.contains('grp')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; }
+      g.style.display = any ? '' : 'none';
+    }
+    none.style.display = hits ? 'none' : 'block';
+  });
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.body.classList.add('open'); q.focus(); }
+  });
+
+  const menu = document.getElementById('menu');
+  menu.addEventListener('click', () => {
+    const open = document.body.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+
   for (const b of document.querySelectorAll('.copy')) {
     b.addEventListener('click', async () => {
-      const text = b.parentElement.querySelector('pre').textContent;
+      const text = b.closest('.code').querySelector('pre').textContent;
       try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
-      catch (e) { b.textContent = 'Select and copy'; }
-      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+      catch (e) { b.textContent = 'Select to copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
     });
   }
 }
