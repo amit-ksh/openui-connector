@@ -156,9 +156,13 @@ func evaluate_result(result: Dictionary) -> Dictionary:
 	var errors: Array = []
 	for e in error_objects:
 		errors.append({"code": e["code"], "statementId": e.get("statementId")})
+	var summary: Variant = summarize(tree, ctx)
+	# The resolve lambda captures ctx; break the cycle so ctx and the lambda can be freed.
+	ctx.get_state = Callable()
+	ctx.resolve_ref_fn = Callable()
 	return {
 		"tree": tree,
-		"root": summarize(tree, ctx),
+		"root": summary,
 		"errors": errors,
 		"errorObjects": error_objects,
 		"unresolved": result["meta"]["unresolved"],
