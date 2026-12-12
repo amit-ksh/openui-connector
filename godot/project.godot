@@ -6,6 +6,7 @@ config_version=5
 [application]
 
 config/name="OpenUI Godot"
+run/main_scene="res://demo/render_demo.tscn"
 config/description="Native OpenUI Lang renderer for Godot (development project)"
 config/features=PackedStringArray("4.7", "Forward Plus")
 

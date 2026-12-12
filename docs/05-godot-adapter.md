@@ -62,7 +62,7 @@ func _on_shopkeeper_talk():
 | Select | `OptionButton` | items from SelectItem children |
 | Checkbox/Switch | `CheckBox`/`CheckButton` | |
 | Slider | `HSlider` + value `Label`/`SpinBox` | |
-| Table | `Tree` with `columns`, hidden root | sortable headers optional |
+| Table | `GridContainer` (header row + cells) | cells can hold components such as Buttons, which a `Tree` cannot |
 | Tabs | `TabContainer` | keep the current tab on reconcile |
 | Metric | `VBoxContainer` (label + big value) | |
 | ProgressBar | `ProgressBar` | |

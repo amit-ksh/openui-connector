@@ -299,6 +299,18 @@ static func validate_value(value: Variant, schema: Variant, component: String, p
 		push_issue(ctx, component, path, {"code": "type-mismatch", "expected": " | ".join(names), "actual": actual})
 		return OUIAst.INVALID
 	var t: Variant = s.get("type")
+	if typeof(t) == TYPE_ARRAY:
+		# JSON Schema type unions such as ["number", "null"]: null passes when listed;
+		# a single remaining type is validated as usual, wider unions are not checked.
+		if value == null and (t as Array).has("null"):
+			return value
+		var rest: Array = []
+		for x in t:
+			if x != "null":
+				rest.append(x)
+		t = rest[0] if rest.size() == 1 else null
+	elif typeof(t) != TYPE_STRING:
+		t = null
 	if t == "object":
 		return _validate_object(value, s, component, path, ctx)
 	if t == "array":
