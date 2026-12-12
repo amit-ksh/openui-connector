@@ -1,0 +1,15 @@
+$levels = [1]
+$mode = "smooth"
+sel = Query("get_selection", {}, {count: 0, objects: [{name: "(nothing selected)", type: "", props: {}}]})
+root = Stack([title, howto, panel, actions, added, changed])
+title = TextContent("Modifiers on " + sel.objects[0].name, "large-heavy")
+howto = Steps([StepsItem("Select a mesh", "Click an object in the viewport."), StepsItem("Add the modifier", "Press **Add Subdivision**."), StepsItem("Tune it", "Move the slider, then press **Apply levels**.")])
+panel = Card([CardHeader("Subdivision Surface", "Smooths the mesh; every change can be undone with Ctrl+Z"), form, ProgressBar($levels[0], 6, "Viewport levels")])
+form = Form("modifier_lab", Buttons([]), [levelField, modeField])
+levelField = FormControl("Viewport levels", Slider("levels", "discrete", 0, 6, 1, [1], "Levels", null, $levels))
+modeField = FormControl("Style", RadioGroup("mode", [RadioItem("Smooth", "Rounded result", "smooth"), RadioItem("Sharp", "Keep creases", "sharp")], "smooth", null, $mode))
+addMod = Mutation("add_modifier", {name: sel.objects[0].name, type: "SUBSURF"})
+setLevels = Mutation("set_object_property", {name: sel.objects[0].name, property: "modifier.Subdivision.levels", value: $levels[0]})
+actions = Buttons([Button("Add Subdivision", Action([@Run(addMod)]), "primary"), Button("Apply levels", Action([@Run(setLevels)]), "secondary")])
+added = addMod.status == "success" ? Callout("success", "Modifier added", "Subdivision Surface is on the object now.") : null
+changed = setLevels.status == "success" ? Callout("info", "Levels applied", "Use Ctrl+Z to step back.") : null

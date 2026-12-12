@@ -9,3 +9,5 @@ Thumbs.db
 .env
 *.key
 dist/
+__pycache__/
+*.pyc

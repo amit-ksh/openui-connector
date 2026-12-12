@@ -1,0 +1,22 @@
+schema_version = "1.0.0"
+
+id = "openui"
+version = "0.1.0"
+name = "OpenUI"
+tagline = "Render streaming OpenUI Lang as native Blender panels"
+maintainer = "openui-connector <noreply@users.noreply.github.com>"
+type = "add-on"
+
+
+tags = ["User Interface", "3D View"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:MIT"]
+copyright = ["2026 Amit Sharma"]
+
+[permissions]
+network = "Calls the configured LLM endpoint"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", "/tests/"]

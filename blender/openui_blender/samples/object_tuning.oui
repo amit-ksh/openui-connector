@@ -1,0 +1,17 @@
+$rot = [0]
+$scale = [1]
+$tint = "#ffffff"
+sel = Query("get_selection", {}, {count: 0, objects: [{name: "(nothing selected)", type: "", props: {}}]})
+root = Stack([title, panel, apply_row, done])
+title = TextContent("Tune " + sel.objects[0].name + " (" + sel.objects[0].type + ")", "large-heavy")
+panel = Card([CardHeader("Transform and look", "Applied to the selected object with undo support"), form])
+form = Form("object_tuning", Buttons([]), [rotField, scaleField, tintField])
+rotField = FormControl("Rotation around Z (degrees)", Slider("rot", "continuous", -180, 180, 1, [0], "Rotation", null, $rot))
+scaleField = FormControl("Uniform scale", Slider("scale", "continuous", 0.1, 4, 0.1, [1], "Scale", null, $scale))
+tintField = FormControl("Base colour (hex)", Input("tint", "#ffffff", "text", null, $tint))
+setRot = Mutation("set_object_property", {name: sel.objects[0].name, property: "rotation_euler", value: [0, 0, $rot[0]]})
+setScale = Mutation("set_object_property", {name: sel.objects[0].name, property: "scale", value: $scale[0]})
+setTint = Mutation("set_object_property", {name: sel.objects[0].name, property: "material.base_color", value: $tint})
+apply = Button("Apply to object", Action([@Run(setRot), @Run(setScale), @Run(setTint)]), "primary")
+apply_row = Buttons([apply])
+done = setTint.status == "success" ? Callout("success", "Applied", "Press Ctrl+Z in Blender to undo.") : null

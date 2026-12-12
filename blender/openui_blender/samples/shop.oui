@@ -1,0 +1,8 @@
+$qty = "1"
+root = Stack([header, shelf, stock, buy])
+header = Stack([TextContent("Bramble's Armoury", "large-heavy"), TagBlock(["Open", "Level 12 stock"], "sm")], "row", "m", "center")
+shelf = Stack([blade, shield], "row", "m", "stretch", "start", true)
+blade = Card([CardHeader("Iron Blade", "Damage 14"), TextContent("A balanced sword for early adventurers."), Tag("-10% today", null, "sm", "success"), Button("Buy for 120g", Action([@ToAssistant("Buy Iron Blade")]), "primary")], "card")
+shield = Card([CardHeader("Oak Shield", "Armour 8"), TextContent("Sturdy and light."), Tag("Low stock", null, "sm", "warning"), Button("Buy for 90g", Action([@ToAssistant("Buy Oak Shield")]), "primary")], "card")
+stock = Card([CardHeader("Inventory"), Table([Col("Item", ["Iron Blade", "Oak Shield", "Health Potion"]), Col("Price", [120, 90, 15], "number"), Col("Stock", [3, 1, 24], "number")])])
+buy = Card([FormControl("Quantity", Input("qty", "1", "number", null, $qty)), Buttons([Button("Checkout", Action([@ToAssistant("Checkout " + $qty)]), "primary"), Button("Leave", Action([@OpenUrl("res://leave")]), "tertiary")])])

@@ -1,0 +1,4 @@
+root = Stack([TextContent("Session dashboard", "large-heavy"), kpis, Tabs([overview, breakdown]), ProgressBar(72, 100, "Quest completion")])
+kpis = Stack([Metric("Players online", "1,284", "+4%", "success"), Metric("Avg. latency", "48 ms", "-3 ms", "success"), Metric("Crashes", "7", "+2", "danger")], "row", "l")
+overview = TabItem("overview", "Overview", [BarChart(["Mon", "Tue", "Wed", "Thu", "Fri"], [Series("Wins", [12, 19, 8, 15, 22]), Series("Losses", [7, 5, 11, 6, 4])]), LineChart(["W1", "W2", "W3", "W4"], [Series("Gold", [120, 180, 150, 240])])])
+breakdown = TabItem("breakdown", "Breakdown", [PieChart(["Warrior", "Mage", "Rogue"], [45, 30, 25]), Callout("warning", "Balance", "Warriors are over-represented.")])

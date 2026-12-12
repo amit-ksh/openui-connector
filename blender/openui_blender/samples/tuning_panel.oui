@@ -1,0 +1,15 @@
+$speed = [50]
+$jump = [12]
+$name = "Ranger"
+root = Stack([title, panel, readout])
+title = TextContent("Character tuning", "large-heavy")
+panel = Card([CardHeader("Movement", "Changes apply live"), form])
+form = Form("tuning", Buttons([save, reset], "row"), [nameField, speedField, jumpField, mode, flags])
+nameField = FormControl("Name", Input("name", "Character name", "text", null, $name))
+speedField = FormControl("Speed", Slider("speed", "continuous", 0, 100, 1, [50], "Speed", null, $speed))
+jumpField = FormControl("Jump height", Slider("jump", "discrete", 1, 30, 1, [12], "Jump", null, $jump))
+mode = FormControl("Control mode", Select("mode", [SelectItem("walk", "Walk"), SelectItem("run", "Run"), SelectItem("glide", "Glide")], "Pick one"))
+flags = FormControl("Options", SwitchGroup("flags", [SwitchItem("Double jump", "Allow a second jump", "double", true), SwitchItem("Wall slide", null, "wall", false)]))
+save = Button("Apply", Action([@ToAssistant("Apply tuning")]), "primary")
+reset = Button("Reset", Action([@Reset($speed, $jump, $name)]), "secondary")
+readout = Callout("info", "Current", "Speed " + $speed[0] + ", jump " + $jump[0] + " for " + $name)
