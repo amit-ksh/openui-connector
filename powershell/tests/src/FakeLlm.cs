@@ -19,6 +19,8 @@ namespace OpenUI.Tests
         public readonly List<string> Bodies = new List<string>();
         public readonly List<string> AuthHeaders = new List<string>();
         public readonly Queue<string> Replies = new Queue<string>();
+        /// <summary>Verbatim event-stream bodies (HTTP 200), served before the normal replies.</summary>
+        public readonly Queue<string> RawReplies = new Queue<string>();
         public int ChunkSize = 9;
         public int DelayMs = 2;
 
@@ -52,6 +54,17 @@ namespace OpenUI.Tests
             string body;
             using (StreamReader r = new StreamReader(c.Request.InputStream, Encoding.UTF8)) body = r.ReadToEnd();
             lock (Bodies) { Bodies.Add(body); AuthHeaders.Add(c.Request.Headers["Authorization"] ?? ""); }
+            string raw = null;
+            lock (RawReplies) if (RawReplies.Count > 0) raw = RawReplies.Dequeue();
+            if (raw != null)
+            {
+                byte[] rb = Encoding.UTF8.GetBytes(raw);
+                c.Response.ContentType = "text/event-stream";
+                c.Response.ContentLength64 = rb.Length;
+                c.Response.OutputStream.Write(rb, 0, rb.Length);
+                c.Response.OutputStream.Close();
+                return;
+            }
             string reply;
             lock (Replies) reply = Replies.Count > 0 ? Replies.Dequeue() : "root = TextContent(\"no reply queued\")";
             c.Response.ContentType = "text/event-stream";

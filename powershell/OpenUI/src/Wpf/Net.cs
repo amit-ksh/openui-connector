@@ -24,6 +24,8 @@ namespace OpenUI.Wpf
         public string ApiKey = "";
         public double Temperature = -1;
         public int MaxTokens = 0;
+        /// <summary>Extra fields merged into the request body last (provider options such as chat_template_kwargs).</summary>
+        public OMap ExtraBody;
     }
 
     /// <summary>Common shape of the two sources of model text.</summary>
@@ -45,9 +47,38 @@ namespace OpenUI.Wpf
         private int _session;
         private HttpClient _http;
         private volatile bool _active;
+        private System.Diagnostics.Stopwatch _clock;
+        private readonly object _recLock = new object();
+        private readonly List<ReplayChunk> _recording = new List<ReplayChunk>();
+
+        /// <summary>When true every delta is kept in the recording ({t: ms since the request, text}).</summary>
+        public bool Record;
 
         public LlmClient(Dispatcher ui) { _ui = ui; }
         public bool Active { get { return _active; } }
+
+        /// <summary>The recorded deltas of the last request (replayable with ReplayClient).</summary>
+        public List<ReplayChunk> Recording()
+        {
+            lock (_recLock) return new List<ReplayChunk>(_recording);
+        }
+
+        /// <summary>Write the recording as [{"t": ms, "text": "..."}] (UTF-8, no BOM, LF).</summary>
+        public void SaveRecording(string path)
+        {
+            List<object> l = new List<object>();
+            foreach (ReplayChunk c in Recording()) l.Add(new OMap().Put("t", c.T).Put("text", c.Text));
+            File.WriteAllText(path, Json.Stringify(l), new UTF8Encoding(false));
+        }
+
+        private void Note(string text)
+        {
+            if (!Record) return;
+            ReplayChunk c = new ReplayChunk();
+            c.T = _clock == null ? 0 : (double)_clock.ElapsedMilliseconds;
+            c.Text = text;
+            lock (_recLock) _recording.Add(c);
+        }
 
         public static string BuildBody(LlmOptions o, List<object> messages)
         {
@@ -57,6 +88,7 @@ namespace OpenUI.Wpf
             b.Set("stream", true);
             if (o.Temperature >= 0) b.Set("temperature", o.Temperature);
             if (o.MaxTokens > 0) b.Set("max_tokens", (double)o.MaxTokens);
+            if (o.ExtraBody != null) foreach (KeyValuePair<string, object> kv in o.ExtraBody) b.Set(kv.Key, kv.Value);
             return Json.Stringify(b);
         }
 
@@ -74,6 +106,8 @@ namespace OpenUI.Wpf
             }
             string body = BuildBody(o, messages);
             string key = o.ApiKey;
+            lock (_recLock) _recording.Clear();
+            _clock = System.Diagnostics.Stopwatch.StartNew();
             _active = true;
             Thread t = new Thread(delegate() { Run(session, uri, key, body); });
             t.IsBackground = true;
@@ -140,7 +174,7 @@ namespace OpenUI.Wpf
                         if (se.Done) { finished = true; break; }
                         text.Append(se.Text);
                     }
-                    if (text.Length > 0) { string t = text.ToString(); Post(session, delegate { Fire(Delta, t); }); }
+                    if (text.Length > 0) { string t = text.ToString(); Note(t); Post(session, delegate { Fire(Delta, t); }); }
                 }
                 if (!finished)
                 {
@@ -158,7 +192,7 @@ namespace OpenUI.Wpf
                         SseEvent se = SseParser.ParseEvent(raw.ToString());
                         if (se.Error != "") error = se.Error; else text.Append(se.Text);
                     }
-                    if (text.Length > 0) { string t = text.ToString(); Post(session, delegate { Fire(Delta, t); }); }
+                    if (text.Length > 0) { string t = text.ToString(); Note(t); Post(session, delegate { Fire(Delta, t); }); }
                 }
                 if (error != null)
                 {
@@ -289,6 +323,7 @@ namespace OpenUI.Wpf
             o.Set("editMode", edit);
             List<object> rules = new List<object>();
             foreach (string r in ExtraRules) rules.Add(r);
+            if (ToolSpecs.Count > 0) foreach (string r in PromptBuilder.ToolUseRules) rules.Add(r);
             o.Set("additionalRules", rules);
             return PromptBuilder.GenerateFor(Lib, o);
         }

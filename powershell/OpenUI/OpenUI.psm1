@@ -134,7 +134,7 @@ function Initialize-OpenUIWpf {
 Initialize-OpenUICore
 
 # ---- session state (never persisted; the API key is only ever held as a SecureString) -------
-$script:Endpoint = [pscustomobject]@{ BaseUrl = ''; Model = ''; ApiKey = $null; Temperature = -1.0 }
+$script:Endpoint = [pscustomobject]@{ Provider = ''; BaseUrl = ''; Model = ''; ApiKey = $null; Temperature = -1.0 }
 $script:Tools = [ordered]@{}
 $script:SamplesDir = Join-Path $PSScriptRoot 'samples'
 $script:LibraryPath = Join-Path $PSScriptRoot 'libraries\openui-wpf.library.json'

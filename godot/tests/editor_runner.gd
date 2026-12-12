@@ -152,6 +152,12 @@ func _test_settings() -> void:
 	var secret := "sk-" + "sentinel-" + "12345"
 	s.set_value(OUIEditorSettings.KEY_API_KEY, secret)
 	_check(s.api_key() == secret and s.make_llm_client().api_key == secret, "key read back")
+	_check(s.get_value(OUIEditorSettings.KEY_PROVIDER) == "nebius_flash" and s.make_llm_client().model.begins_with("deepseek-ai/DeepSeek-V4.1-Flash"), "Nebius Flash preset is the default provider")
+	s.set_value(OUIEditorSettings.KEY_PROVIDER, "custom")
+	s.set_value(OUIEditorSettings.KEY_ENDPOINT, "http://localhost:11434/v1")
+	s.set_value(OUIEditorSettings.KEY_MODEL, "llama3.1")
+	_check(s.make_llm_client().base_url == "http://localhost:11434/v1" and s.describe() == "llama3.1 @ http://localhost:11434/v1", "custom provider uses endpoint and model")
+	s.set_value(OUIEditorSettings.KEY_PROVIDER, "nebius_flash")
 	var all_namespaced := true
 	for k in store.data:
 		all_namespaced = all_namespaced and String(k).begins_with("openui/")
@@ -241,7 +247,29 @@ func _test_samples() -> void:
 			merged_base = text
 		var out: Array = await _program_errors(lib, text, tools)
 		_check(out[0].is_empty() and out[1] > 0, "%s renders with zero errors (%s)" % [n, JSON.stringify(out[0])])
+	# Recordings of real model runs (tests/live_runner.gd) must parse and render with zero errors too.
+	var live_tools := tools.duplicate()
+	live_tools["get_inventory"] = func(_a: Dictionary) -> Dictionary: return {"items": [{"id": "x", "name": "X", "price": 5, "stock": 1, "description": "d"}]}
+	live_tools["get_gold"] = func(_a: Dictionary) -> Dictionary: return {"gold": 100}
+	live_tools["buy_item"] = func(_a: Dictionary) -> Dictionary: return {"ok": true, "gold": 95, "message": "Sold"}
+	for f in DirAccess.get_files_at(SAMPLES + "live/"):
+		if not f.ends_with(".stream.json"):
+			continue
+		var n := f.trim_suffix(".stream.json")
+		var live_text := ""
+		for e in ReplayLoad.load_events(SAMPLES + "live/" + f):
+			live_text += e["text"]
+		var live_out: Array = await _program_errors(lib, live_text, live_tools)
+		var live_bad := _without_game_actions(live_out[0])
+		_check(live_text != "" and live_bad.is_empty() and live_out[1] > 0, "live/%s renders with zero errors (%s)" % [n, JSON.stringify(live_bad)])
+		var oui_out: Array = await _program_errors(lib, FileAccess.get_file_as_string(SAMPLES + "live/" + n + ".oui"), live_tools)
+		_check(_without_game_actions(oui_out[0]).is_empty() and oui_out[1] > 0, "live/%s.oui renders with zero errors" % n)
 	scene.queue_free()
+
+
+## The shop demo registers its own `@Haggle` action; this library only knows the built-in ones.
+func _without_game_actions(errors: Array) -> Array:
+	return errors.filter(func(e: Dictionary) -> bool: return not (e.get("code") == "unknown-function" and e.get("component") == "Haggle"))
 
 
 class ReplayLoad:

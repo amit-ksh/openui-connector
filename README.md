@@ -179,8 +179,8 @@ Data-only helper components (`Col`, `Series`, `SelectItem`, `*Item`) are consume
 @onready var ui: OpenUISurface = $OpenUISurface
 
 func _ready() -> void:
-    ui.base_url = "https://api.openai.com/v1"   # any OpenAI-compatible endpoint
-    ui.model = "gpt-4o-mini"                    # key: OPENUI_API_KEY env var or ui.api_key
+    ui.provider = "nebius_flash"                # preset; "custom" uses ui.base_url and ui.model
+    # key: ui.api_key, else OPENUI_API_KEY, else the preset's variable (NEBIUS_API_KEY)
     ui.offline_stream = "res://demo/shop/shop.stream.json"  # replayed when there is no key
     ui.register_tool("get_inventory", _get_inventory, {"description": "List shop items"})
     ui.register_tool("buy_item", _buy_item, {"description": "Buy one item",
@@ -213,12 +213,39 @@ Caveats: in the **runtime** SDK, tools are whatever you register and confirmatio
 
 ## Using a real model
 
-Any OpenAI-compatible `/chat/completions` streaming endpoint works.
+Any OpenAI-compatible `/chat/completions` streaming endpoint works. All three hosts share the same provider presets. A preset sets the base URL, the model, `max_tokens` 12000 and extra request fields:
 
-- **Dock**: click **Settings**, untick Offline mode, set endpoint, model and key. They are stored in EditorSettings (per user, outside the project). If the key field is empty, the `OPENUI_API_KEY` environment variable is used.
-- **Runtime**: set `OPENUI_API_KEY` in the environment, or `ui.api_key = ...` at runtime. The key is a plain `var`, so it is never saved into a scene.
+| Preset | Model | Notes |
+|---|---|---|
+| **Nebius (DeepSeek V4.1 Flash, fast)** (default) | `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast` | `chat_template_kwargs.thinking = false` |
+| Nebius (DeepSeek V4 Pro) | `deepseek-ai/DeepSeek-V4-Pro-0813` | same flag, better quality, 3-14 s streams |
+| OpenAI | `gpt-4o-mini` | |
+| Custom | your endpoint and model | Ollama, LM Studio, OpenRouter, ... |
 
-Not yet tried against a live provider; the transport is covered by the fake-server tests.
+The API key is looked up in this order: the explicit setting, then `OPENUI_API_KEY`, then the preset's own variable (`NEBIUS_API_KEY` for the Nebius presets, `OPENAI_API_KEY` for OpenAI). Keys are never written to the repo or logged.
+
+- **Godot dock**: click **Settings**, untick Offline mode, pick a provider (endpoint and model are editable for Custom only) and optionally a key. Stored in EditorSettings (per user, outside the project).
+- **Godot runtime**: `OpenUISurface.provider` (`nebius_flash`, `nebius_pro`, `openai`, `custom`), or `OUIProviders.make_client(id)` for your own transport. The key is a plain `var`, never saved into a scene.
+- **Blender**: Preferences, Add-ons, OpenUI: untick Offline mode and pick a provider. Blender stores a typed key unencrypted, so prefer the environment variables.
+- **PowerShell**: `Set-OpenUIEndpoint -Provider Nebius|NebiusPro|OpenAI`, or `Show-OpenUI -Provider Nebius -Prompt '...'` for one window. With only `NEBIUS_API_KEY` set, Nebius is used without any setup. `-BaseUrl` and `-Model` still select a custom server.
+
+Why the thinking flag matters: with reasoning on, the models spend thousands of hidden tokens (10 to 50 s before the first visible token) and a small `max_tokens` can end the reply empty. With it off, the first widget appears after about 1.5 s and the whole UI after 2 to 3.5 s. An error object inside a 200 event stream (some providers do this) is reported as a failure with the provider's message in all three hosts.
+
+### Live results (Nebius Flash, 2 runs each)
+
+`bash tools/live_test.sh [godot|blender|powershell|all] [runs]` is an opt-in end-to-end test (not part of CI). It loads `NEBIUS_API_KEY` from the gitignored `.env.local` and runs each host's real client, runtime and renderer against the model, then presses the generated buttons. Times are milliseconds from the request; the first control is the first rendered widget.
+
+| Host, scenario | first token | first control | total | chunks | reconciles | what the run did |
+|---|---|---|---|---|---|---|
+| Godot shop (`OpenUISurface`) | 1449 / 1608 | 1704 / 1852 | 2029 / 2255 | 125 / 126 | 12 / 21 | Buy changed gold 250 to 70 (both) |
+| Godot editor tuning panel | 1411 / 1501 | 1446 / 1748 | 3703 / 2550 | 518 / 227 | 66 / 39 | node written (run 1); run 2 had model slips |
+| Blender cube tweak | 1510 / 1737 | 1815 / 2160 | 3285 / 4386 | 301 / 224 | 70 / 86 | cube changed through `add_modifier` (both) |
+| PowerShell 5.1 process dashboard | 1973 / 2010 | 2232 / 2272 | 2731 / 2648 | 112 / 118 | 20 / 18 | Stop called `stop_process` (dry run) |
+| PowerShell 7 process dashboard | 1500 / 1478 | 1752 / 2074 | 2269 / 4082 | 27 / 71 | 22 / 74 | Stop opened the model's own confirm step |
+
+The real streams are recorded to `samples/live/` in each host (`*.stream.json` plus the final `*.oui`) only when the program has zero errors and the interaction worked; the offline tests parse every recording. Models still slip now and then (an enum value outside the signature, a redefined `root`); the runs report such errors instead of failing on them.
+
+To keep models away from the mistakes the runs exposed (undeclared `$variables` as tool arguments, the `@Each` variable used outside its call, a Slider's array passed where a number belongs, shifted optional arguments) every host appends a few `additionalRules` lines to the system prompt when tools are registered (`OUIPromptBuilder.TOOL_USE_RULES`, `TOOL_USE_RULES` in Python, `PromptBuilder.ToolUseRules`). They are not part of the golden-tested default prompt. Effect on the Godot shop (Buy button really changes the gold): 0 of 2 runs without the rules, 0 of 4 with a first, weaker wording, 10 of 13 with the final wording.
 
 ## Extending
 

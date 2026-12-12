@@ -1,0 +1,14 @@
+root = Stack([header, goldCard, shopBody, hint], "column", "l")
+header = CardHeader("The Ranger's Outfitter", "Level 7 ranger · supplies and gear for the trail ahead")
+goldData = Query("get_gold", {}, {gold: 0})
+inv = Query("get_inventory", {}, {items: []})
+$sel = ""
+$selName = ""
+buy = Mutation("buy_item", {item_id: $sel})
+goldCard = Stack([goldMetric, refreshBtn], "row", "m")
+goldMetric = Metric("Gold on hand", goldData.gold + " g", null, "success")
+refreshBtn = Button("Refresh", Action([@Run(goldData), @Run(inv)]), "secondary", "normal", "small")
+shopBody = Card([shopHeader, itemGrid], "card", "column", "m")
+shopHeader = CardHeader("Inventory", @Count(inv.items) + " items stocked")
+itemGrid = Stack(@Each(inv.items, "it", Card([CardHeader(it.name, it.price + " g"), TextContent(it.description, "small"), Stack([Stack([TextContent("Price: " + it.price + " g", "small-heavy"), TextContent("Stock: " + it.stock, "small")], "row", "m"), Buttons([Button("Buy", Action([@Set($sel, it.id), @Set($selName, it.name), @Run(buy), @Run(goldData), @Run(inv)]), "primary", "normal", "small"), Button("Haggle", @Haggle(it.name), "tertiary", "normal", "small")], "row")], "column", "s")], "card", "column", "s")), "row", "m", "stretch", null, true)
+hint = Callout("info", "Haggling", "A level 7 ranger can try to haggle on any item — better charm means better prices.", null)

@@ -4,7 +4,7 @@ function Show-OpenUI {
     Opens a native WPF window that renders an OpenUI Lang interface.
 
     .DESCRIPTION
-    The UI can come from a model (-Prompt, needs Set-OpenUIEndpoint or the OPENUI_* environment
+    The UI can come from a model (-Prompt, needs Set-OpenUIEndpoint, -Provider or the OPENUI_* environment
     variables), from a program you give (-Source), from a recorded stream (-Stream or
     -Sample) or, with -Offline, from the bundled samples and from piped objects.
 
@@ -31,6 +31,15 @@ function Show-OpenUI {
 
     .PARAMETER InputObject
     Objects (or an OpenUI.Context from ConvertTo-OpenUI) used as data for the prompt.
+
+    .PARAMETER Provider
+    Use this provider preset (Nebius, NebiusPro, OpenAI) for this window instead of the
+    session endpoint (see Set-OpenUIEndpoint). The key comes from the session key,
+    OPENUI_API_KEY or the preset's variable (NEBIUS_API_KEY, OPENAI_API_KEY).
+
+    .PARAMETER Record
+    Path of a file that receives the model's stream as a replayable recording
+    ([{"t": ms, "text": chunk}]) when a generation finishes.
 
     .PARAMETER Offline
     No model: pick a recorded sample for the prompt, or build a dashboard from piped objects.
@@ -76,6 +85,8 @@ function Show-OpenUI {
         [Parameter(Position = 0)][string]$Prompt = '',
         [string]$Source = '',
         [string]$Stream = '',
+        [ValidateSet('Nebius', 'NebiusPro', 'OpenAI')][string]$Provider,
+        [string]$Record = '',
         [string]$Sample = '',
         [Parameter(ValueFromPipeline)][AllowNull()][object]$InputObject,
         [switch]$Offline,
@@ -106,6 +117,7 @@ function Show-OpenUI {
         $o.Prompt = $Prompt
         $o.ReplaySpeed = $ReplaySpeed
         $o.Offscreen = [bool]$Offscreen
+        if ($Record) { $o.RecordPath = $Record }
 
         if ($Sample) {
             $s = @(Get-OpenUISample $Sample)
@@ -121,28 +133,20 @@ function Show-OpenUI {
 
         $hasProgram = ($o.Source -ne '') -or ($o.StreamPath -ne '')
         if (-not $Offline -and -not $hasProgram) {
-            $ep = Resolve-OpenUIEndpoint
+            $ep = Resolve-OpenUIEndpoint -Provider $Provider
             $local = $false
             $u = $null
             if ([Uri]::TryCreate($ep.BaseUrl, [UriKind]::Absolute, [ref]$u)) { $local = $u.IsLoopback }
-            if ($ep.Model -and ($ep.ApiKey -or $local)) {
-                $llm = New-Object OpenUI.Wpf.LlmOptions
-                $llm.BaseUrl = $ep.BaseUrl; $llm.Model = $ep.Model; $llm.ApiKey = $ep.ApiKey; $llm.Temperature = $ep.Temperature
-                $o.Llm = $llm
-            }
+            if ($ep.Model -and ($ep.ApiKey -or $local)) { $o.Llm = New-OpenUILlmOptions $ep }
             elseif ($Prompt) {
-                throw 'No model endpoint is configured. Run Set-OpenUIEndpoint -BaseUrl <url> -Model <name> -ApiKey <SecureString> (or set OPENUI_BASE_URL, OPENUI_MODEL and OPENUI_API_KEY), or add -Offline to use the bundled samples.'
+                throw 'No model endpoint is configured. Run Set-OpenUIEndpoint -Provider Nebius (key in NEBIUS_API_KEY or OPENUI_API_KEY) or Set-OpenUIEndpoint -BaseUrl <url> -Model <name> -ApiKey <SecureString> (or set OPENUI_BASE_URL, OPENUI_MODEL and OPENUI_API_KEY), or add -Offline to use the bundled samples.'
             }
             else { $o.Offline = $true }
         }
         elseif (-not $Offline) {
             # A program or stream was given: a model is optional (used for follow-ups).
-            $ep = Resolve-OpenUIEndpoint
-            if ($ep.Model -and $ep.ApiKey) {
-                $llm = New-Object OpenUI.Wpf.LlmOptions
-                $llm.BaseUrl = $ep.BaseUrl; $llm.Model = $ep.Model; $llm.ApiKey = $ep.ApiKey; $llm.Temperature = $ep.Temperature
-                $o.Llm = $llm
-            }
+            $ep = Resolve-OpenUIEndpoint -Provider $Provider
+            if ($ep.Model -and $ep.ApiKey) { $o.Llm = New-OpenUILlmOptions $ep }
             else { $o.Offline = $true }
         }
 

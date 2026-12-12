@@ -4,8 +4,9 @@
 ##   @onready var ui: OpenUISurface = $OpenUISurface
 ##
 ##   func _ready() -> void:
-##       ui.base_url = "https://api.openai.com/v1"      # any OpenAI-compatible endpoint
-##       ui.model = "gpt-4o-mini"                       # key: OPENUI_API_KEY env or ui.api_key
+##       ui.provider = "nebius_flash"      # preset: nebius_flash, nebius_pro, openai or custom
+##       # custom: ui.base_url = "http://localhost:11434/v1"; ui.model = "llama3.1"
+##       # key: ui.api_key, else OPENUI_API_KEY, else the preset's variable (e.g. NEBIUS_API_KEY)
 ##       ui.offline_stream = "res://demo/shop/shop.stream.json"   # used when there is no key
 ##       ui.register_tool("get_inventory", _get_inventory, {"description": "List shop items"})
 ##       ui.register_tool("buy_item", _buy_item, {"description": "Buy one item",
@@ -45,8 +46,11 @@ const DEFAULT_LIBRARY := "res://addons/openui/libraries/openui-godot.library.jso
 
 ## LibrarySpec JSON file. Empty means the bundled Godot library.
 @export_file("*.json") var library_path: String = ""
-## Base URL of an OpenAI-compatible API (".../v1").
+## Provider preset (see OUIProviders): endpoint, model, max_tokens and request options.
+@export_enum("nebius_flash", "nebius_pro", "openai", "custom") var provider: String = "nebius_flash"
+## Base URL of an OpenAI-compatible API (".../v1"). Used when `provider` is "custom".
 @export var base_url: String = "https://api.openai.com/v1"
+## Model name. Used when `provider` is "custom".
 @export var model: String = "gpt-4o-mini"
 ## Recorded stream (`[{"t": ms, "text": "..."}]`) played when no API key is available.
 @export_file("*.json") var offline_stream: String = ""
@@ -58,6 +62,11 @@ const DEFAULT_LIBRARY := "res://addons/openui/libraries/openui-godot.library.jso
 @export var auto_focus: bool = true
 ## Extra rules appended to the system prompt, e.g. "The player has 300 gold."
 @export_multiline var extra_rules: String = ""
+
+## Keep the live stream in `last_recording` (replayable: `[{"t": ms, "text": ...}]`).
+var record_stream := false
+## Recording of the last live generation (empty unless `record_stream` was set).
+var last_recording: Array = []
 
 ## LibrarySpec as a Dictionary (alternative to `library_path`, set before first use).
 var library: Dictionary = {}
@@ -185,11 +194,11 @@ func render_stream(transport: OUITransport, messages: Array = []) -> void:
 ## `offline_stream` recording is replayed instead.
 func generate(prompt: String) -> void:
 	stop()
-	var key := OUILLMClient.resolve_api_key(api_key)
+	var key := OUIProviders.resolve_api_key(api_key, provider)
 	var custom := transport_factory.is_valid()
 	var offline := not custom and key == "" and offline_stream != ""
 	if not custom and not offline and key == "":
-		generation_failed.emit("No API key (set OPENUI_API_KEY or OpenUISurface.api_key) and no offline_stream")
+		generation_failed.emit("No API key (set OPENUI_API_KEY, the provider's variable or OpenUISurface.api_key) and no offline_stream")
 		return
 	_prompt = prompt
 	_editing = not offline and source != "" and runtime != null
@@ -210,10 +219,8 @@ func generate(prompt: String) -> void:
 		if custom:
 			transport = transport_factory.call(messages)
 		else:
-			var llm := OUILLMClient.new()
-			llm.base_url = base_url
-			llm.model = model
-			llm.api_key = key
+			var llm := OUIProviders.make_client(provider, base_url, model, key)
+			llm.record = record_stream
 			transport = llm
 	if not _editing:
 		_begin_runtime()
@@ -229,9 +236,12 @@ func system_prompt(edit_mode := false) -> String:
 	var tool_list: Array = []
 	for n in _tool_specs:
 		tool_list.append(_tool_specs[n])
-	var options := {"tools": tool_list, "editMode": edit_mode}
+	var rules: Array = OUIPromptBuilder.TOOL_USE_RULES.duplicate() if not tool_list.is_empty() else []
 	if extra_rules != "":
-		options["additionalRules"] = [extra_rules]
+		rules.append(extra_rules)
+	var options := {"tools": tool_list, "editMode": edit_mode}
+	if not rules.is_empty():
+		options["additionalRules"] = rules
 	return OUIPromptBuilder.generate(_library().spec, options)
 
 
@@ -350,6 +360,8 @@ func _on_delta(text: String) -> void:
 
 
 func _on_finished(full_text: String) -> void:
+	if _transport is OUILLMClient:
+		last_recording = (_transport as OUILLMClient).recording
 	_detach()
 	set_process(false)
 	if _editing:

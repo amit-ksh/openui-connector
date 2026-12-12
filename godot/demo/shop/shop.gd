@@ -49,8 +49,8 @@ func _ready() -> void:
 		OpenUISurface.RISK_MEDIUM)
 	_surface.register_action("Haggle", _on_haggle, {
 		"description": "The player haggles over an item.",
-		"params": {"type": "object", "properties": {"item": {"type": "string"}}, "required": ["item"]}})
-	_surface.extra_rules = "This is a fantasy game shop. Show every item as a Card with Buy and Haggle buttons. The player is a level %d ranger." % level
+		"params": {"type": "object", "properties": {"item": {"type": "string", "description": "The item's name as a string, e.g. @Haggle(it.name)."}}, "required": ["item"]}})
+	_surface.extra_rules = "This is a fantasy game shop. Show every item as a Card with Buy and Haggle buttons (haggle with the item name: @Haggle(it.name)). The player is a level %d ranger." % level
 	_surface.generation_started.connect(func(_p: String) -> void: _status.text = "Brom is arranging his wares...")
 	_surface.generation_finished.connect(func(_s: String) -> void: _status.text = "")
 	_surface.generation_failed.connect(func(m: String) -> void: _status.text = "Failed: " + m)
@@ -99,7 +99,7 @@ func _get_gold(_args: Dictionary) -> Dictionary:
 
 
 func _buy_item(args: Dictionary) -> Variant:
-	var id := String(args.get("item_id", ""))
+	var id := str(args.get("item_id", ""))  # model-supplied: may be null
 	for it in items:
 		if it["id"] != id:
 			continue

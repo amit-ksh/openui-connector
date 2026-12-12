@@ -1,0 +1,898 @@
+[
+	{
+		"t": 0,
+		"text": "root"
+	},
+	{
+		"t": 18,
+		"text": " = Stack(["
+	},
+	{
+		"t": 18,
+		"text": "header"
+	},
+	{
+		"t": 74,
+		"text": ", sel"
+	},
+	{
+		"t": 74,
+		"text": "Card, tab"
+	},
+	{
+		"t": 74,
+		"text": "Be"
+	},
+	{
+		"t": 74,
+		"text": "vel, tab"
+	},
+	{
+		"t": 91,
+		"text": "Sub"
+	},
+	{
+		"t": 91,
+		"text": "div, tabMaterial"
+	},
+	{
+		"t": 238,
+		"text": ", sep1"
+	},
+	{
+		"t": 238,
+		"text": ", object"
+	},
+	{
+		"t": 238,
+		"text": "List"
+	},
+	{
+		"t": 238,
+		"text": "], "
+	},
+	{
+		"t": 238,
+		"text": "\"column\", "
+	},
+	{
+		"t": 238,
+		"text": "\"m\")\n"
+	},
+	{
+		"t": 238,
+		"text": "$"
+	},
+	{
+		"t": 238,
+		"text": "bevelWidth"
+	},
+	{
+		"t": 238,
+		"text": " = ["
+	},
+	{
+		"t": 238,
+		"text": "0.1"
+	},
+	{
+		"t": 238,
+		"text": "]\n$bevelSegments"
+	},
+	{
+		"t": 238,
+		"text": " = [2]\n$subdiv"
+	},
+	{
+		"t": 305,
+		"text": "Level = [1]\n$base"
+	},
+	{
+		"t": 305,
+		"text": "Color = \"#e7e7"
+	},
+	{
+		"t": 305,
+		"text": "e7\"\n$roughness ="
+	},
+	{
+		"t": 305,
+		"text": " [0.5]\n$met"
+	},
+	{
+		"t": 373,
+		"text": "allic = [0.0]\n"
+	},
+	{
+		"t": 373,
+		"text": "$objectName"
+	},
+	{
+		"t": 373,
+		"text": " = \"Cube\"\n"
+	},
+	{
+		"t": 373,
+		"text": "header"
+	},
+	{
+		"t": 379,
+		"text": " = CardHeader"
+	},
+	{
+		"t": 395,
+		"text": "(\"Material &"
+	},
+	{
+		"t": 395,
+		"text": " Modifier Editor"
+	},
+	{
+		"t": 454,
+		"text": "\", \"Selected object twe"
+	},
+	{
+		"t": 454,
+		"text": "aks\")\nselCard = Card"
+	},
+	{
+		"t": 454,
+		"text": "([Card"
+	},
+	{
+		"t": 454,
+		"text": "Header($"
+	},
+	{
+		"t": 461,
+		"text": "objectName, \"M"
+	},
+	{
+		"t": 488,
+		"text": "ESH\"), Text"
+	},
+	{
+		"t": 488,
+		"text": "Content"
+	},
+	{
+		"t": 529,
+		"text": "(\"Adjust"
+	},
+	{
+		"t": 529,
+		"text": " be"
+	},
+	{
+		"t": 529,
+		"text": "vel,"
+	},
+	{
+		"t": 529,
+		"text": " subdivision and"
+	},
+	{
+		"t": 548,
+		"text": " material properties below"
+	},
+	{
+		"t": 548,
+		"text": ".\", "
+	},
+	{
+		"t": 597,
+		"text": "\"small\")], \"card"
+	},
+	{
+		"t": 603,
+		"text": "\", \"column"
+	},
+	{
+		"t": 604,
+		"text": "\", \"s\")\ntab"
+	},
+	{
+		"t": 604,
+		"text": "Bevel = Form"
+	},
+	{
+		"t": 622,
+		"text": "("
+	},
+	{
+		"t": 622,
+		"text": "\"bevel\", be"
+	},
+	{
+		"t": 669,
+		"text": "velButtons, [be"
+	},
+	{
+		"t": 669,
+		"text": "velWidthField"
+	},
+	{
+		"t": 669,
+		"text": ", bevelSegField])\nbe"
+	},
+	{
+		"t": 669,
+		"text": "velButtons"
+	},
+	{
+		"t": 682,
+		"text": " = But"
+	},
+	{
+		"t": 700,
+		"text": "tons([Button(\"Add"
+	},
+	{
+		"t": 700,
+		"text": " Bevel\", Action(["
+	},
+	{
+		"t": 751,
+		"text": "@Run(add"
+	},
+	{
+		"t": 751,
+		"text": "Bevel), @Run("
+	},
+	{
+		"t": 751,
+		"text": "sel)])), Button"
+	},
+	{
+		"t": 751,
+		"text": "(\"Apply Bevel\", Action(["
+	},
+	{
+		"t": 773,
+		"text": "@Run(setWidth"
+	},
+	{
+		"t": 773,
+		"text": "), @Run(setSeg"
+	},
+	{
+		"t": 793,
+		"text": "),"
+	},
+	{
+		"t": 793,
+		"text": " @Run(sel)]"
+	},
+	{
+		"t": 848,
+		"text": "))], \"row"
+	},
+	{
+		"t": 848,
+		"text": "\")\nbevelWidthField = Form"
+	},
+	{
+		"t": 848,
+		"text": "Control(\"Be"
+	},
+	{
+		"t": 848,
+		"text": "vel Width\", Slider("
+	},
+	{
+		"t": 861,
+		"text": "\"bevelWidth\", "
+	},
+	{
+		"t": 861,
+		"text": "\"continuous\", 0, 1"
+	},
+	{
+		"t": 878,
+		"text": ", 0.01"
+	},
+	{
+		"t": 924,
+		"text": ", null"
+	},
+	{
+		"t": 924,
+		"text": ", \"Bevel width"
+	},
+	{
+		"t": 924,
+		"text": "\","
+	},
+	{
+		"t": 924,
+		"text": " null, $be"
+	},
+	{
+		"t": 942,
+		"text": "velWidth),"
+	},
+	{
+		"t": 942,
+		"text": " \"0"
+	},
+	{
+		"t": 961,
+		"text": " to"
+	},
+	{
+		"t": 961,
+		"text": " 1\")\nbevelSegField"
+	},
+	{
+		"t": 1016,
+		"text": " = FormControl(\"Bevel Seg"
+	},
+	{
+		"t": 1016,
+		"text": "ments\", Slider(\"bevel"
+	},
+	{
+		"t": 1016,
+		"text": "Segments\", \"discrete\","
+	},
+	{
+		"t": 1016,
+		"text": " 1, 10, "
+	},
+	{
+		"t": 1026,
+		"text": "1, null, \"Segments"
+	},
+	{
+		"t": 1050,
+		"text": "\", null, $bevelSeg"
+	},
+	{
+		"t": 1050,
+		"text": "ments), \"1"
+	},
+	{
+		"t": 1102,
+		"text": " to 10\")\ntabSubdiv"
+	},
+	{
+		"t": 1102,
+		"text": " = Form"
+	},
+	{
+		"t": 1102,
+		"text": "(\"sub"
+	},
+	{
+		"t": 1102,
+		"text": "div\", subdivButtons"
+	},
+	{
+		"t": 1121,
+		"text": ", [sub"
+	},
+	{
+		"t": 1121,
+		"text": "divField"
+	},
+	{
+		"t": 1139,
+		"text": "])\nsubdivButtons = But"
+	},
+	{
+		"t": 1139,
+		"text": "tons([Button(\"Add Subdivision"
+	},
+	{
+		"t": 1197,
+		"text": "\", Action"
+	},
+	{
+		"t": 1197,
+		"text": "([@"
+	},
+	{
+		"t": 1197,
+		"text": "Run(addSubsur"
+	},
+	{
+		"t": 1197,
+		"text": "f), @Run("
+	},
+	{
+		"t": 1210,
+		"text": "sel)])), Button(\"Apply"
+	},
+	{
+		"t": 1210,
+		"text": " Level"
+	},
+	{
+		"t": 1227,
+		"text": "\", Action([@Run(set"
+	},
+	{
+		"t": 1278,
+		"text": "Level), @Run(sel)]"
+	},
+	{
+		"t": 1278,
+		"text": "))], \"row"
+	},
+	{
+		"t": 1299,
+		"text": "\")\nsubdivField = Form"
+	},
+	{
+		"t": 1299,
+		"text": "Control(\"Subdivision Level\","
+	},
+	{
+		"t": 1299,
+		"text": " Slider(\"subdivLevel\","
+	},
+	{
+		"t": 1299,
+		"text": " \"discrete\", 0,"
+	},
+	{
+		"t": 1316,
+		"text": " 4"
+	},
+	{
+		"t": 1366,
+		"text": ", 1, null, "
+	},
+	{
+		"t": 1366,
+		"text": "\"Viewport levels"
+	},
+	{
+		"t": 1366,
+		"text": "\", null, $subdivLevel"
+	},
+	{
+		"t": 1366,
+		"text": "), \"0 to 4\")\n"
+	},
+	{
+		"t": 1386,
+		"text": "tabMaterial = Form(\"material"
+	},
+	{
+		"t": 1386,
+		"text": "\", materialButtons, [color"
+	},
+	{
+		"t": 1439,
+		"text": "Field, roughField, metal"
+	},
+	{
+		"t": 1439,
+		"text": "Field])\nmaterialButtons = But"
+	},
+	{
+		"t": 1439,
+		"text": "tons([Button(\"Apply Material"
+	},
+	{
+		"t": 1439,
+		"text": "\", Action([@Run(mat"
+	},
+	{
+		"t": 1453,
+		"text": "Color), @Run(mat"
+	},
+	{
+		"t": 1453,
+		"text": "Rough), @Run(matMetal"
+	},
+	{
+		"t": 1476,
+		"text": "), @Run(sel)"
+	},
+	{
+		"t": 1476,
+		"text": "])),"
+	},
+	{
+		"t": 1532,
+		"text": " Button(\"Refresh"
+	},
+	{
+		"t": 1532,
+		"text": "\", Action([@"
+	},
+	{
+		"t": 1532,
+		"text": "Run(sel)]))], "
+	},
+	{
+		"t": 1532,
+		"text": "\"row\")\ncolorField = Form"
+	},
+	{
+		"t": 1544,
+		"text": "Control(\"Base Color\", Input("
+	},
+	{
+		"t": 1544,
+		"text": "\"baseColor\", \"#"
+	},
+	{
+		"t": 1562,
+		"text": "rrggbb\","
+	},
+	{
+		"t": 1616,
+		"text": " \"text\", {"
+	},
+	{
+		"t": 1616,
+		"text": "pattern: \"^"
+	},
+	{
+		"t": 1616,
+		"text": "#[0-9a-f"
+	},
+	{
+		"t": 1616,
+		"text": "A-F]{6}$\"},"
+	},
+	{
+		"t": 1628,
+		"text": " $baseColor),"
+	},
+	{
+		"t": 1628,
+		"text": " \"Hex color like"
+	},
+	{
+		"t": 1646,
+		"text": " #e7e7"
+	},
+	{
+		"t": 1700,
+		"text": "e7\")\nroughField = Form"
+	},
+	{
+		"t": 1700,
+		"text": "Control(\"Roughness\", Sl"
+	},
+	{
+		"t": 1700,
+		"text": "ider(\"roughness\", \"continuous"
+	},
+	{
+		"t": 1700,
+		"text": "\", 0, 1,"
+	},
+	{
+		"t": 1720,
+		"text": " 0.01, null,"
+	},
+	{
+		"t": 1720,
+		"text": " \"Roughness\", null"
+	},
+	{
+		"t": 1775,
+		"text": ", $roughness),"
+	},
+	{
+		"t": 1775,
+		"text": " \"0 to 1\")\nmetal"
+	},
+	{
+		"t": 1775,
+		"text": "Field = FormControl(\"Met"
+	},
+	{
+		"t": 1775,
+		"text": "allic\", Slider(\"metallic"
+	},
+	{
+		"t": 1782,
+		"text": "\", \"continuous\", 0,"
+	},
+	{
+		"t": 1800,
+		"text": " 1, 0.01"
+	},
+	{
+		"t": 1800,
+		"text": ", null, \"Metallic\","
+	},
+	{
+		"t": 1854,
+		"text": " null, $metallic), "
+	},
+	{
+		"t": 1854,
+		"text": "\"0 to 1\")\nsep1"
+	},
+	{
+		"t": 1854,
+		"text": " = Separator(\"horizontal"
+	},
+	{
+		"t": 1854,
+		"text": "\", true"
+	},
+	{
+		"t": 1862,
+		"text": ")\nobjectList = Card"
+	},
+	{
+		"t": 1886,
+		"text": "([CardHeader"
+	},
+	{
+		"t": 1886,
+		"text": "(\"Selection"
+	},
+	{
+		"t": 1932,
+		"text": "\", \"Current"
+	},
+	{
+		"t": 1932,
+		"text": " object"
+	},
+	{
+		"t": 1932,
+		"text": "\"), sel"
+	},
+	{
+		"t": 1932,
+		"text": "Tag"
+	},
+	{
+		"t": 1949,
+		"text": "Block"
+	},
+	{
+		"t": 1950,
+		"text": "], \"s"
+	},
+	{
+		"t": 1969,
+		"text": "unk\", \"column"
+	},
+	{
+		"t": 1969,
+		"text": "\", \"s\")\n"
+	},
+	{
+		"t": 2020,
+		"text": "selTagBlock"
+	},
+	{
+		"t": 2020,
+		"text": " = TagBlock([$"
+	},
+	{
+		"t": 2020,
+		"text": "objectName], \"md"
+	},
+	{
+		"t": 2020,
+		"text": "\")\nsel = Query(\"get"
+	},
+	{
+		"t": 2037,
+		"text": "_selection\", {}, {"
+	},
+	{
+		"t": 2038,
+		"text": "\"count\": 0"
+	},
+	{
+		"t": 2078,
+		"text": ", \"objects\": ["
+	},
+	{
+		"t": 2078,
+		"text": "{\"name\": \"Cube"
+	},
+	{
+		"t": 2078,
+		"text": "\", \"type\": \"M"
+	},
+	{
+		"t": 2079,
+		"text": "ESH\", \"props\": {\"material"
+	},
+	{
+		"t": 2098,
+		"text": ".base_color\": \"#e"
+	},
+	{
+		"t": 2098,
+		"text": "7e7e7\", "
+	},
+	{
+		"t": 2150,
+		"text": "\"material.roughness\": 0"
+	},
+	{
+		"t": 2150,
+		"text": ".5, \"material.met"
+	},
+	{
+		"t": 2150,
+		"text": "allic\": 0.0},"
+	},
+	{
+		"t": 2150,
+		"text": " \"modifiers\": []}]})\n"
+	},
+	{
+		"t": 2157,
+		"text": "add"
+	},
+	{
+		"t": 2157,
+		"text": "Bevel = Mutation(\"add"
+	},
+	{
+		"t": 2206,
+		"text": "_modifier\", {\"name\": $"
+	},
+	{
+		"t": 2206,
+		"text": "objectName, \"type\": "
+	},
+	{
+		"t": 2206,
+		"text": "\"BEVEL\"})\naddSub"
+	},
+	{
+		"t": 2206,
+		"text": "surf = Mutation(\"add_mod"
+	},
+	{
+		"t": 2224,
+		"text": "ifier\", {\"name\": $object"
+	},
+	{
+		"t": 2224,
+		"text": "Name, \"type\": \"SU"
+	},
+	{
+		"t": 2246,
+		"text": "BSURF\"})\nsetWidth"
+	},
+	{
+		"t": 2246,
+		"text": " = Mutation(\"set_object"
+	},
+	{
+		"t": 2287,
+		"text": "_property\", {\"name\": $"
+	},
+	{
+		"t": 2287,
+		"text": "objectName, \"property\": "
+	},
+	{
+		"t": 2287,
+		"text": "\"modifier.Bevel.width\","
+	},
+	{
+		"t": 2287,
+		"text": " \"value\": $bevelWidth"
+	},
+	{
+		"t": 2305,
+		"text": "[0]})\nsetSeg ="
+	},
+	{
+		"t": 2305,
+		"text": " Mutation(\"set_object_property\","
+	},
+	{
+		"t": 2317,
+		"text": " {\"name\": $objectName,"
+	},
+	{
+		"t": 2317,
+		"text": " \"property\": \"modifier."
+	},
+	{
+		"t": 2370,
+		"text": "Bevel.segments\", \"value"
+	},
+	{
+		"t": 2370,
+		"text": "\": $bevelSegments["
+	},
+	{
+		"t": 2370,
+		"text": "0]})\nsetLevel = Mutation"
+	},
+	{
+		"t": 2370,
+		"text": "(\"set_object_property\", {"
+	},
+	{
+		"t": 2382,
+		"text": "\"name\": $objectName, "
+	},
+	{
+		"t": 2382,
+		"text": "\"property\": \"modifier.Subdivision"
+	},
+	{
+		"t": 2413,
+		"text": ".levels\", \"value\": $"
+	},
+	{
+		"t": 2413,
+		"text": "subdivLevel[0]})\n"
+	},
+	{
+		"t": 2470,
+		"text": "matColor = Mutation(\"set_object"
+	},
+	{
+		"t": 2470,
+		"text": "_property\", {\"name\": $"
+	},
+	{
+		"t": 2470,
+		"text": "objectName, \"property\": "
+	},
+	{
+		"t": 2470,
+		"text": "\"material.base_color\", \"value\":"
+	},
+	{
+		"t": 2470,
+		"text": " $baseColor})\nmatRough"
+	},
+	{
+		"t": 2470,
+		"text": " = Mutation(\"set_object_pro"
+	},
+	{
+		"t": 2489,
+		"text": "perty\", {\"name\": $object"
+	},
+	{
+		"t": 2489,
+		"text": "Name, \"property\": \"material"
+	},
+	{
+		"t": 2537,
+		"text": ".roughness\", \"value\":"
+	},
+	{
+		"t": 2547,
+		"text": " $roughness[0]})\n"
+	},
+	{
+		"t": 2547,
+		"text": "matMetal = Mutation(\"set_object"
+	},
+	{
+		"t": 2547,
+		"text": "_property\", {\"name\": $"
+	},
+	{
+		"t": 2554,
+		"text": "objectName, \"property\": "
+	},
+	{
+		"t": 2554,
+		"text": "\"material.metallic\", \"value"
+	},
+	{
+		"t": 2572,
+		"text": "\": $metallic[0]"
+	},
+	{
+		"t": 2638,
+		"text": "})"
+	}
+]

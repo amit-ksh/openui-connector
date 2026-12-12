@@ -38,7 +38,7 @@ class Conversation:
         return self._edit
 
     def system_prompt(self, edit: bool) -> str:
-        options = {"tools": self.tool_specs, "editMode": edit, "additionalRules": HOST_RULES}
+        options = {"tools": self.tool_specs, "editMode": edit, "additionalRules": HOST_RULES + prompt_builder.TOOL_USE_RULES}
         return prompt_builder.generate(self.lib.spec, options)
 
     def begin(self, prompt: str, context: Any = None) -> list:

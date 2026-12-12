@@ -332,7 +332,7 @@ func _show_idle() -> void:
 	if bool(settings.get_value(OUIEditorSettings.KEY_OFFLINE)):
 		_set_status("offline (recorded samples)", OK_COLOR)
 	else:
-		_set_status("%s @ %s" % [settings.get_value(OUIEditorSettings.KEY_MODEL), settings.get_value(OUIEditorSettings.KEY_ENDPOINT)], OK_COLOR)
+		_set_status(settings.describe(), OK_COLOR)
 	_sample.visible = bool(settings.get_value(OUIEditorSettings.KEY_OFFLINE))
 
 

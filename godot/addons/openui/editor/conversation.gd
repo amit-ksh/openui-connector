@@ -38,8 +38,9 @@ func is_edit() -> bool:
 
 
 func system_prompt(edit: bool) -> String:
-	var options := {"tools": tool_specs, "editMode": edit,
-		"additionalRules": ["The UI is shown inside the Godot editor. Prefer sliders, switches and inputs bound to $variables, and tools for reading or changing the scene."]}
+	var rules: Array = ["The UI is shown inside the Godot editor. Prefer sliders, switches and inputs bound to $variables, and tools for reading or changing the scene."]
+	rules.append_array(OUIPromptBuilder.TOOL_USE_RULES)
+	var options := {"tools": tool_specs, "editMode": edit, "additionalRules": rules}
 	return OUIPromptBuilder.generate(lib.spec, options)
 
 

@@ -29,7 +29,7 @@ You are continuing work on **openui-connector**, a native **OpenUI Lang renderer
 ## Next tasks
 
 1. Confirm CI is green on GitHub (first run), fix any Linux-only surprise.
-2. Real-model smoke test (OpenAI-compatible endpoint, `OPENUI_API_KEY`): dock and shop. The transport has only been tested against a fake server.
+2. ~~Real-model smoke test~~ Done for Nebius (see "Live tests and provider presets" below). Still to do: click through the dock with a live model in the real editor.
 3. Live editor click-through (dock in the real editor: send, drag slider, confirm dialog, Ctrl+Z). Headless tests load the plugin but do not click.
 4. Record the GIF and the 60 to 90 s demo video; fill the TODO markers in `README.md`.
 5. Make the repo public, tag `v0.1.0`, create a release with the two zips and `SHA256SUMS.txt`.
@@ -53,3 +53,13 @@ You are continuing work on **openui-connector**, a native **OpenUI Lang renderer
 - Ask before pushing, creating a remote or publishing anything. The license is MIT (`LICENSE`).
 
 Start by reading the docs listed above, run `tools/conformance.sh` to confirm 59/59, then begin task 1.
+
+## Live tests and provider presets (added after the three hosts existed)
+
+- Presets (Nebius flash = default, Nebius Pro, OpenAI, Custom): `godot/addons/openui/net/providers.gd` (`OUIProviders`), `blender/openui_blender/net/providers.py`, `$script:Providers` in `powershell/OpenUI/Public/Endpoint.ps1` (`Set-OpenUIEndpoint -Provider`, `Show-OpenUI -Provider`). Key order: explicit, `OPENUI_API_KEY`, provider variable. Nebius needs `chat_template_kwargs.thinking=false` and `max_tokens` 12000 (thinking models otherwise answer empty or take 10-50 s).
+- In-stream SSE error objects (HTTP 200) fail the request with the provider's message; each host has a test (transport_runner, run_net.py, Run-Wpf.ps1 with `FakeLlm.RawReplies`).
+- Opt-in live suite, never in CI: `bash tools/live_test.sh [godot|blender|powershell|all] [runs]`. It reads only `NEBIUS_API_KEY` from the gitignored `.env.local` (never print or copy it). Runners: `godot/tests/live_runner.gd`, `blender/tests/live_blender.py`, `powershell/tests/Live-Wpf.ps1`. Hard failures: API error, nothing rendered, the generated button does not work. Program errors and node identity are reported, not failed (model dependent). Recordings go to `*/samples/live/` only when error free; the offline tests (editor_runner, run_blender_ui, Run-Wpf) parse them.
+- Model-misuse rules: `OUIPromptBuilder.TOOL_USE_RULES` (Godot), `prompt_builder.TOOL_USE_RULES` (Blender), `PromptBuilder.ToolUseRules` (PowerShell) go in via `additionalRules` (surface, editor conversation, Blender conversation, PowerShell conversation) when tools exist. The golden prompt output is unchanged.
+- Known model slips seen live: enum values outside the signature (Metric variant "info"), `@Haggle(it)` where a string is expected, Cards with shifted arguments, a Modal confirmation flow (the Modal is a separate window; the live test only checks that state changed).
+- Findings left open: Blender slot keys switch from `f:form:name#Type` to `b:$var#Type` when a streamed Slider's binding argument arrives late (one slot is recreated mid-stream); editor `set_node_property` on `Sprite2D.frame` beyond the frame count logs an engine error (harmless); PowerShell time-to-first-token is slightly higher on 5.1 (HttpClient start-up) than on 7.
+

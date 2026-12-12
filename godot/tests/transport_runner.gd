@@ -215,6 +215,8 @@ func test_loopback() -> void:
 		conn.disconnect_from_host()
 	server.stop()
 	_test_http_error()
+	_test_sse_error()
+	_test_providers()
 
 
 ## Chunked SSE response; the stream is cut inside multi-byte characters across HTTP chunks.
@@ -302,3 +304,58 @@ func _test_http_error() -> void:
 		OS.delay_msec(2)
 	check("connect failure reported", failures.size() == 1, str(failures))
 	server.stop()
+
+
+## HTTP 200 whose event stream carries an error object (some providers do this) must fail.
+func _test_sse_error() -> void:
+	var server := TCPServer.new()
+	var port := 0
+	for p in range(38341, 38380):
+		if server.listen(p, "127.0.0.1") == OK:
+			port = p
+			break
+	var client := OUILLMClient.new()
+	client.base_url = "http://127.0.0.1:%d" % port
+	client.model = "x"
+	var failures: Array[String] = []
+	var finished: Array[String] = []
+	client.failed.connect(func(m: String) -> void: failures.append(m))
+	client.finished.connect(func(t: String) -> void: finished.append(t))
+	client.start([])
+	var conn: StreamPeerTCP = null
+	var req := PackedByteArray()
+	var replied := false
+	var t0 := Time.get_ticks_msec()
+	while client.is_active() and Time.get_ticks_msec() - t0 < 5000:
+		client.poll()
+		if conn == null and server.is_connection_available():
+			conn = server.take_connection()
+		if conn != null and not replied:
+			conn.poll()
+			var avail := conn.get_available_bytes()
+			if avail > 0:
+				req.append_array(conn.get_data(avail)[1])
+			if _request_done(req):
+				var body := 'data: {"error": {"message": "Insufficient credits", "code": 402}}\n\n'
+				conn.put_data(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s" % [body.length(), body]).to_utf8_buffer())
+				replied = true
+		OS.delay_msec(2)
+	check("in-stream error reported as failure", failures == ["Insufficient credits"] and finished.is_empty(), str(failures))
+	server.stop()
+
+
+func _test_providers() -> void:
+	check("presets listed", OUIProviders.ids() == PackedStringArray(["nebius_flash", "nebius_pro", "openai", "custom"]))
+	var c := OUIProviders.make_client("nebius_flash", "http://ignored", "ignored")
+	var b: Dictionary = JSON.parse_string(c.build_body([]))
+	check("nebius preset url/model", c.base_url == "https://api.tokenfactory.nebius.com/v1" and c.model == "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast")
+	check("nebius preset body", int(b["max_tokens"]) == 12000 and b["chat_template_kwargs"] == {"thinking": false}, str(b))
+	c.extra_body["x"] = 1
+	check("preset extra_body is a copy", not (OUIProviders.get_preset("nebius_flash")["extra_body"] as Dictionary).has("x"))
+	check("openai preset has no extra body", not JSON.parse_string(OUIProviders.make_client("openai").build_body([])).has("chat_template_kwargs"))
+	c = OUIProviders.make_client("custom", "http://localhost:1/v1", "m")
+	check("custom uses the given endpoint", c.base_url == "http://localhost:1/v1" and c.model == "m" and c.max_tokens == 0)
+	check("explicit key beats env", OUIProviders.resolve_api_key("exp", "nebius_flash") == "exp")
+	# The env lookup order is covered by the Python host's tests; here only unset variables are checked.
+	if OS.get_environment("OPENUI_API_KEY") == "" and OS.get_environment("NEBIUS_API_KEY") == "":
+		check("no key anywhere", OUIProviders.resolve_api_key("", "nebius_pro") == "")

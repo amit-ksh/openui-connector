@@ -22,6 +22,16 @@ from .json_compact import stringify as _json
 PREAMBLE = ("You are an AI assistant that responds using openui-lang, a declarative UI language. Your ENTIRE "
             "response must be valid openui-lang code — no markdown, no explanations, just openui-lang.")
 
+# Extra rules for hosts that expose tools, passed through the `additionalRules` option (not part of
+# generate()'s default output). Live runs showed models using undeclared $variables as tool
+# arguments, passing a Slider's array where a number belongs, reading @Each items inside a Mutation
+# and shifting optional positional arguments forward; each line targets one of those.
+TOOL_USE_RULES = [
+    "Tool arguments are literals, declared $variables or fields of a Query result. Declare every $variable with an initial value; take node, object or item names from the given context as string literals.",
+    "The @Each loop variable exists only inside the @Each(...) expression itself, never in other statements it references: write the whole row inline, e.g. shelf = @Each(inv.items, \"it\", Card([CardHeader(it.name, it.price + \"g\"), Button(\"Buy\", Action([@Set($sel, it.id), @Run(buy), @Run(inv)]))])), and never `row = Card([CardHeader(it.name)])` as a separate statement. A Mutation cannot read the loop variable: bind its argument to a $variable and set it first with @Set, as above (buy = Mutation(\"buy_item\", {item_id: $sel})).",
+    "A Slider binds a one-element array: declare $v = [0.5] and pass $v[0] where a number is needed. Follow each signature's argument order exactly (Form(name, buttons, fields)) and use only the enum values it lists. Pass null for optional positional arguments you skip (Tag(\"New\", null, \"sm\", \"success\")); never shift later arguments forward.",
+]
+
 # Built-in functions in prompt order, pre-rendered from lang-core builtins.ts.
 BUILTIN_FUNCTION_LINES = [
     "@Count(array: any[]) → number — Returns array length",

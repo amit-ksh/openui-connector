@@ -104,6 +104,8 @@ namespace OpenUI.Wpf
         public string ContextJson = "";
         public bool Offscreen;
         public bool FollowUps = true;
+        /// <summary>When set, each finished live generation writes its stream here (replayable).</summary>
+        public string RecordPath = "";
     }
 
     /// <summary>UI-thread glue between the runtime, the reconciler, the conversation and the transports.</summary>
@@ -123,6 +125,7 @@ namespace OpenUI.Wpf
         private readonly Dispatcher _ui;
         private readonly DispatcherTimer _tick;
         private LlmClient _llm;
+        public LlmClient Llm { get { return _llm; } }
         private ReplayClient _replay;
         private IGenerationSource _active;
         private readonly StringBuilder _output = new StringBuilder();
@@ -152,6 +155,7 @@ namespace OpenUI.Wpf
             _tick.Tick += delegate { Rt.Tick(0.1); };
             _tick.Start();
             _llm = new LlmClient(_ui);
+            _llm.Record = true;  // deltas are small; the window can save them any time
             _replay = new ReplayClient(_ui);
             _replay.Speed = o.ReplaySpeed;
         }
@@ -280,6 +284,11 @@ namespace OpenUI.Wpf
             string full = _output.ToString();
             if (_fresh && !Conv.IsEdit) Rt.SetSource("", true);
             _fresh = false;
+            if (_active == _llm && Options.RecordPath != "")
+            {
+                try { _llm.SaveRecording(Options.RecordPath); }
+                catch (Exception ex) { SetStatus("Could not save the recording: " + ex.Message); }
+            }
             Source = Conv.Finish(full);
             if (Conv.IsEdit) Rt.SetSource(Source, false);
             else Rt.PushChunk("", true);
@@ -575,6 +584,82 @@ namespace OpenUI.Wpf
         public string StateJson { get { return _open ? WpfHost.Invoke<string>(delegate { return LiveStateJson(); }) : _finalState; } }
         public string HostEventsJson { get { return _open ? WpfHost.Invoke<string>(delegate { return LiveEventsJson(); }) : _finalEvents; } }
         public string[] Diagnostics { get { return _open ? WpfHost.Invoke<string[]>(delegate { return Controller.DiagnosticLines().ToArray(); }) : _finalDiag; } }
+        /// <summary>Reconcile passes so far (the reconciler runs at most once per frame).</summary>
+        public int ReconcileCount { get { return WpfHost.Invoke<int>(delegate { return Controller.Rec.ReconcileCount; }); } }
+        /// <summary>Deltas of the last live generation: count and the time of the first one (ms after the request).</summary>
+        public int RecordedChunks { get { return WpfHost.Invoke<int>(delegate { return Controller.Llm.Recording().Count; }); } }
+        public double FirstChunkMs
+        {
+            get
+            {
+                List<ReplayChunk> r = WpfHost.Invoke<List<ReplayChunk>>(delegate { return Controller.Llm.Recording(); });
+                return r.Count == 0 ? -1 : r[0].T;
+            }
+        }
+        /// <summary>Write the last live generation as a replayable stream file (needs -Record or SurfaceOptions.RecordPath).</summary>
+        public void SaveRecording(string path) { WpfHost.Invoke(delegate { Controller.Llm.SaveRecording(path); }); }
+        private WeakReference _marked;
+
+        /// <summary>Remember the first rendered component (preferably a Card) to check later that streaming did not replace it.</summary>
+        public bool MarkFirstControl()
+        {
+            return WpfHost.Invoke<bool>(delegate
+            {
+                FrameworkElement first = FindMeta(Controller.Host, "Card") ?? FindMeta(Controller.Host, null);
+                _marked = first == null ? null : new WeakReference(first);
+                return first != null;
+            });
+        }
+
+        /// <summary>True when the control from MarkFirstControl is still part of the UI (node identity across reconciles).</summary>
+        public bool FirstControlKept()
+        {
+            return WpfHost.Invoke<bool>(delegate
+            {
+                object o = _marked == null ? null : _marked.Target;
+                return o != null && Contains(Controller.Host, o);
+            });
+        }
+
+        private static FrameworkElement FindMeta(DependencyObject d, string typeName)
+        {
+            foreach (object c in LogicalTreeHelper.GetChildren(d))
+            {
+                FrameworkElement fe = c as FrameworkElement;
+                if (fe != null)
+                {
+                    Meta m = fe.Tag as Meta;
+                    if (m != null && (typeName == null || m.TypeName == typeName)) return fe;
+                    FrameworkElement r = FindMeta(fe, typeName);
+                    if (r != null) return r;
+                }
+            }
+            return null;
+        }
+
+        private static bool Contains(DependencyObject d, object target)
+        {
+            foreach (object c in LogicalTreeHelper.GetChildren(d))
+            {
+                if (ReferenceEquals(c, target)) return true;
+                DependencyObject cd = c as DependencyObject;
+                if (cd != null && Contains(cd, target)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Tool calls so far, one line each: "name args outcome" (outcome: ok or denied).</summary>
+        public string[] ToolLog
+        {
+            get
+            {
+                ToolBroker b = Controller.Options.Broker;
+                List<string> l = new List<string>();
+                if (b == null) return l.ToArray();
+                lock (b.Log) foreach (ToolLogEntry e in b.Log) l.Add(e.Name + " " + e.ArgsJson + " " + e.Outcome);
+                return l.ToArray();
+            }
+        }
         public int HostEventCount { get { return _open ? WpfHost.Invoke<int>(delegate { return Controller.HostEvents.Count; }) : 0; } }
     }
 }

@@ -20,7 +20,7 @@ from ..conversation import Conversation, offline_sample
 from ..core.library import Library
 from ..core.query_manager import Pending
 from ..core.runtime import Runtime
-from ..net import llm_client
+from ..net import providers
 from ..net.replay import ReplayClient
 from ..tools_core import HostTools, specs as tool_specs
 from . import view
@@ -104,11 +104,12 @@ class Session:
 
         # Host hooks (set by the Blender glue; tests replace them)
         self.settings: Callable[[], dict] = lambda: {"offline": True, "sample": "", "share_context": True,
-                                                      "endpoint": "", "model": "", "api_key": ""}
+                                                      "endpoint": "", "model": "", "api_key": "", "provider": "custom"}
         self.redraw: Callable[[], None] = lambda: None
         self.set_prompt: Callable[[str], None] = lambda text: None
         self.samples_dir = SAMPLES_DIR
         self.replay_speed = 1.0
+        self.record_to = ""   # when set, a live stream is saved here (replayable *.stream.json)
         self.confirm_provider: Callable[[str], Pending] | None = None
 
         self._need_redraw = False
@@ -165,7 +166,9 @@ class Session:
         if s.get("offline", True):
             self.set_status("offline (recorded samples)", OK)
         else:
-            self.set_status("%s @ %s" % (s.get("model", ""), s.get("endpoint", "")), OK)
+            p = providers.get(s.get("provider", "custom"))
+            custom = p.id == "custom"
+            self.set_status("%s @ %s" % ((s.get("model") if custom else p.model), (s.get("endpoint") if custom else p.base_url)), OK)
 
     # Runtime
 
@@ -237,14 +240,14 @@ class Session:
                 self.set_status("missing sample " + str(name), ERR)
                 return None
             return r
-        key = llm_client.resolve_api_key(s.get("api_key", ""))
-        if key == "":
-            self.set_status("no API key: set one in the add-on preferences (or OPENUI_API_KEY), or enable Offline mode", ERR)
+        pid = s.get("provider", "custom")
+        c = providers.make_client(pid, s.get("endpoint", ""), s.get("model", ""), s.get("api_key", ""))
+        if c.api_key == "":
+            env = providers.get(pid).key_env
+            self.set_status("no API key: set one in the add-on preferences, or OPENUI_API_KEY%s, or enable Offline mode"
+                            % (" / " + env if env else ""), ERR)
             return None
-        c = llm_client.LLMClient()
-        c.base_url = s.get("endpoint") or c.base_url
-        c.model = s.get("model") or "gpt-4o-mini"
-        c.api_key = key
+        c.record = self.record_to != ""
         return c
 
     def context(self) -> Any:
@@ -296,6 +299,9 @@ class Session:
 
     def _on_finished(self, _full: str) -> None:
         self._flush()
+        save = getattr(self.transport, "save_recording", None)
+        if self.record_to and save is not None:
+            save(self.record_to)
         program = self.conv.finish(self.output)
         assert self.rt is not None
         if self.conv.is_edit():

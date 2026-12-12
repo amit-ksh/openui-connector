@@ -115,6 +115,23 @@ foreach ($name in 'dashboard', 'shop', 'showcase', 'node_tuning', 'process_dashb
     $bmp = Render-Offscreen $s.Panel
     Check "$name renders offscreen" ($bmp.PixelWidth -eq 900)
 }
+# recordings of real model runs (tests\Live-Wpf.ps1) must render with zero errors too
+$liveDir = Join-Path $samples 'live'
+foreach ($f in @(Get-ChildItem -Path $liveDir -Filter '*.stream.json' -ErrorAction SilentlyContinue)) {
+    $name = $f.Name -replace '\.stream\.json$', ''
+    $s = New-Surface ((Fake-Tools).Build())
+    $text = [OpenUI.Wpf.ReplayClient]::Join([OpenUI.Wpf.ReplayClient]::Load($f.FullName))
+    foreach ($c in [OpenUI.Wpf.ReplayClient]::Load($f.FullName)) { $s.Rt.PushChunk($c.Text, $false) }
+    $s.Rt.PushChunk('', $true)
+    $s.Rec.Flush(); $s.Rec.Reconcile()
+    Check "live/$name zero errors" (@(Errors $s).Count -eq 0 -and $s.Rec.Ctx.Faults.Count -eq 0 -and $text.Length -gt 100 -and @(All-Controls $s).Count -gt 8) (@(Errors $s | ForEach-Object { [OpenUI.Core.Json]::Stringify($_) }) -join ' ')
+    $oui = Join-Path $liveDir "$name.oui"
+    if (Test-Path -LiteralPath $oui) {
+        $s = New-Surface ((Fake-Tools).Build())
+        Show $s ([System.IO.File]::ReadAllText($oui).Replace("`r`n", "`n"))
+        Check "live/$name.oui zero errors" (@(Errors $s).Count -eq 0 -and $s.Rec.Ctx.Faults.Count -eq 0) (@(Errors $s | ForEach-Object { [OpenUI.Core.Json]::Stringify($_) }) -join ' ')
+    }
+}
 # the patch stream applies on top of node_tuning (edit mode)
 $s = New-Surface ((Fake-Tools).Build())
 $base = [System.IO.File]::ReadAllText((Join-Path $samples 'node_tuning.oui')).Replace("`r`n", "`n")
@@ -359,6 +376,37 @@ Set-OpenUIEndpoint -BaseUrl 'http://localhost:1234/v1/' -Model 'm1' -ApiKey $sec
 $ep = Get-OpenUIEndpoint
 Check 'endpoint is session scoped and never prints the key' ($ep.Model -ceq 'm1' -and $ep.HasApiKey -and $ep.BaseUrl -ceq 'http://localhost:1234/v1' -and (($ep | ConvertTo-Json) -notmatch 'sk-test'))
 & $script:ModuleInfo { $script:Endpoint.Model = ''; $script:Endpoint.BaseUrl = ''; $script:Endpoint.ApiKey = $null }
+# provider presets and key lookup order (explicit -> OPENUI_API_KEY -> provider variable)
+$saved = @{}
+foreach ($n in 'OPENUI_API_KEY', 'NEBIUS_API_KEY', 'OPENAI_API_KEY', 'OPENUI_BASE_URL', 'OPENUI_MODEL') { $saved[$n] = [Environment]::GetEnvironmentVariable($n); [Environment]::SetEnvironmentVariable($n, $null) }
+try {
+    $r0 = & $script:ModuleInfo { Resolve-OpenUIEndpoint }
+    Check 'no provider and no key: nothing configured' (-not $r0.Model -and -not $r0.ApiKey)
+    $env:NEBIUS_API_KEY = 'nk'
+    $r1 = & $script:ModuleInfo { Resolve-OpenUIEndpoint }
+    Check 'NEBIUS_API_KEY alone selects the Nebius flash preset' ($r1.Provider -ceq 'Nebius' -and $r1.ApiKey -ceq 'nk' -and $r1.Model -ceq 'deepseek-ai/DeepSeek-V4.1-Flash-1017-fast' -and $r1.MaxTokens -eq 12000 -and $r1.BaseUrl -ceq 'https://api.tokenfactory.nebius.com/v1') ($r1 | Out-String)
+    $lo = & $script:ModuleInfo { New-OpenUILlmOptions (Resolve-OpenUIEndpoint -Provider NebiusPro) }
+    $body = [OpenUI.Wpf.LlmClient]::BuildBody($lo, (New-Object 'System.Collections.Generic.List[object]'))
+    Check 'preset body: model, max_tokens and thinking off' ($body.Contains('DeepSeek-V4-Pro-0813') -and $body.Contains('"max_tokens":12000') -and $body.Contains('"chat_template_kwargs":{"thinking":false}')) $body
+    $env:OPENAI_API_KEY = 'ok'
+    $r2 = & $script:ModuleInfo { Resolve-OpenUIEndpoint -Provider OpenAI }
+    Check 'OpenAI preset uses OPENAI_API_KEY and no extra body' ($r2.ApiKey -ceq 'ok' -and $r2.BaseUrl -ceq 'https://api.openai.com/v1' -and -not $r2.ExtraBody)
+    $env:OPENUI_API_KEY = 'gen'
+    $r3 = & $script:ModuleInfo { Resolve-OpenUIEndpoint -Provider OpenAI }
+    Check 'OPENUI_API_KEY beats the provider variable' ($r3.ApiKey -ceq 'gen')
+    Set-OpenUIEndpoint -Provider Nebius -ApiKey (ConvertTo-SecureString 'explicit' -AsPlainText -Force)
+    $r4 = & $script:ModuleInfo { Resolve-OpenUIEndpoint }
+    Check 'explicit key beats the environment; Get-OpenUIEndpoint reports the provider without the key' ($r4.ApiKey -ceq 'explicit' -and (Get-OpenUIEndpoint).Provider -ceq 'Nebius' -and ((Get-OpenUIEndpoint | ConvertTo-Json) -notmatch 'explicit'))
+    Set-OpenUIEndpoint -Provider Nebius -Model 'my-model'
+    Check 'a model after -Provider overrides the preset model' ((& $script:ModuleInfo { Resolve-OpenUIEndpoint }).Model -ceq 'my-model')
+    $thrown = $false
+    try { Set-OpenUIEndpoint -BaseUrl 'http://x/v1' } catch { $thrown = $true }
+    Check 'a custom endpoint needs BaseUrl and Model' $thrown
+}
+finally {
+    foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n]) }
+    & $script:ModuleInfo { $script:Endpoint.Provider = ''; $script:Endpoint.Model = ''; $script:Endpoint.BaseUrl = ''; $script:Endpoint.ApiKey = $null }
+}
 $names = @(Get-OpenUISample | ForEach-Object { $_.Name })
 Check 'bundled samples are listed' (($names -contains 'process_dashboard') -and ($names -contains 'dashboard') -and ($names -contains 'showcase') -and (Get-OpenUISample process_dashboard).HasStream)
 $lacking = @('Show-OpenUI', 'ConvertTo-OpenUI', 'Set-OpenUIEndpoint', 'Register-OpenUITool', 'Get-OpenUISample') | Where-Object { -not (Get-Command $_ -Module OpenUI -ErrorAction SilentlyContinue) }
@@ -388,7 +436,10 @@ root = TextContent("n=" + q.n)' -Offscreen -Wait -TimeoutSeconds 2
 Check 'Show-OpenUI -Wait executes tools in the caller runspace' ($script:seen -ge 1 -and @($r.ToolCalls).Count -ge 1 -and @($r.Diagnostics).Count -eq 0) "$($script:seen) $($r.Diagnostics -join ';')"
 Unregister-OpenUITool closure_tool
 $threw = $false
+$savedEnv = @{}
+foreach ($n in 'OPENUI_API_KEY', 'NEBIUS_API_KEY', 'OPENUI_BASE_URL', 'OPENUI_MODEL') { $savedEnv[$n] = [Environment]::GetEnvironmentVariable($n); [Environment]::SetEnvironmentVariable($n, $null) }
 try { Show-OpenUI -Prompt 'x' -Offscreen } catch { $threw = $_.Exception.Message -match 'No model endpoint' }
+foreach ($n in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($n, $savedEnv[$n]) }
 Check 'prompt without endpoint fails with guidance' $threw
 
 # ---- 12. end to end against a local OpenAI-compatible server ------------------------------------------------------
@@ -412,6 +463,12 @@ try {
     Check 'follow-up is an edit-mode patch merged into the program' ($h.Source.Contains('2,000') -and $h.Source.Contains('root = Stack') -and $h.Source.Contains('overview = TabItem') -and -not $h.Source.Contains('1,284')) $h.Source
     Check 'follow-up request carries the history' ($fake.Bodies.Count -eq 2 -and $fake.Bodies[1].Contains('Players online'))
     $h.Close()
+    # an error object inside a 200 event stream is a failure with the provider's message
+    $fake.RawReplies.Enqueue("data: {`"error`": {`"message`": `"Insufficient credits`", `"code`": 402}}`n`n")
+    $h3 = Show-OpenUI -Prompt 'x' -Offscreen
+    Check 'in-stream error: generation ends' ($h3.WaitIdle(15000))
+    Check 'in-stream error: status shows the provider message' ($h3.Status -ceq 'Failed: Insufficient credits') $h3.Status
+    $h3.Close()
     $h2 = Show-OpenUI -Source 'root = TextContent("x")' -Offscreen
     $fake.Dispose()
     $h2.Send('anything')

@@ -1,0 +1,502 @@
+[
+	{
+		"t": 0,
+		"text": "root"
+	},
+	{
+		"t": 20,
+		"text": " = Stack(["
+	},
+	{
+		"t": 21,
+		"text": "header,"
+	},
+	{
+		"t": 21,
+		"text": " goldCard"
+	},
+	{
+		"t": 21,
+		"text": ", shop"
+	},
+	{
+		"t": 22,
+		"text": "Body"
+	},
+	{
+		"t": 41,
+		"text": ","
+	},
+	{
+		"t": 42,
+		"text": " hint"
+	},
+	{
+		"t": 42,
+		"text": "], \"column"
+	},
+	{
+		"t": 248,
+		"text": "\", "
+	},
+	{
+		"t": 248,
+		"text": "\"l\")\nheader = CardHeader"
+	},
+	{
+		"t": 248,
+		"text": "(\"The Ranger"
+	},
+	{
+		"t": 248,
+		"text": "'s Out"
+	},
+	{
+		"t": 249,
+		"text": "f"
+	},
+	{
+		"t": 249,
+		"text": "itter"
+	},
+	{
+		"t": 249,
+		"text": "\", \"Level"
+	},
+	{
+		"t": 249,
+		"text": " 7 r"
+	},
+	{
+		"t": 250,
+		"text": "anger · supplies"
+	},
+	{
+		"t": 250,
+		"text": " and"
+	},
+	{
+		"t": 250,
+		"text": " gear for the trail"
+	},
+	{
+		"t": 250,
+		"text": " ahead\")\ngoldData"
+	},
+	{
+		"t": 251,
+		"text": " = Query(\"get"
+	},
+	{
+		"t": 251,
+		"text": "_gold\", {}, {gold"
+	},
+	{
+		"t": 251,
+		"text": ": 0})\ninv = Query"
+	},
+	{
+		"t": 251,
+		"text": "(\"get_inventory\", {}, {"
+	},
+	{
+		"t": 252,
+		"text": "items: []})\n$sel ="
+	},
+	{
+		"t": 252,
+		"text": " \"\"\n$sel"
+	},
+	{
+		"t": 252,
+		"text": "Name = \"\"\nbuy ="
+	},
+	{
+		"t": 252,
+		"text": " Mutation(\"buy_item\", {"
+	},
+	{
+		"t": 253,
+		"text": "item_id: $sel})\ngold"
+	},
+	{
+		"t": 253,
+		"text": "Card = Stack"
+	},
+	{
+		"t": 254,
+		"text": "([gold"
+	},
+	{
+		"t": 254,
+		"text": "Metric, refresh"
+	},
+	{
+		"t": 254,
+		"text": "Btn], \"row"
+	},
+	{
+		"t": 255,
+		"text": "\", \"m"
+	},
+	{
+		"t": 255,
+		"text": "\")\n"
+	},
+	{
+		"t": 255,
+		"text": "goldMetric = Metric"
+	},
+	{
+		"t": 256,
+		"text": "(\"Gold"
+	},
+	{
+		"t": 256,
+		"text": " on"
+	},
+	{
+		"t": 257,
+		"text": " hand\", goldData"
+	},
+	{
+		"t": 257,
+		"text": ".g"
+	},
+	{
+		"t": 261,
+		"text": "old + \" g\", null"
+	},
+	{
+		"t": 262,
+		"text": ", \"success\")\nrefreshBtn"
+	},
+	{
+		"t": 262,
+		"text": " = Button(\"Refresh"
+	},
+	{
+		"t": 263,
+		"text": "\", Action"
+	},
+	{
+		"t": 263,
+		"text": "([@"
+	},
+	{
+		"t": 264,
+		"text": "Run(goldData), @Run"
+	},
+	{
+		"t": 265,
+		"text": "(inv)]), \"secondary"
+	},
+	{
+		"t": 266,
+		"text": "\", \"normal"
+	},
+	{
+		"t": 266,
+		"text": "\", \"small\")\nshopBody"
+	},
+	{
+		"t": 267,
+		"text": " = Card"
+	},
+	{
+		"t": 267,
+		"text": "([shop"
+	},
+	{
+		"t": 268,
+		"text": "Header, item"
+	},
+	{
+		"t": 268,
+		"text": "Grid"
+	},
+	{
+		"t": 269,
+		"text": "], \"card"
+	},
+	{
+		"t": 269,
+		"text": "\", \"column"
+	},
+	{
+		"t": 270,
+		"text": "\", \"m"
+	},
+	{
+		"t": 272,
+		"text": "\")\nshopHeader = CardHeader"
+	},
+	{
+		"t": 273,
+		"text": "(\"Inventory\","
+	},
+	{
+		"t": 274,
+		"text": " @Count"
+	},
+	{
+		"t": 274,
+		"text": "(inv.items) + \" items"
+	},
+	{
+		"t": 275,
+		"text": " stocked"
+	},
+	{
+		"t": 275,
+		"text": "\")\nitem"
+	},
+	{
+		"t": 276,
+		"text": "Grid = Stack(@"
+	},
+	{
+		"t": 277,
+		"text": "Each"
+	},
+	{
+		"t": 286,
+		"text": "(inv.items, "
+	},
+	{
+		"t": 286,
+		"text": "\"it\", Card(["
+	},
+	{
+		"t": 287,
+		"text": "CardHeader"
+	},
+	{
+		"t": 288,
+		"text": "(it.name, it.price"
+	},
+	{
+		"t": 348,
+		"text": " + \" g\"),"
+	},
+	{
+		"t": 351,
+		"text": " Text"
+	},
+	{
+		"t": 493,
+		"text": "Content(it.description,"
+	},
+	{
+		"t": 495,
+		"text": " "
+	},
+	{
+		"t": 496,
+		"text": "\"small\"), Stack"
+	},
+	{
+		"t": 497,
+		"text": "([Stack"
+	},
+	{
+		"t": 498,
+		"text": "([TextContent"
+	},
+	{
+		"t": 499,
+		"text": "("
+	},
+	{
+		"t": 500,
+		"text": "\"Price"
+	},
+	{
+		"t": 501,
+		"text": ": \" + it.price + "
+	},
+	{
+		"t": 502,
+		"text": "\" g\", \"small-heavy"
+	},
+	{
+		"t": 503,
+		"text": "\"), TextContent(\"Stock: "
+	},
+	{
+		"t": 504,
+		"text": "\" + it.stock, \"small"
+	},
+	{
+		"t": 505,
+		"text": "\")], \"row"
+	},
+	{
+		"t": 507,
+		"text": "\", \"m\"), But"
+	},
+	{
+		"t": 508,
+		"text": "tons([Button("
+	},
+	{
+		"t": 509,
+		"text": "\"Buy\", Action"
+	},
+	{
+		"t": 511,
+		"text": "([@"
+	},
+	{
+		"t": 512,
+		"text": "Set($sel"
+	},
+	{
+		"t": 514,
+		"text": ", it.id), @Set($"
+	},
+	{
+		"t": 515,
+		"text": "selName, it.name), @"
+	},
+	{
+		"t": 516,
+		"text": "Run(buy),"
+	},
+	{
+		"t": 518,
+		"text": " @Run(goldData), @"
+	},
+	{
+		"t": 519,
+		"text": "Run(inv)]), \"primary"
+	},
+	{
+		"t": 521,
+		"text": "\", \"normal"
+	},
+	{
+		"t": 522,
+		"text": "\", \"small\"), Button(\"H"
+	},
+	{
+		"t": 524,
+		"text": "aggle\", @"
+	},
+	{
+		"t": 525,
+		"text": "Haggle(it.name), "
+	},
+	{
+		"t": 527,
+		"text": "\"ter"
+	},
+	{
+		"t": 528,
+		"text": "tiary\", \"normal\", "
+	},
+	{
+		"t": 530,
+		"text": "\"small\")], \"row\")],"
+	},
+	{
+		"t": 532,
+		"text": " \"column\", \"s\")"
+	},
+	{
+		"t": 533,
+		"text": "], \"card"
+	},
+	{
+		"t": 535,
+		"text": "\", \"column\", \"s"
+	},
+	{
+		"t": 537,
+		"text": "\")"
+	},
+	{
+		"t": 539,
+		"text": "), \"row"
+	},
+	{
+		"t": 540,
+		"text": "\", \"m"
+	},
+	{
+		"t": 542,
+		"text": "\", "
+	},
+	{
+		"t": 544,
+		"text": "\"st"
+	},
+	{
+		"t": 546,
+		"text": "retch\", null"
+	},
+	{
+		"t": 548,
+		"text": ", true)\nhint"
+	},
+	{
+		"t": 549,
+		"text": " = Call"
+	},
+	{
+		"t": 550,
+		"text": "out(\"info"
+	},
+	{
+		"t": 551,
+		"text": "\", \"H"
+	},
+	{
+		"t": 552,
+		"text": "agg"
+	},
+	{
+		"t": 553,
+		"text": "ling\", \"A level"
+	},
+	{
+		"t": 554,
+		"text": " 7 ranger can"
+	},
+	{
+		"t": 555,
+		"text": " try"
+	},
+	{
+		"t": 556,
+		"text": " to haggle on"
+	},
+	{
+		"t": 558,
+		"text": " any item —"
+	},
+	{
+		"t": 559,
+		"text": " better"
+	},
+	{
+		"t": 560,
+		"text": " charm"
+	},
+	{
+		"t": 561,
+		"text": " means"
+	},
+	{
+		"t": 562,
+		"text": " better"
+	},
+	{
+		"t": 563,
+		"text": " prices.\", null"
+	},
+	{
+		"t": 564,
+		"text": ")"
+	}
+]

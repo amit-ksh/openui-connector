@@ -17,7 +17,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import _common  # noqa: E402,F401
 from _common import finish
 
-from openui_blender.net import llm_client, messages, sse
+from openui_blender.net import llm_client, messages, providers, sse
 from openui_blender.net.llm_client import LLMClient
 from openui_blender.net.replay import ReplayClient
 
@@ -106,6 +106,37 @@ def test_url_and_body() -> None:
     c.api_key = ""
     check("no auth header without key", "Authorization" not in c.build_headers())
     check("explicit key wins", llm_client.resolve_api_key("abc") == "abc")
+
+
+def test_providers() -> None:
+    import os
+    ids = [p.id for p in providers.PRESETS]
+    check("presets listed", ids[0] == "nebius_flash" and "nebius_pro" in ids and "openai" in ids and ids[-1] == "custom", str(ids))
+    old = {k: os.environ.pop(k, None) for k in ("OPENUI_API_KEY", "NEBIUS_API_KEY", "OPENAI_API_KEY")}
+    try:
+        c = providers.make_client("nebius_flash", endpoint="http://ignored", model="ignored")
+        b = json.loads(c.build_body([]))
+        check("nebius preset url/model", c.base_url == "https://api.tokenfactory.nebius.com/v1"
+              and c.model == "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", c.base_url + " " + c.model)
+        check("nebius preset body", b["max_tokens"] == 12000 and b["chat_template_kwargs"] == {"thinking": False}, str(b))
+        check("preset extra_body is a copy", providers.get("nebius_flash").extra_body["chat_template_kwargs"] == {"thinking": False}
+              and c.extra_body is not providers.get("nebius_flash").extra_body)
+        check("openai preset has no extra body", json.loads(providers.make_client("openai").build_body([])).get("chat_template_kwargs") is None)
+        c = providers.make_client("custom", "http://localhost:1/v1", "m")
+        check("custom uses the given endpoint", c.base_url == "http://localhost:1/v1" and c.model == "m" and c.max_tokens == 0)
+        check("no key anywhere", providers.make_client("nebius_pro").api_key == "")
+        os.environ["NEBIUS_API_KEY"] = "nk"
+        os.environ["OPENAI_API_KEY"] = "ok"
+        check("provider env key", providers.resolve_api_key("", "nebius_pro") == "nk" and providers.resolve_api_key("", "openai") == "ok"
+              and providers.resolve_api_key("", "custom") == "")
+        os.environ["OPENUI_API_KEY"] = "gen"
+        check("OPENUI_API_KEY beats provider env", providers.resolve_api_key("", "nebius_flash") == "gen")
+        check("explicit key beats env", providers.resolve_api_key("exp", "nebius_flash") == "exp")
+    finally:
+        for k, v in old.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
 
 
 def test_messages() -> None:
@@ -199,6 +230,15 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(payload)
             return
+        if self.path.startswith("/sse_err"):  # HTTP 200, error object inside the event stream
+            payload = b'data: {"error": {"message": "Insufficient credits", "code": 402}}\n\n'
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path.startswith("/hang"):
             time.sleep(1.5)
             return
@@ -259,6 +299,18 @@ def test_loopback() -> None:
         check("http 401 reported", len(failures) == 1 and "401" in failures[0] and "Invalid API key" in failures[0],
               str(failures))
 
+        # Error object inside a 200 event stream (some providers do this)
+        failures = []
+        finished: list[str] = []
+        c2b = LLMClient()
+        c2b.base_url = "http://127.0.0.1:%d/sse_err" % port
+        c2b.model = "x"
+        c2b.failed.connect(failures.append)
+        c2b.finished.connect(finished.append)
+        c2b.start([])
+        _run_client(c2b)
+        check("in-stream error reported as failure", failures == ["Insufficient credits"] and not finished, str(failures))
+
         # Timeout: server accepts but does not answer within the window.
         failures = []
         c3 = LLMClient()
@@ -314,6 +366,7 @@ def main() -> None:
     test_sse_misc()
     test_parse_event()
     test_url_and_body()
+    test_providers()
     test_messages()
     test_replay()
     test_loopback()

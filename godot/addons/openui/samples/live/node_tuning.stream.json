@@ -1,0 +1,2074 @@
+[
+	{
+		"t": 0,
+		"text": "root"
+	},
+	{
+		"t": 0,
+		"text": " = Stack"
+	},
+	{
+		"t": 1,
+		"text": "([header"
+	},
+	{
+		"t": 1,
+		"text": ", main"
+	},
+	{
+		"t": 7,
+		"text": ", footer"
+	},
+	{
+		"t": 8,
+		"text": "], "
+	},
+	{
+		"t": 28,
+		"text": "\"column\", "
+	},
+	{
+		"t": 29,
+		"text": "\"m"
+	},
+	{
+		"t": 29,
+		"text": "\")\nheader = Card"
+	},
+	{
+		"t": 29,
+		"text": "Header("
+	},
+	{
+		"t": 235,
+		"text": "\"Player —"
+	},
+	{
+		"t": 235,
+		"text": " T"
+	},
+	{
+		"t": 236,
+		"text": "uning\","
+	},
+	{
+		"t": 236,
+		"text": " \"Sprite2"
+	},
+	{
+		"t": 236,
+		"text": "D ·"
+	},
+	{
+		"t": 236,
+		"text": " /"
+	},
+	{
+		"t": 237,
+		"text": "root/Player"
+	},
+	{
+		"t": 237,
+		"text": "\")\nmain"
+	},
+	{
+		"t": 237,
+		"text": " = T"
+	},
+	{
+		"t": 237,
+		"text": "abs(["
+	},
+	{
+		"t": 238,
+		"text": "transform"
+	},
+	{
+		"t": 238,
+		"text": "Tab, visuals"
+	},
+	{
+		"t": 238,
+		"text": "Tab, imgTab,"
+	},
+	{
+		"t": 238,
+		"text": " behaviour"
+	},
+	{
+		"t": 239,
+		"text": "Tab])\n$"
+	},
+	{
+		"t": 239,
+		"text": "node"
+	},
+	{
+		"t": 242,
+		"text": "Path = \"Player"
+	},
+	{
+		"t": 242,
+		"text": "\"\n$posX"
+	},
+	{
+		"t": 242,
+		"text": " = ["
+	},
+	{
+		"t": 243,
+		"text": "0]\n$posY"
+	},
+	{
+		"t": 243,
+		"text": " = [0]\n$rot"
+	},
+	{
+		"t": 243,
+		"text": " = [0]\n$scale"
+	},
+	{
+		"t": 244,
+		"text": "X = [1]\n$scale"
+	},
+	{
+		"t": 244,
+		"text": "Y = [1]\n$sk"
+	},
+	{
+		"t": 244,
+		"text": "ew = [0"
+	},
+	{
+		"t": 245,
+		"text": "]\n$z"
+	},
+	{
+		"t": 245,
+		"text": "Index = [0]\n$mod"
+	},
+	{
+		"t": 245,
+		"text": "ulate = \"#"
+	},
+	{
+		"t": 246,
+		"text": "ffffff\"\n$self"
+	},
+	{
+		"t": 246,
+		"text": "Modulate = \"#ffffff\"\n$"
+	},
+	{
+		"t": 247,
+		"text": "visible = true\n$cent"
+	},
+	{
+		"t": 247,
+		"text": "ered = true\n$fl"
+	},
+	{
+		"t": 249,
+		"text": "ipH = false\n$fl"
+	},
+	{
+		"t": 249,
+		"text": "ipV = false\n$z"
+	},
+	{
+		"t": 249,
+		"text": "As"
+	},
+	{
+		"t": 250,
+		"text": "Relative = true"
+	},
+	{
+		"t": 250,
+		"text": "\n$show"
+	},
+	{
+		"t": 251,
+		"text": "BehindParent = false\n$y"
+	},
+	{
+		"t": 251,
+		"text": "Sort = false\n$topLevel"
+	},
+	{
+		"t": 252,
+		"text": " = false\n$hframes"
+	},
+	{
+		"t": 252,
+		"text": " = [1]\n$vframes"
+	},
+	{
+		"t": 253,
+		"text": " = [1]\n$frame ="
+	},
+	{
+		"t": 253,
+		"text": " [0]\n$region"
+	},
+	{
+		"t": 254,
+		"text": "Enabled = false\n"
+	},
+	{
+		"t": 254,
+		"text": "selection = Query"
+	},
+	{
+		"t": 255,
+		"text": "(\"get"
+	},
+	{
+		"t": 255,
+		"text": "_selection\", {}, {"
+	},
+	{
+		"t": 256,
+		"text": "\"count\":0"
+	},
+	{
+		"t": 257,
+		"text": ",\"nodes\":[]})\napply"
+	},
+	{
+		"t": 257,
+		"text": "Pos"
+	},
+	{
+		"t": 258,
+		"text": " = Mutation(\"set"
+	},
+	{
+		"t": 258,
+		"text": "_node_property\", {"
+	},
+	{
+		"t": 259,
+		"text": "path: $node"
+	},
+	{
+		"t": 260,
+		"text": "Path, property: \"position\","
+	},
+	{
+		"t": 261,
+		"text": " value: [$pos"
+	},
+	{
+		"t": 261,
+		"text": "X[0], $posY"
+	},
+	{
+		"t": 276,
+		"text": "[0]]})\napplyScale ="
+	},
+	{
+		"t": 277,
+		"text": " Mutation(\"set_node_property\","
+	},
+	{
+		"t": 278,
+		"text": " {path: $nodePath,"
+	},
+	{
+		"t": 278,
+		"text": " property: \"scale\", value:"
+	},
+	{
+		"t": 345,
+		"text": " [$scaleX[0], $"
+	},
+	{
+		"t": 346,
+		"text": "scaleY[0]]})\napply"
+	},
+	{
+		"t": 347,
+		"text": "Rot"
+	},
+	{
+		"t": 483,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 484,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 485,
+		"text": "Path, property: \"rotation_"
+	},
+	{
+		"t": 486,
+		"text": "degrees\", value: $rot["
+	},
+	{
+		"t": 487,
+		"text": "0]})\napplySkew ="
+	},
+	{
+		"t": 487,
+		"text": " Mutation(\"set_node_property\","
+	},
+	{
+		"t": 488,
+		"text": " {path: $nodePath,"
+	},
+	{
+		"t": 489,
+		"text": " property: \"skew\", value"
+	},
+	{
+		"t": 489,
+		"text": ": $skew[0]"
+	},
+	{
+		"t": 490,
+		"text": "})\napplyZ"
+	},
+	{
+		"t": 491,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 492,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 493,
+		"text": "Path, property: \"z_index"
+	},
+	{
+		"t": 494,
+		"text": "\", value: $zIndex["
+	},
+	{
+		"t": 494,
+		"text": "0]})\napplyModulate ="
+	},
+	{
+		"t": 496,
+		"text": " Mutation(\"set_node_property\","
+	},
+	{
+		"t": 497,
+		"text": " {path: $nodePath,"
+	},
+	{
+		"t": 498,
+		"text": " property: \"modulate\", value"
+	},
+	{
+		"t": 498,
+		"text": ": $modulate})\napplySelf"
+	},
+	{
+		"t": 499,
+		"text": "Modulate = Mutation(\"set_node"
+	},
+	{
+		"t": 500,
+		"text": "_property\", {path: $"
+	},
+	{
+		"t": 501,
+		"text": "nodePath, property: \"self"
+	},
+	{
+		"t": 502,
+		"text": "_modulate\", value: $self"
+	},
+	{
+		"t": 503,
+		"text": "Modulate})\napplyVisible = Mutation"
+	},
+	{
+		"t": 504,
+		"text": "(\"set_node_property\", {"
+	},
+	{
+		"t": 505,
+		"text": "path: $nodePath, property"
+	},
+	{
+		"t": 505,
+		"text": ": \"visible\", value: $"
+	},
+	{
+		"t": 506,
+		"text": "visible})\napplyCentered = Mutation"
+	},
+	{
+		"t": 507,
+		"text": "(\"set_node_property\", {"
+	},
+	{
+		"t": 508,
+		"text": "path: $nodePath, property"
+	},
+	{
+		"t": 509,
+		"text": ": \"centered\", value:"
+	},
+	{
+		"t": 510,
+		"text": " $centered})\napplyFlipH"
+	},
+	{
+		"t": 511,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 512,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 513,
+		"text": "Path, property: \"flip"
+	},
+	{
+		"t": 514,
+		"text": "_h\", value: $flip"
+	},
+	{
+		"t": 515,
+		"text": "H})\napplyFlipV = Mutation"
+	},
+	{
+		"t": 516,
+		"text": "(\"set_node_property\", {"
+	},
+	{
+		"t": 517,
+		"text": "path: $nodePath, property"
+	},
+	{
+		"t": 518,
+		"text": ": \"flip_v\", value"
+	},
+	{
+		"t": 519,
+		"text": ": $flipV})\n"
+	},
+	{
+		"t": 520,
+		"text": "applyZRel"
+	},
+	{
+		"t": 521,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 522,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 523,
+		"text": "Path, property: \"z_as"
+	},
+	{
+		"t": 525,
+		"text": "_relative\", value: $z"
+	},
+	{
+		"t": 526,
+		"text": "AsRelative})\napplyBehind"
+	},
+	{
+		"t": 527,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 528,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 529,
+		"text": "Path, property: \"show_be"
+	},
+	{
+		"t": 530,
+		"text": "hind_parent\", value: $show"
+	},
+	{
+		"t": 531,
+		"text": "BehindParent})\napplyYSort ="
+	},
+	{
+		"t": 532,
+		"text": " Mutation(\"set_node_property\","
+	},
+	{
+		"t": 533,
+		"text": " {path: $nodePath,"
+	},
+	{
+		"t": 534,
+		"text": " property: \"y_sort_enabled"
+	},
+	{
+		"t": 543,
+		"text": "\", value: $ySort"
+	},
+	{
+		"t": 544,
+		"text": "})\napplyTopLevel"
+	},
+	{
+		"t": 545,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 546,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 547,
+		"text": "Path, property: \"top_level"
+	},
+	{
+		"t": 563,
+		"text": "\", value: $topLevel})\n"
+	},
+	{
+		"t": 565,
+		"text": "applyHframes"
+	},
+	{
+		"t": 566,
+		"text": " = Mutation(\"set_node_pro"
+	},
+	{
+		"t": 567,
+		"text": "perty\", {path: $node"
+	},
+	{
+		"t": 626,
+		"text": "Path, property: \"hframes"
+	},
+	{
+		"t": 628,
+		"text": "\", value: $"
+	},
+	{
+		"t": 630,
+		"text": "hframes[0]})\napply"
+	},
+	{
+		"t": 631,
+		"text": "Vframes = Mutation(\"set_node"
+	},
+	{
+		"t": 729,
+		"text": "_property\", {path: $"
+	},
+	{
+		"t": 732,
+		"text": "nodePath, property: \"v"
+	},
+	{
+		"t": 733,
+		"text": "frames\", value: $vframes"
+	},
+	{
+		"t": 734,
+		"text": "[0]})\napplyFrame ="
+	},
+	{
+		"t": 736,
+		"text": " Mutation(\"set_node_property\","
+	},
+	{
+		"t": 737,
+		"text": " {path: $nodePath,"
+	},
+	{
+		"t": 738,
+		"text": " property: \"frame\", value:"
+	},
+	{
+		"t": 739,
+		"text": " $frame[0]})\napply"
+	},
+	{
+		"t": 740,
+		"text": "Region = Mutation(\"set_node"
+	},
+	{
+		"t": 741,
+		"text": "_property\", {path: $"
+	},
+	{
+		"t": 742,
+		"text": "nodePath, property: \"region"
+	},
+	{
+		"t": 743,
+		"text": "_enabled\", value: $region"
+	},
+	{
+		"t": 745,
+		"text": "Enabled})\nrefetch"
+	},
+	{
+		"t": 746,
+		"text": " = Mutation"
+	},
+	{
+		"t": 747,
+		"text": "(\"get_node_props"
+	},
+	{
+		"t": 748,
+		"text": "\", {path: $nodePath"
+	},
+	{
+		"t": 750,
+		"text": "})\nrefreshBtn"
+	},
+	{
+		"t": 751,
+		"text": " = Button(\"Refresh"
+	},
+	{
+		"t": 752,
+		"text": "\", @Run"
+	},
+	{
+		"t": 753,
+		"text": "(selection"
+	},
+	{
+		"t": 755,
+		"text": "), \"ter"
+	},
+	{
+		"t": 756,
+		"text": "tiary\", \"normal"
+	},
+	{
+		"t": 757,
+		"text": "\", \"small\")\ntransformTab"
+	},
+	{
+		"t": 758,
+		"text": " = Tab"
+	},
+	{
+		"t": 759,
+		"text": "Item("
+	},
+	{
+		"t": 761,
+		"text": "\"transform\", \"Transform\", ["
+	},
+	{
+		"t": 762,
+		"text": "transformCard])\n"
+	},
+	{
+		"t": 764,
+		"text": "transform"
+	},
+	{
+		"t": 765,
+		"text": "Card = Card"
+	},
+	{
+		"t": 767,
+		"text": "(["
+	},
+	{
+		"t": 768,
+		"text": "Card"
+	},
+	{
+		"t": 769,
+		"text": "Header(\"Transform\","
+	},
+	{
+		"t": 770,
+		"text": " \"Position,"
+	},
+	{
+		"t": 771,
+		"text": " rotation, scale\"), transformGrid"
+	},
+	{
+		"t": 773,
+		"text": ", transform"
+	},
+	{
+		"t": 774,
+		"text": "Buttons"
+	},
+	{
+		"t": 776,
+		"text": "],"
+	},
+	{
+		"t": 778,
+		"text": " \"card"
+	},
+	{
+		"t": 780,
+		"text": "\", \"column"
+	},
+	{
+		"t": 781,
+		"text": "\", \"m\")\ntransform"
+	},
+	{
+		"t": 783,
+		"text": "Grid = Stack"
+	},
+	{
+		"t": 784,
+		"text": "([pos"
+	},
+	{
+		"t": 785,
+		"text": "Row"
+	},
+	{
+		"t": 787,
+		"text": ", rot"
+	},
+	{
+		"t": 788,
+		"text": "Row, scaleRow, skew"
+	},
+	{
+		"t": 789,
+		"text": "Row],"
+	},
+	{
+		"t": 790,
+		"text": " \"column"
+	},
+	{
+		"t": 792,
+		"text": "\", \"s\")\nposRow"
+	},
+	{
+		"t": 793,
+		"text": " = FormControl("
+	},
+	{
+		"t": 802,
+		"text": "\"Position\", Stack"
+	},
+	{
+		"t": 803,
+		"text": "([Form"
+	},
+	{
+		"t": 805,
+		"text": "Control(\"X"
+	},
+	{
+		"t": 806,
+		"text": "\", Sl"
+	},
+	{
+		"t": 808,
+		"text": "ider(\"posX\", "
+	},
+	{
+		"t": 822,
+		"text": "\"continuous\", -"
+	},
+	{
+		"t": 824,
+		"text": "102"
+	},
+	{
+		"t": 826,
+		"text": "4, "
+	},
+	{
+		"t": 827,
+		"text": "1024, 1"
+	},
+	{
+		"t": 836,
+		"text": ", null"
+	},
+	{
+		"t": 838,
+		"text": ", null"
+	},
+	{
+		"t": 840,
+		"text": ", null, $"
+	},
+	{
+		"t": 842,
+		"text": "posX)), Form"
+	},
+	{
+		"t": 857,
+		"text": "Control(\"Y\", Slider("
+	},
+	{
+		"t": 859,
+		"text": "\"posY\", \"continuous\", -"
+	},
+	{
+		"t": 861,
+		"text": "1024, 1024,"
+	},
+	{
+		"t": 863,
+		"text": " 1, null, null,"
+	},
+	{
+		"t": 865,
+		"text": " null"
+	},
+	{
+		"t": 878,
+		"text": ", $posY))], "
+	},
+	{
+		"t": 880,
+		"text": "\"row\", \"m"
+	},
+	{
+		"t": 882,
+		"text": "\"),"
+	},
+	{
+		"t": 884,
+		"text": " "
+	},
+	{
+		"t": 892,
+		"text": "\"Sprite"
+	},
+	{
+		"t": 894,
+		"text": " offset"
+	},
+	{
+		"t": 896,
+		"text": " in pixels\")\nrot"
+	},
+	{
+		"t": 898,
+		"text": "Row = FormControl(\"Rotation (°"
+	},
+	{
+		"t": 912,
+		"text": ")\", Slider(\"rot"
+	},
+	{
+		"t": 914,
+		"text": "\", \"continuous\", -360,"
+	},
+	{
+		"t": 916,
+		"text": " 360, 1, null"
+	},
+	{
+		"t": 918,
+		"text": ", null, null, $rot"
+	},
+	{
+		"t": 920,
+		"text": "), \"Clock"
+	},
+	{
+		"t": 933,
+		"text": "wise degrees"
+	},
+	{
+		"t": 935,
+		"text": "\")\nscaleRow = FormControl("
+	},
+	{
+		"t": 937,
+		"text": "\"Scale\", Stack([Form"
+	},
+	{
+		"t": 939,
+		"text": "Control(\"X"
+	},
+	{
+		"t": 941,
+		"text": "\", Slider(\"scaleX\","
+	},
+	{
+		"t": 947,
+		"text": " \"continuous\", 0."
+	},
+	{
+		"t": 949,
+		"text": "1, 4"
+	},
+	{
+		"t": 952,
+		"text": ", 0.05"
+	},
+	{
+		"t": 954,
+		"text": ", null, null, null,"
+	},
+	{
+		"t": 967,
+		"text": " $scaleX)), Form"
+	},
+	{
+		"t": 970,
+		"text": "Control(\"Y\", Slider("
+	},
+	{
+		"t": 972,
+		"text": "\"scaleY\", \"continuous\", "
+	},
+	{
+		"t": 974,
+		"text": "0.1, 4,"
+	},
+	{
+		"t": 981,
+		"text": " 0.05, null,"
+	},
+	{
+		"t": 984,
+		"text": " null, null, $scaleY"
+	},
+	{
+		"t": 986,
+		"text": "))], "
+	},
+	{
+		"t": 988,
+		"text": "\"row\", \"m\"), \"1"
+	},
+	{
+		"t": 990,
+		"text": ".0 = original"
+	},
+	{
+		"t": 1009,
+		"text": " size\")\nskewRow = Form"
+	},
+	{
+		"t": 1011,
+		"text": "Control(\"Skew\", Sl"
+	},
+	{
+		"t": 1014,
+		"text": "ider(\"skew\", \"continuous"
+	},
+	{
+		"t": 1016,
+		"text": "\", -1, 1"
+	},
+	{
+		"t": 1018,
+		"text": ", 0.01"
+	},
+	{
+		"t": 1022,
+		"text": ", null, null, null,"
+	},
+	{
+		"t": 1024,
+		"text": " $skew), \"Shear"
+	},
+	{
+		"t": 1026,
+		"text": " factor\")\ntransformButtons = But"
+	},
+	{
+		"t": 1028,
+		"text": "tons([Button"
+	},
+	{
+		"t": 1045,
+		"text": "(\"Apply Transform"
+	},
+	{
+		"t": 1048,
+		"text": "\", Action(["
+	},
+	{
+		"t": 1050,
+		"text": "@Run"
+	},
+	{
+		"t": 1052,
+		"text": "(applyPos), @Run("
+	},
+	{
+		"t": 1059,
+		"text": "applyRot), @Run("
+	},
+	{
+		"t": 1062,
+		"text": "applyScale), @Run(apply"
+	},
+	{
+		"t": 1064,
+		"text": "Skew)]"
+	},
+	{
+		"t": 1067,
+		"text": "), \"primary\"), Button"
+	},
+	{
+		"t": 1069,
+		"text": "(\"Reset"
+	},
+	{
+		"t": 1081,
+		"text": " Transform"
+	},
+	{
+		"t": 1084,
+		"text": "\", Action([@Reset"
+	},
+	{
+		"t": 1086,
+		"text": "($posX,"
+	},
+	{
+		"t": 1089,
+		"text": " $posY, $rot"
+	},
+	{
+		"t": 1102,
+		"text": ", $scaleX"
+	},
+	{
+		"t": 1105,
+		"text": ", $scaleY, $"
+	},
+	{
+		"t": 1107,
+		"text": "skew)]), \"secondary\")"
+	},
+	{
+		"t": 1110,
+		"text": "])\n"
+	},
+	{
+		"t": 1115,
+		"text": "visualsTab = Tab"
+	},
+	{
+		"t": 1118,
+		"text": "Item(\"visuals\", \"Visual"
+	},
+	{
+		"t": 1121,
+		"text": "s\", [mod"
+	},
+	{
+		"t": 1124,
+		"text": "ulateCard, flags"
+	},
+	{
+		"t": 1126,
+		"text": "Card])\nmodulateCard = Card"
+	},
+	{
+		"t": 1129,
+		"text": "([CardHeader"
+	},
+	{
+		"t": 1140,
+		"text": "(\"Color"
+	},
+	{
+		"t": 1142,
+		"text": " &"
+	},
+	{
+		"t": 1145,
+		"text": " Lay"
+	},
+	{
+		"t": 1147,
+		"text": "ering\", \"Modulate,"
+	},
+	{
+		"t": 1153,
+		"text": " z-index"
+	},
+	{
+		"t": 1157,
+		"text": "\"), modulate"
+	},
+	{
+		"t": 1159,
+		"text": "Fields"
+	},
+	{
+		"t": 1162,
+		"text": ", modulate"
+	},
+	{
+		"t": 1176,
+		"text": "Buttons], "
+	},
+	{
+		"t": 1179,
+		"text": "\"card\", \"column\", \"m"
+	},
+	{
+		"t": 1182,
+		"text": "\")\nmodulateFields = Stack"
+	},
+	{
+		"t": 1186,
+		"text": "([Form"
+	},
+	{
+		"t": 1189,
+		"text": "Control("
+	},
+	{
+		"t": 1191,
+		"text": "\"Modulate\", Input("
+	},
+	{
+		"t": 1194,
+		"text": "\"modulate\", \"#ffffff"
+	},
+	{
+		"t": 1196,
+		"text": "\", \"text"
+	},
+	{
+		"t": 1199,
+		"text": "\", {"
+	},
+	{
+		"t": 1211,
+		"text": "pattern: \"^#["
+	},
+	{
+		"t": 1215,
+		"text": "0-9a-fA"
+	},
+	{
+		"t": 1219,
+		"text": "-F]{6}$\"}, $mod"
+	},
+	{
+		"t": 1222,
+		"text": "ulate)),"
+	},
+	{
+		"t": 1225,
+		"text": " FormControl(\"Self Mod"
+	},
+	{
+		"t": 1228,
+		"text": "ulate\", Input("
+	},
+	{
+		"t": 1232,
+		"text": "\"selfModulate\", \"#ffffff\","
+	},
+	{
+		"t": 1235,
+		"text": " \"text\", {pattern: \"^"
+	},
+	{
+		"t": 1238,
+		"text": "#[0-9a-f"
+	},
+	{
+		"t": 1249,
+		"text": "A-F]{6}$\"},"
+	},
+	{
+		"t": 1253,
+		"text": " $selfModulate)), FormControl"
+	},
+	{
+		"t": 1256,
+		"text": "(\"Z Index\", Sl"
+	},
+	{
+		"t": 1259,
+		"text": "ider(\"zIndex\", "
+	},
+	{
+		"t": 1264,
+		"text": "\"continuous\", -128"
+	},
+	{
+		"t": 1268,
+		"text": ", 128, 1,"
+	},
+	{
+		"t": 1271,
+		"text": " null, null, null"
+	},
+	{
+		"t": 1274,
+		"text": ", $zIndex),"
+	},
+	{
+		"t": 1286,
+		"text": " \"Draw order offset"
+	},
+	{
+		"t": 1289,
+		"text": "\")], \"column"
+	},
+	{
+		"t": 1293,
+		"text": "\", \"m"
+	},
+	{
+		"t": 1297,
+		"text": "\")\nmodulateButtons = But"
+	},
+	{
+		"t": 1300,
+		"text": "tons([Button(\"Apply"
+	},
+	{
+		"t": 1303,
+		"text": " Colors"
+	},
+	{
+		"t": 1307,
+		"text": "\", Action"
+	},
+	{
+		"t": 1310,
+		"text": "([@Run"
+	},
+	{
+		"t": 1313,
+		"text": "("
+	},
+	{
+		"t": 1316,
+		"text": "applyModulate), @Run("
+	},
+	{
+		"t": 1321,
+		"text": "applySelfModulate), @Run"
+	},
+	{
+		"t": 1324,
+		"text": "(applyZ)]), \"primary"
+	},
+	{
+		"t": 1327,
+		"text": "\"), Button(\"Reset"
+	},
+	{
+		"t": 1330,
+		"text": " Colors"
+	},
+	{
+		"t": 1343,
+		"text": "\", Action([@Reset"
+	},
+	{
+		"t": 1347,
+		"text": "($modulate,"
+	},
+	{
+		"t": 1352,
+		"text": " $selfModulate, $z"
+	},
+	{
+		"t": 1358,
+		"text": "Index)]), \"secondary\")])\n"
+	},
+	{
+		"t": 1367,
+		"text": "flagsCard = Card(["
+	},
+	{
+		"t": 1372,
+		"text": "CardHeader(\"Node"
+	},
+	{
+		"t": 1375,
+		"text": " Flags\", \"Visibility"
+	},
+	{
+		"t": 1378,
+		"text": " and"
+	},
+	{
+		"t": 1381,
+		"text": " rendering"
+	},
+	{
+		"t": 1384,
+		"text": "\"),"
+	},
+	{
+		"t": 1387,
+		"text": " flagsSwitch], "
+	},
+	{
+		"t": 1390,
+		"text": "\"card\", \"column"
+	},
+	{
+		"t": 1393,
+		"text": "\", \"m"
+	},
+	{
+		"t": 1395,
+		"text": "\")\nflagsSwitch = Form"
+	},
+	{
+		"t": 1398,
+		"text": "("
+	},
+	{
+		"t": 1401,
+		"text": "\"flags"
+	},
+	{
+		"t": 1406,
+		"text": "\", flags"
+	},
+	{
+		"t": 1413,
+		"text": "Buttons, [Form"
+	},
+	{
+		"t": 1416,
+		"text": "Control(\"Flags"
+	},
+	{
+		"t": 1419,
+		"text": "\", SwitchGroup("
+	},
+	{
+		"t": 1423,
+		"text": "\"flags\", [SwitchItem"
+	},
+	{
+		"t": 1427,
+		"text": "(\"Visible\", \"Draw"
+	},
+	{
+		"t": 1430,
+		"text": " the sprite\", \"flag"
+	},
+	{
+		"t": 1434,
+		"text": "Visible\"),"
+	},
+	{
+		"t": 1437,
+		"text": " SwitchItem(\"Centered\","
+	},
+	{
+		"t": 1449,
+		"text": " \"Offset from"
+	},
+	{
+		"t": 1453,
+		"text": " center"
+	},
+	{
+		"t": 1456,
+		"text": "\", \"flagCentered\"),"
+	},
+	{
+		"t": 1460,
+		"text": " SwitchItem(\"Flip"
+	},
+	{
+		"t": 1463,
+		"text": " H\", \"Mir"
+	},
+	{
+		"t": 1467,
+		"text": "ror horizontally\", \"flagFlipH"
+	},
+	{
+		"t": 1471,
+		"text": "\"), SwitchItem(\"Flip V\","
+	},
+	{
+		"t": 1474,
+		"text": " \"Mirror vertically\", \"flag"
+	},
+	{
+		"t": 1478,
+		"text": "FlipV\"), SwitchItem(\"Z"
+	},
+	{
+		"t": 1481,
+		"text": " As Relative\", \"In"
+	},
+	{
+		"t": 1485,
+		"text": "herit parent"
+	},
+	{
+		"t": 1490,
+		"text": " z\", \"flagZ"
+	},
+	{
+		"t": 1493,
+		"text": "Rel\"), SwitchItem(\"Show Behind"
+	},
+	{
+		"t": 1499,
+		"text": " Parent\", \"Render"
+	},
+	{
+		"t": 1504,
+		"text": " under"
+	},
+	{
+		"t": 1508,
+		"text": " parent\", \"flagBehind"
+	},
+	{
+		"t": 1512,
+		"text": "\"), SwitchItem(\"Y"
+	},
+	{
+		"t": 1516,
+		"text": " Sort Enabled"
+	},
+	{
+		"t": 1520,
+		"text": "\", \"Sort"
+	},
+	{
+		"t": 1525,
+		"text": " with"
+	},
+	{
+		"t": 1529,
+		"text": " siblings"
+	},
+	{
+		"t": 1534,
+		"text": "\", \"flagYS"
+	},
+	{
+		"t": 1547,
+		"text": "ort\"), SwitchItem(\"Top Level"
+	},
+	{
+		"t": 1552,
+		"text": "\", \"Ignore"
+	},
+	{
+		"t": 1556,
+		"text": " parent transform\", \"flagTop\")"
+	},
+	{
+		"t": 1560,
+		"text": "], \"card\", $flag"
+	},
+	{
+		"t": 1565,
+		"text": "Values),"
+	},
+	{
+		"t": 1569,
+		"text": " \"Toggle"
+	},
+	{
+		"t": 1573,
+		"text": " flags"
+	},
+	{
+		"t": 1577,
+		"text": "\")])\n$"
+	},
+	{
+		"t": 1581,
+		"text": "flagValues = {"
+	},
+	{
+		"t": 1585,
+		"text": "flag"
+	},
+	{
+		"t": 1589,
+		"text": "Visible: true"
+	},
+	{
+		"t": 1592,
+		"text": ", flagCentered: true,"
+	},
+	{
+		"t": 1596,
+		"text": " flagFlipH: false, flag"
+	},
+	{
+		"t": 1599,
+		"text": "FlipV: false, flag"
+	},
+	{
+		"t": 1603,
+		"text": "ZRel: true, flagBehind"
+	},
+	{
+		"t": 1606,
+		"text": ": false, flagYSort"
+	},
+	{
+		"t": 1610,
+		"text": ": false, flagTop:"
+	},
+	{
+		"t": 1616,
+		"text": " false}\nflagsButtons = Button"
+	},
+	{
+		"t": 1620,
+		"text": "(\"Apply Flags"
+	},
+	{
+		"t": 1624,
+		"text": "\","
+	},
+	{
+		"t": 1628,
+		"text": " Action(["
+	},
+	{
+		"t": 1631,
+		"text": "@Set"
+	},
+	{
+		"t": 1636,
+		"text": "($visible, $flagValues"
+	},
+	{
+		"t": 1642,
+		"text": ".flagVisible), @Set($"
+	},
+	{
+		"t": 1645,
+		"text": "centered, $flagValues."
+	},
+	{
+		"t": 1649,
+		"text": "flagCentered), @Set($"
+	},
+	{
+		"t": 1653,
+		"text": "flipH, $flagValues"
+	},
+	{
+		"t": 1657,
+		"text": ".flagFlipH), @Set"
+	},
+	{
+		"t": 1661,
+		"text": "($flipV, $flag"
+	},
+	{
+		"t": 1664,
+		"text": "Values.flagFlipV), @"
+	},
+	{
+		"t": 1671,
+		"text": "Set($zAsRelative,"
+	},
+	{
+		"t": 1675,
+		"text": " $flagValues.flagZRel"
+	},
+	{
+		"t": 1679,
+		"text": "), @Set($showBehind"
+	},
+	{
+		"t": 1683,
+		"text": "Parent, $flagValues.flag"
+	},
+	{
+		"t": 1688,
+		"text": "Behind), @Set($y"
+	},
+	{
+		"t": 1692,
+		"text": "Sort, $flagValues.flag"
+	},
+	{
+		"t": 1696,
+		"text": "YSort), @Set($top"
+	},
+	{
+		"t": 1700,
+		"text": "Level, $flagValues.flag"
+	},
+	{
+		"t": 1706,
+		"text": "Top), @Run("
+	},
+	{
+		"t": 1712,
+		"text": "applyVisible), @Run(apply"
+	},
+	{
+		"t": 1716,
+		"text": "Centered), @Run("
+	},
+	{
+		"t": 1720,
+		"text": "applyFlipH), @Run("
+	},
+	{
+		"t": 1725,
+		"text": "applyFlipV), @Run("
+	},
+	{
+		"t": 1730,
+		"text": "applyZRel), @Run("
+	},
+	{
+		"t": 1737,
+		"text": "applyBehind), @Run(apply"
+	},
+	{
+		"t": 1742,
+		"text": "YSort), @Run(apply"
+	},
+	{
+		"t": 1747,
+		"text": "TopLevel)]), \"primary\")\n"
+	},
+	{
+		"t": 1753,
+		"text": "imgTab = Tab"
+	},
+	{
+		"t": 1758,
+		"text": "Item(\"s"
+	},
+	{
+		"t": 1762,
+		"text": "prite\", \"Sprite\", ["
+	},
+	{
+		"t": 1766,
+		"text": "spriteCard])\ns"
+	},
+	{
+		"t": 1770,
+		"text": "priteCard = Card(["
+	},
+	{
+		"t": 1774,
+		"text": "CardHeader(\"Sprite Sheet\","
+	},
+	{
+		"t": 1778,
+		"text": " \"F"
+	},
+	{
+		"t": 1782,
+		"text": "rames and region\"), sprite"
+	},
+	{
+		"t": 1787,
+		"text": "Fields, sprite"
+	},
+	{
+		"t": 1798,
+		"text": "Buttons], \"card"
+	},
+	{
+		"t": 1802,
+		"text": "\", \"column\", \"m"
+	},
+	{
+		"t": 1807,
+		"text": "\")\nspriteFields = Stack"
+	},
+	{
+		"t": 1811,
+		"text": "([Form"
+	},
+	{
+		"t": 1815,
+		"text": "Control(\"H F"
+	},
+	{
+		"t": 1819,
+		"text": "rames\", Sl"
+	},
+	{
+		"t": 1823,
+		"text": "ider(\"hframes\","
+	},
+	{
+		"t": 1828,
+		"text": " \"dis"
+	},
+	{
+		"t": 1833,
+		"text": "crete\", 1, 32"
+	},
+	{
+		"t": 1838,
+		"text": ", 1, null"
+	},
+	{
+		"t": 1843,
+		"text": ", null, null"
+	},
+	{
+		"t": 1848,
+		"text": ", $hframes)),"
+	},
+	{
+		"t": 1852,
+		"text": " FormControl(\"V Frames\","
+	},
+	{
+		"t": 1857,
+		"text": " Slider(\"vframes\", "
+	},
+	{
+		"t": 1862,
+		"text": "\"discrete\", 1, "
+	},
+	{
+		"t": 1867,
+		"text": "32, 1, null,"
+	},
+	{
+		"t": 1874,
+		"text": " null, null, $vframes"
+	},
+	{
+		"t": 1885,
+		"text": ")), FormControl(\"Frame\", Sl"
+	},
+	{
+		"t": 1890,
+		"text": "ider(\"frame\", \"dis"
+	},
+	{
+		"t": 1895,
+		"text": "crete\", 0, 102"
+	},
+	{
+		"t": 1899,
+		"text": "4"
+	},
+	{
+		"t": 1904,
+		"text": ", 1, null, null"
+	},
+	{
+		"t": 1909,
+		"text": ", null, $frame),"
+	},
+	{
+		"t": 1913,
+		"text": " \"Current frame index"
+	},
+	{
+		"t": 1918,
+		"text": "\")"
+	},
+	{
+		"t": 1923,
+		"text": "], \"column"
+	},
+	{
+		"t": 1928,
+		"text": "\", \"m\")\nspriteButtons"
+	},
+	{
+		"t": 1934,
+		"text": " = But"
+	},
+	{
+		"t": 1939,
+		"text": "tons([Button(\"Apply Spr"
+	},
+	{
+		"t": 1943,
+		"text": "ite\", Action"
+	},
+	{
+		"t": 1947,
+		"text": "([@Run"
+	},
+	{
+		"t": 1953,
+		"text": "("
+	},
+	{
+		"t": 1957,
+		"text": "applyHframes), @Run("
+	},
+	{
+		"t": 1964,
+		"text": "applyVframes), @Run("
+	},
+	{
+		"t": 1970,
+		"text": "applyFrame)]), \"primary"
+	},
+	{
+		"t": 1975,
+		"text": "\"), Button(\"Reset"
+	},
+	{
+		"t": 1983,
+		"text": " Spr"
+	},
+	{
+		"t": 1992,
+		"text": "ite\", Action([@Reset"
+	},
+	{
+		"t": 1997,
+		"text": "($hframes, $"
+	},
+	{
+		"t": 2003,
+		"text": "vframes, $frame)]),"
+	},
+	{
+		"t": 2008,
+		"text": " \"secondary\")])\nbe"
+	},
+	{
+		"t": 2013,
+		"text": "haviourTab = Tab"
+	},
+	{
+		"t": 2017,
+		"text": "Item(\"behaviour\", "
+	},
+	{
+		"t": 2021,
+		"text": "\"Behaviour\", [be"
+	},
+	{
+		"t": 2026,
+		"text": "haviourCard])\nbe"
+	},
+	{
+		"t": 2030,
+		"text": "haviourCard = Card(["
+	},
+	{
+		"t": 2034,
+		"text": "CardHeader(\"R"
+	},
+	{
+		"t": 2039,
+		"text": "endering Behaviour"
+	},
+	{
+		"t": 2044,
+		"text": "\", \"Region"
+	},
+	{
+		"t": 2048,
+		"text": " clipping\"), region"
+	},
+	{
+		"t": 2053,
+		"text": "Switch"
+	},
+	{
+		"t": 2057,
+		"text": ","
+	},
+	{
+		"t": 2064,
+		"text": " Button(\"Apply Behaviour"
+	},
+	{
+		"t": 2068,
+		"text": "\", Action([@Set"
+	},
+	{
+		"t": 2073,
+		"text": "($top"
+	},
+	{
+		"t": 2078,
+		"text": "Level"
+	},
+	{
+		"t": 2082,
+		"text": ", $topLevel), @Run"
+	},
+	{
+		"t": 2087,
+		"text": "(applyRegion)]), \"primary"
+	},
+	{
+		"t": 2091,
+		"text": "\")], \"card"
+	},
+	{
+		"t": 2096,
+		"text": "\", \"column\","
+	},
+	{
+		"t": 2101,
+		"text": " \"m\")\nregion"
+	},
+	{
+		"t": 2105,
+		"text": "Switch = FormControl("
+	},
+	{
+		"t": 2110,
+		"text": "\"Region Enabled\", SwitchGroup"
+	},
+	{
+		"t": 2114,
+		"text": "(\"be"
+	},
+	{
+		"t": 2118,
+		"text": "haviour\", [Switch"
+	},
+	{
+		"t": 2123,
+		"text": "Item(\"Region"
+	},
+	{
+		"t": 2127,
+		"text": " Enabled\", \"Clip to"
+	},
+	{
+		"t": 2132,
+		"text": " texture region\", \"flag"
+	},
+	{
+		"t": 2140,
+		"text": "Region\", false)], \"card"
+	},
+	{
+		"t": 2146,
+		"text": "\", $regionValues"
+	},
+	{
+		"t": 2151,
+		"text": "), \"Texture"
+	},
+	{
+		"t": 2156,
+		"text": " region clipping"
+	},
+	{
+		"t": 2161,
+		"text": "\")\n$regionValues = {"
+	},
+	{
+		"t": 2166,
+		"text": "flagRegion: false}\nfooter ="
+	},
+	{
+		"t": 2170,
+		"text": " Stack([Text"
+	},
+	{
+		"t": 2175,
+		"text": "Content"
+	},
+	{
+		"t": 2180,
+		"text": "(\"Selected"
+	},
+	{
+		"t": 2185,
+		"text": ": \" + $nodePath"
+	},
+	{
+		"t": 2190,
+		"text": " + \" ("
+	},
+	{
+		"t": 2195,
+		"text": "\" + selection.count +"
+	},
+	{
+		"t": 2200,
+		"text": " \" node)"
+	},
+	{
+		"t": 2205,
+		"text": "\"), refresh"
+	},
+	{
+		"t": 2209,
+		"text": "Btn], \"row\","
+	},
+	{
+		"t": 2214,
+		"text": " \"m\", \"center"
+	},
+	{
+		"t": 2219,
+		"text": "\", \"between"
+	},
+	{
+		"t": 2227,
+		"text": "\")\nnode"
+	},
+	{
+		"t": 2232,
+		"text": "List"
+	},
+	{
+		"t": 2238,
+		"text": " = @"
+	},
+	{
+		"t": 2243,
+		"text": "Each"
+	},
+	{
+		"t": 2248,
+		"text": "(selection.nodes, "
+	},
+	{
+		"t": 2254,
+		"text": "\"n\", Tag"
+	},
+	{
+		"t": 2259,
+		"text": "Block"
+	},
+	{
+		"t": 2264,
+		"text": "(["
+	},
+	{
+		"t": 2270,
+		"text": "n.name],"
+	},
+	{
+		"t": 2274,
+		"text": " \"sm"
+	},
+	{
+		"t": 2279,
+		"text": "\"))"
+	}
+]
