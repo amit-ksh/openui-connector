@@ -171,7 +171,7 @@ Test suites (`bash tools/test_all.sh`, all green on 4.7.2, counts as observed):
 | `conformance_runner` | 59 | Official program fixtures (Level 1) |
 | `interaction_runner` | 12 | Official interaction fixtures (Level 2) |
 | `render_runner` | 32 | Reconciler: identity, once per frame, bindings, actions |
-| `render_extra_runner` | 69 | Optional components (Steps, Carousel, Modal, DatePicker, charts, CodeBlock, MarkDownRenderer), Markdown safety, chart animation |
+| `render_extra_runner` | 78 | Optional components (Steps, Carousel, Modal, DatePicker, charts, CodeBlock, MarkDownRenderer), Markdown safety, chart animation |
 | `prompt_runner` | 5 | System prompt byte-equal to reference goldens |
 | `transport_runner` | 72 | SSE parsing, partial UTF-8, errors, cancel, timeout, replay |
 | `surface_runner` | 34 | `OpenUISurface`, tools, actions, offline stream, edit-merge |

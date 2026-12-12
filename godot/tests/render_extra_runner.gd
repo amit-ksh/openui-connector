@@ -201,6 +201,9 @@ func _run() -> void:
 	await _test_injection(lib, rec, host)
 	await _test_animation()
 	await _test_justify(lib, rec, host)
+	await _test_label_fit(lib, rec, host)
+	await _test_short_label(lib, rec, host)
+	await _test_align_fit(lib, rec, host)
 
 	print("render extra %d/%d" % [_passed, _passed + _failed])
 	quit(0 if _failed == 0 else 1)
@@ -284,5 +287,88 @@ func _test_justify(lib: OUILibrary, rec: OUIReconciler, host: Control) -> void:
 	rt.set_source("root = Stack([TextContent(\"a\")], \"row\", \"none\", \"start\", \"center\")", true)
 	await _frames(3)
 	_check(host.get_child(0) is BoxContainer, "center falls back to BoxContainer")
+	rec.unbind()
+	rt.dispose()
+
+
+func _test_label_fit(lib: OUILibrary, rec: OUIReconciler, host: Control) -> void:
+	# A wrapping label never gets narrower than its longest word, even in a 20 px container.
+	var holder := HBoxContainer.new()
+	holder.custom_minimum_size = Vector2(20, 0)
+	root.add_child(holder)
+	var l := OUIContentComponents.new_label()
+	holder.add_child(l)
+	OUIRenderCtx.set_text(l, "Longbow of leaves")
+	await _frames(2)
+	var want := l.get_theme_font("font").get_string_size("Longbow", HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	_check(l.custom_minimum_size.x >= want and l.get_combined_minimum_size().x >= want, "wrapping label keeps the width of its longest word")
+	OUIRenderCtx.set_text(l, "Supercalifragilisticexpialidocious_and_even_longer_than_any_sane_token_to_wrap_ok_forever")
+	_check(l.custom_minimum_size.x <= OUIRenderCtx.MAX_WORD_MIN_WIDTH, "one huge token is capped")
+	holder.queue_free()
+
+	# A wrap=true row of 3 cards in a 600 px container flows onto a second line.
+	var rt := OUIRuntime.new(lib)
+	host.custom_minimum_size = Vector2(600, 0)
+	host.size = Vector2(600, 100)
+	rec.bind(rt, host)
+	var card := 'Card([CardHeader("Yew Longbow", "180g"), TextContent("Pulls true at 80 paces. Ranger favourite."), TextContent("Magnificent_Yew_Longbow_Quiver")])'
+	rt.set_source("root = Stack([%s, %s, %s], \"row\", \"m\", \"stretch\", \"start\", true)" % [card, card, card], true)
+	await _frames(4)
+	var flow: Control = host.get_child(0)
+	_check(flow is HFlowContainer, "wrap=true row is a flow container")
+	flow.size = Vector2(600, 100)
+	await _frames(3)
+	var ys := {}
+	for c in flow.get_children():
+		ys[snappedf(c.position.y, 1.0)] = true
+	_check(ys.size() >= 2, "a wrap row of 3 cards flows onto a second line (rows: %d)" % ys.size())
+	rec.unbind()
+	rt.dispose()
+
+
+func _test_short_label(lib: OUILibrary, rec: OUIReconciler, host: Control) -> void:
+	# Short text stays on one line: "Gold in purse" in a justify-between row of a 320 px card.
+	var rt := OUIRuntime.new(lib)
+	host.custom_minimum_size = Vector2(320, 0)
+	host.size = Vector2(320, 100)
+	rec.bind(rt, host)
+	rt.set_source("root = Stack([TextContent(\"Gold in purse\"), Button(\"Refresh\")], \"row\", \"m\", \"center\", \"between\")", true)
+	await _frames(4)
+	var labels := _find(host, "Label")
+	var l: Label = null
+	for x in labels:
+		if (x as Label).text == "Gold in purse":
+			l = x
+	_check(l != null, "short label rendered")
+	if l != null:
+		var one_line := l.get_theme_font("font").get_string_size("Gold in purse", HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+		_check(l.custom_minimum_size.x >= one_line - 1.0, "short label keeps its one-line width in a justify-between row")
+	rec.unbind()
+	rt.dispose()
+
+
+func _test_align_fit(lib: OUILibrary, rec: OUIReconciler, host: Control) -> void:
+	# Column + align start: text fits its content up to the available width (CSS fit-content);
+	# atomic widgets still shrink; align center carries centering in the text.
+	var rt := OUIRuntime.new(lib)
+	host.custom_minimum_size = Vector2(320, 0)
+	host.size = Vector2(320, 100)
+	rec.bind(rt, host)
+	rt.set_source("root = Card([CardHeader(\"The Ranger's Outfitter\", \"Level 7\"), Button(\"Buy\")], \"card\", \"column\", \"s\", \"start\")", true)
+	await _frames(4)
+	var card: Control = host.get_child(0)
+	card.size = Vector2(320, 100)
+	await _frames(3)
+	var title: Label = null
+	for x in _find(host, "Label"):
+		if (x as Label).text == "The Ranger's Outfitter":
+			title = x
+	_check(title != null and title.size.x > 160.0 and title.get_line_count() == 1, "start-aligned CardHeader title stays on one line")
+	var b := _button(host, "Buy")
+	_check(b != null and b.size.x < 200.0, "a Button in a start-aligned column still shrinks")
+	rt.set_source("root = Stack([TextContent(\"Centered\")], \"column\", \"s\", \"center\")", true)
+	await _frames(4)
+	var t: Label = _find(host, "Label")[0]
+	_check(t.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "align center keeps centered text")
 	rec.unbind()
 	rt.dispose()

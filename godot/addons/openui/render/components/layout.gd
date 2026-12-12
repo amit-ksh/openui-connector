@@ -44,11 +44,41 @@ static func style_box(box: Container, props: Dictionary) -> void:
 	# Cross-axis alignment is a size flag on each child.
 	var vertical: bool = props.get("direction", "column") != "row"
 	var flag: int = ALIGN.get(props.get("align", "stretch"), Control.SIZE_FILL)
+	var align: String = props.get("align", "stretch")
+	var h_align: int = {"center": HORIZONTAL_ALIGNMENT_CENTER, "end": HORIZONTAL_ALIGNMENT_RIGHT}.get(align, HORIZONTAL_ALIGNMENT_LEFT)
 	for c in box.get_children():
 		if vertical:
-			c.size_flags_horizontal = flag
+			# CSS fit-content: text-only children (labels, CardHeader, Callout, markdown) take the full
+			# width and carry the alignment in their own text, so they wrap only at the available
+			# width. Atomic widgets (Button, Tag, Slider, ...) shrink and are aligned as boxes.
+			if flag != Control.SIZE_FILL and is_text_only(c):
+				c.size_flags_horizontal = Control.SIZE_FILL
+				_align_text(c, h_align)
+			else:
+				c.size_flags_horizontal = flag
 		else:
 			c.size_flags_vertical = flag
+
+
+## True for a Label / RichTextLabel, or a Vbox/Panel whose content is only such text.
+static func is_text_only(c: Node) -> bool:
+	if c is Label or c is RichTextLabel:
+		return true
+	if c.get_class() == "VBoxContainer" or c.get_class() == "PanelContainer":
+		if c.get_child_count() == 0:
+			return false
+		for k in c.get_children():
+			if not is_text_only(k):
+				return false
+		return true
+	return false
+
+
+static func _align_text(c: Node, h: int) -> void:
+	if c is Label:
+		(c as Label).horizontal_alignment = h as HorizontalAlignment
+	for k in c.get_children():
+		_align_text(k, h)
 
 
 class Stack:

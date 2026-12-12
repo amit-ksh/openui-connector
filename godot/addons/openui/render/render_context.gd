@@ -184,11 +184,50 @@ static func list(v: Variant) -> Array:
 static func vary(control: Control, variation: String) -> void:
 	if control.theme_type_variation != variation:
 		control.theme_type_variation = variation
+		fit_label(control)
 
 
 static func set_text(label: Control, s: String) -> void:
 	if label.text != s:
 		label.text = s
+	fit_label(label)
+
+
+## Longest a single word may force an autowrapping label to be wide (px).
+const MAX_WORD_MIN_WIDTH := 280.0
+## Short text up to this width (px) stays on one line instead of wrapping word by word.
+const SHORT_TEXT_MIN_WIDTH := 160.0
+
+
+## An autowrapping Label reports a minimum width of 0, so a flow or box container squeezes it until
+## words break letter by letter. Keep its minimum width at its longest word (capped), and keep short
+## text (up to SHORT_TEXT_MIN_WIDTH) on one line, like CSS min-content with a floor.
+## Cheap: recomputed only when the text or the resolved font changes.
+static func fit_label(control: Control) -> void:
+	var l := control as Label
+	if l == null or l.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		return
+	if not l.is_inside_tree():
+		if not l.has_meta("oui_fit_hook"):
+			l.set_meta("oui_fit_hook", true)
+			l.tree_entered.connect(func() -> void: fit_label(l))
+		return
+	var font := l.get_theme_font("font")
+	var size := l.get_theme_font_size("font_size")
+	var key := [l.text, font, size]
+	if l.has_meta("oui_fit") and l.get_meta("oui_fit") == key:
+		return
+	l.set_meta("oui_fit", key)
+	var widest := 0.0
+	for word in l.text.split(" ", false):
+		for w in word.split("\n", false):
+			widest = maxf(widest, font.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var whole := 0.0
+	for line in l.text.split("\n", false):
+		whole = maxf(whole, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var want := minf(ceilf(maxf(widest, minf(whole, SHORT_TEXT_MIN_WIDTH))), MAX_WORD_MIN_WIDTH)
+	if l.custom_minimum_size.x != want:
+		l.custom_minimum_size.x = want
 
 
 ## Grow or shrink `parent`'s children to `n` (index-keyed pools: radio rows, tags...).
