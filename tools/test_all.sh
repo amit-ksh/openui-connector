@@ -4,7 +4,7 @@
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 status=0
 "$ROOT/tools/conformance.sh" || status=1
-for t in render_runner render_extra_runner prompt_runner transport_runner surface_runner editor_runner; do
+for t in render_runner render_extra_runner prompt_runner transport_runner surface_runner editor_runner duel_runner; do
 	if [ -f "$ROOT/godot/tests/$t.gd" ]; then
 		# Capture first: a pipeline would hide Godot's exit code behind grep's.
 		out="$("$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" --script "res://tests/$t.gd" 2>&1)"
@@ -27,6 +27,8 @@ smoke() {
 }
 # The shop demo scene must load and run without script errors.
 smoke "shop scene" --quit-after 300 res://demo/shop/shop.tscn
+# The artillery duel scene must load and run (opponent included) without script errors.
+smoke "duel scene" --quit-after 600 res://demo/artillery/duel.tscn
 # The editor plugin (dock) must load in the real editor without script errors.
 smoke "editor plugin" --editor --quit-after 300
 exit $status

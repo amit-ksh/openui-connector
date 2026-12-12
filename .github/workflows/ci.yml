@@ -48,7 +48,7 @@ jobs:
           # report transient class-lookup noise; the test step below is the real gate.
           "$GODOT" --headless --path godot --import || true
 
-      - name: Run all suites (conformance 59 + 12, render, prompt, transport, surface, editor)
+      - name: Run all suites (conformance 59 + 12, render, prompt, transport, surface, editor, duel)
         shell: bash   # bash -eo pipefail, so a failing test_all.sh fails the step despite tee
         run: |
           export GODOT="$PWD/.ci/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
@@ -58,10 +58,11 @@ jobs:
         shell: bash
         run: |
           # test_all.sh already exits nonzero on a failure; this guards against a suite silently not running.
-          n=$(grep -cE '^(program|interactions|render|render extra|prompt|transport|surface|editor) [0-9]+/[0-9]+$' test-summary.txt)
-          [ "$n" -eq 8 ] || { echo "expected 8 suite summary lines, found $n"; exit 1; }
+          n=$(grep -cE '^(program|interactions|render|render extra|prompt|transport|surface|editor|duel) [0-9]+/[0-9]+$' test-summary.txt)
+          [ "$n" -eq 9 ] || { echo "expected 9 suite summary lines, found $n"; exit 1; }
           if grep -E '^[a-z]+( [a-z]+)? [0-9]+/[0-9]+$' test-summary.txt | awk '{split($NF,a,"/"); if (a[1]!=a[2]) bad=1} END {exit bad}'; then :; else echo "a suite has failing cases"; exit 1; fi
           grep -qF "shop scene: ok" test-summary.txt
+          grep -qF "duel scene: ok" test-summary.txt
           grep -qF "editor plugin: ok" test-summary.txt
 
   package:

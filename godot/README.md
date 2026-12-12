@@ -17,7 +17,7 @@ Burn The Chat buildathon, Renderer track, entry 1 of 3. Same core design, three 
 Two products in one addon:
 
 - **Editor dock**: type a prompt, watch real Controls stream into the dock, tweak sliders and press buttons. Host tools let the answer read the selected node and (after you confirm) change it, undoably.
-- **Runtime SDK**: `OpenUISurface`, a Control you drop into a game. A themed in-game shop demo shows it.
+- **Runtime SDK**: `OpenUISurface`, a Control you drop into a game. Two themed in-game demos show it: a shop, and *Ridgeline Duel*, a turn-based tank game whose battle HUD the model writes.
 
 ## Install in under 2 minutes
 
@@ -35,6 +35,7 @@ Download `openui-godot-demo-0.1.0.zip` (the complete project: addon, demo, tests
 | What | How |
 |------|-----|
 | Render demo (streams a sample program into native Controls) | Press **F5**, pick a sample, press **Replay stream** |
+| Ridgeline Duel (artillery game, HUD written by the model) | Open `res://demo/artillery/duel.tscn` and run it. Press **Ask** (offline replays a recorded HUD), or with a key let the model write it, set Angle and Power with the generated sliders, pick a weapon and press **Fire**. The opponent answers on its turn |
 | In-game shop (runtime SDK, themed, keyboard/gamepad focus) | Click **Open shop game demo** in the render demo, or open `res://demo/shop/shop.tscn` and run it. Press **Talk to Brom**. No key needed, it replays `shop.stream.json` |
 | Editor dock | Open any scene, select a node, use the OpenUI dock. Try "a tuning panel for this node" with Offline on |
 
@@ -162,7 +163,7 @@ flowchart LR
 | `libraries/` | `openui-godot.library.json` (LibrarySpec), upstream `@openuidev/react-ui` spec for reference | no |
 | `samples/` | Sample programs and recorded streams for offline mode (`samples/live/` holds real-model recordings) | no |
 
-Other folders: `godot/demo/` (render demo, shop), `godot/tests/` (runners), `../spec-fixtures/` (official fixtures), `../tools/` (scripts), `../docs/` (design notes and decisions).
+Other folders: `godot/demo/` (render demo, shop, artillery duel), `godot/tests/` (runners), `../spec-fixtures/` (official fixtures), `../tools/` (scripts), `../docs/` (design notes and decisions).
 
 Test suites (`bash tools/test_all.sh`, all green on 4.7.2, counts as observed):
 
@@ -176,7 +177,8 @@ Test suites (`bash tools/test_all.sh`, all green on 4.7.2, counts as observed):
 | `transport_runner` | 72 | SSE parsing, partial UTF-8, errors, cancel, timeout, replay |
 | `surface_runner` | 34 | `OpenUISurface`, tools, actions, offline stream, edit-merge |
 | `editor_runner` | 83 | Host tools, whitelists, undo, settings, dock logic |
-| shop scene, editor plugin | load check | Scene runs and the plugin loads in the real editor, headless, with no script errors |
+| `duel_runner` | 56 | Ridgeline Duel core: terrain carving, projectile and wind physics, turns, opponent, tool validation, and the scene end to end |
+| shop scene, duel scene, editor plugin | load check | Scene runs and the plugin loads in the real editor, headless, with no script errors |
 
 CI (`../.github/workflows/ci.yml`) downloads Godot 4.7.2 (checksum-pinned), runs all of it headless and builds the release zips.
 
