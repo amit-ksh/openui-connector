@@ -262,8 +262,8 @@ def build(ca: Path, ci: Path) -> None:
         ("live_d", None, ev_press, ev_props, True),
         ("live_e", None, ev_props, ev_orbit, True),
         ("orbit", None, ev_orbit, t_end, False),
-        ("end", card("end", "card", "[ Conformance ]", "59/59 + 12/12", "Official OpenUI 1.0 fixtures. Same design in Godot, Blender and PowerShell.",
-                     "github.com/amit-ksh/openui-connector/releases   |   Voice: ElevenLabs", seconds=durs[8] + 0.4)),
+        ("end", card("end", "card", "[ Download ]", "OpenUI for Blender", "Free and open source. Install it from the release zip.",
+                     "github.com/amit-ksh/openui-connector/releases   |   Voice: ElevenLabs", seconds=4.0)),
     ]
     beats, t = [], 0.0
     srt, vo, vo_args = [], [], []
@@ -272,12 +272,14 @@ def build(ca: Path, ci: Path) -> None:
         raw = v[1] if v[1] is not None else tmp / (v[0] + "_raw.mp4")
         if v[1] is None:
             cut(ca, raw, v[2], v[3], v[4])
-        need = durs[i] + 0.2
+        silent = v[0] == "end"   # end card carries no narration (conformance line dropped)
+        need = 4.0 if silent else durs[i] + 0.2
         out = tmp / (v[0] + "_h.mp4")
         hold_to(raw, out, need if v[0] not in ("title", "end") else max(need, 3.0))
         d = probe(out)
-        vo.append({"line": i + 1, "start": round(t + 0.15, 2), "text": LINES[i], "mp3": "vo/line%d.mp3" % (i + 1)})
-        vo_args.append("%s@%.2f" % (VO_DIR / ("line%d.mp3" % (i + 1)), t + 0.15))
+        if not silent:
+            vo.append({"line": i + 1, "start": round(t + 0.15, 2), "text": LINES[i], "mp3": "vo/line%d.mp3" % (i + 1)})
+            vo_args.append("%s@%.2f" % (VO_DIR / ("line%d.mp3" % (i + 1)), t + 0.15))
         if CAPTIONS[i]:
             srt.append((t + 0.3, t + d - 0.2, CAPTIONS[i]))
         beats.append({"beat": v[0], "start": round(t, 2), "end": round(t + d, 2), "line": LINES[i], "voice_seconds": round(durs[i], 2)})

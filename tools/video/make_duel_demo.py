@@ -80,7 +80,7 @@ def build(takes: int) -> None:
     vk.card(str(WORK / "c_title.png"), "[ Godot ]", "Ridgeline Duel", "A tank game with a battle HUD written live by an AI model. OpenUI for Godot, pure GDScript.", "Burn The Chat - Renderer track")
     vk.steps(str(WORK / "c_install.png"), "[ Install ]", "One minute from the release zip",
              ["Download `openui-godot-0.1.0.zip` from Releases", "Unzip into your project root", "Project Settings > Plugins: tick **OpenUI**", "Add an `OpenUISurface`, register your tools"], "github.com/amit-ksh/openui-connector/releases")
-    vk.card(str(WORK / "c_end.png"), "[ Conformance ]", "59/59 + 12/12", "Official OpenUI fixtures pass. The same core runs in Blender and PowerShell/WPF.",
+    vk.card(str(WORK / "c_end.png"), "[ Download ]", "OpenUI for Godot", "Free and open source. Install it from the release zip.",
             "github.com/amit-ksh/openui-connector/releases      Voice: ElevenLabs")
     d_title = max(3.5, vo["vo1"] + 0.7)
     d_install = max(6.0, vo["vo2"] + 0.7)
@@ -101,7 +101,7 @@ def build(takes: int) -> None:
     c1 = c0 + game_end
     old.realtime_clip(take, WORK / "game.mp4", c0, c1)
     game_len = old.dur(WORK / "game.mp4")
-    vk.still(str(WORK / "c_end.png"), str(WORK / "end.mp4"), max(5.0, vo["vo8"] + 1.0))
+    vk.still(str(WORK / "c_end.png"), str(WORK / "end.mp4"), 4.0)  # silent end card (no conformance line)
 
     clips = [WORK / "title.mp4", WORK / "install.mp4", WORK / "game.mp4", WORK / "end.mp4"]
     # Captions: short phrases, top-left over the sky for the game, default bottom for cards
@@ -119,7 +119,6 @@ def build(takes: int) -> None:
     caps.append((g + rel(mk["fire0"]) + 4.4, g + rel(mk["fire0"]) + 8.0, "{\\an7}The enemy shoots back"))
     caps.append((g + rel(last_fire) + 0.3, g + game_len - 0.3, "{\\an7}Round won (demo round: enemy starts at 30 HP)"))
     t = g + game_len
-    caps.append((t + 0.3, t + 4.0, "Conformance 59/59 + 12/12"))
     srt = []
     for i, (a, b, text) in enumerate(caps, 1):
         if b > a:
@@ -131,7 +130,6 @@ def build(takes: int) -> None:
     place = [("vo1", 0.4), ("vo2", d_title + 0.3)]
     for k in ("vo3", "vo4", "vo5", "vo6", "vo7"):
         place.append((k, d_title + d_install + starts[k]))
-    place.append(("vo8", d_title + d_install + game_len + 0.4))
     total = d_title + d_install + game_len + old.dur(WORK / "end.mp4")
     for (a, sa), (b, sb) in zip(place, place[1:]):
         assert sa + vo[a] <= sb + 0.01, f"{a} overlaps {b}"

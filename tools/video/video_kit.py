@@ -177,7 +177,7 @@ def mux(video: str, out: str, lines: list[str]) -> None:
         ms = int(float(at) * 1000)
         parts.append(f"[{i + 1}:a]adelay={ms}|{ms}[a{i}]")
     mix = "".join(f"[a{i}]" for i in range(len(lines)))
-    flt = ";".join(parts) + f";{mix}amix=inputs={len(lines)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
+    flt = ";".join(parts) + f";{mix}amix=inputs={len(lines)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad[aout]"  # apad: audio never ends before the video
     _ff(*args, "-filter_complex", flt, "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
         "-c:a", "aac", "-b:a", "160k", "-shortest", out)
 
