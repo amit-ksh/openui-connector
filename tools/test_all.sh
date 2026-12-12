@@ -13,10 +13,20 @@ for t in render_runner prompt_runner transport_runner surface_runner editor_runn
 		[ "$rc" -eq 0 ] || { echo "$t: exit code $rc"; status=1; }
 	fi
 done
+# Smoke checks: Godot must actually start (banner, exit 0) and log no script errors.
+smoke() {
+	local label="$1"; shift
+	local out rc
+	out="$("$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" "$@" 2>&1)"
+	rc=$?
+	if [ "$rc" -ne 0 ] || ! echo "$out" | grep -q "Godot Engine v" || echo "$out" | grep -qE "SCRIPT ERROR|Parse Error"; then
+		echo "$label: FAIL (exit $rc)"; echo "$out" | grep -E "SCRIPT ERROR|Parse Error" | head; status=1
+	else
+		echo "$label: ok"
+	fi
+}
 # The shop demo scene must load and run without script errors.
-out="$("$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" --quit-after 300 res://demo/shop/shop.tscn 2>&1)"
-if echo "$out" | grep -qE "SCRIPT ERROR|Parse Error"; then echo "shop scene: FAIL"; echo "$out" | grep -E "SCRIPT ERROR|Parse Error" | head; status=1; else echo "shop scene: ok"; fi
+smoke "shop scene" --quit-after 300 res://demo/shop/shop.tscn
 # The editor plugin (dock) must load in the real editor without script errors.
-out="$("$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" --editor --quit-after 300 2>&1)"
-if echo "$out" | grep -qE "SCRIPT ERROR|Parse Error"; then echo "editor plugin: FAIL"; echo "$out" | grep -E "SCRIPT ERROR|Parse Error" | head; status=1; else echo "editor plugin: ok"; fi
+smoke "editor plugin" --editor --quit-after 300
 exit $status
