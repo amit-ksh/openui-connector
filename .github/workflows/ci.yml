@@ -127,7 +127,7 @@ jobs:
         run: |
           mkdir -p .ci/blender
           curl -fsSL "https://download.blender.org/release/Blender4.2/${BLENDER_TARBALL}.tar.xz" -o /tmp/blender.tar.xz
-          curl -fsSL "https://download.blender.org/release/Blender4.2/${BLENDER_TARBALL}.sha256" -o /tmp/blender.sha256
+          curl -fsSL "https://download.blender.org/release/Blender4.2/blender-4.2.23.sha256" -o /tmp/blender.sha256
           (cd /tmp && grep "${BLENDER_TARBALL}.tar.xz" blender.sha256 | sed "s#${BLENDER_TARBALL}.tar.xz#blender.tar.xz#" | sha256sum -c -)
           tar -xJf /tmp/blender.tar.xz -C .ci/blender --strip-components=1
       - name: All Blender tests (python + bpy UI + packaged extension)
