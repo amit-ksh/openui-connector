@@ -194,7 +194,7 @@ tr:last-child td{border-bottom:0}
     <div class="top"><h2>PowerShell module</h2><span class="req">[ Windows · PowerShell 5.1 or 7 ]</span></div>
     <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui-powershell-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download module<small>openui-powershell-0.1.0.zip</small></a>
     <ol><li>Right-click the zip → Properties → <b>Unblock</b>, then unzip it anywhere.</li>
-    <li>Open PowerShell in that folder and import the module.</li>
+    <li>Open PowerShell in that folder and import the module. If Windows PowerShell refuses, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once.</li>
     <li>Open a sample window:</li></ol>
     <div class="code"><div class="bar">PowerShell<button class="copy" type="button">Copy</button></div><pre><span class="f">Import-Module</span> .\OpenUI\OpenUI.psd1
 <span class="f">Show-OpenUI</span> -Offline -Sample dashboard</pre></div>

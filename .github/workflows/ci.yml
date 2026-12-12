@@ -65,17 +65,35 @@ jobs:
           grep -qF "editor plugin: ok" test-summary.txt
 
   package:
-    name: Build release archives
+    name: Build release archives (Godot, Blender, PowerShell)
     runs-on: ubuntu-latest
     needs: test
     steps:
       - uses: actions/checkout@v4
-      - name: Build zips
-        run: bash tools/package.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build all zips and SHA256SUMS.txt
+        shell: bash   # pwsh is preinstalled on GitHub's ubuntu runners; package_all.sh calls it for the PowerShell zip
+        run: bash tools/package_all.sh
+      - name: Check the archives
+        shell: bash
+        run: |
+          ls -l dist
+          for f in openui-godot-*.zip openui_blender-*.zip openui-powershell-*.zip; do ls dist/$f >/dev/null; done
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          python3 - <<'PY'
+          import glob, zipfile
+          def names(p): return zipfile.ZipFile(glob.glob(p)[0]).namelist()
+          assert "addons/openui/plugin.cfg" in names("dist/openui-godot-0.*.zip")
+          assert "blender_manifest.toml" in names("dist/openui_blender-*.zip")
+          ps = names("dist/openui-powershell-*.zip")
+          assert "OpenUI/OpenUI.psd1" in ps and "OpenUI/LICENSE" in ps and not [n for n in ps if "tests/" in n]
+          PY
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: openui-godot-release
+          name: openui-release
           path: |
             dist/*.zip
             dist/SHA256SUMS.txt
