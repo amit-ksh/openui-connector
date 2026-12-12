@@ -1,0 +1,154 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://demo/shop/shop.gd" id="1"]
+[ext_resource type="Script" path="res://addons/openui/runtime/openui_surface.gd" id="2"]
+
+[node name="Shop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Sky" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.36, 0.55, 0.62, 1)
+
+[node name="Ground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -170.0
+mouse_filter = 2
+color = Color(0.27, 0.42, 0.22, 1)
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Hut" type="Node2D" parent="World"]
+position = Vector2(150, 300)
+
+[node name="Wall" type="Polygon2D" parent="World/Hut"]
+color = Color(0.55, 0.38, 0.24, 1)
+polygon = PackedVector2Array(0, 0, 260, 0, 260, 190, 0, 190)
+
+[node name="Roof" type="Polygon2D" parent="World/Hut"]
+color = Color(0.62, 0.22, 0.18, 1)
+polygon = PackedVector2Array(-25, 5, 130, -95, 285, 5)
+
+[node name="Door" type="Polygon2D" parent="World/Hut"]
+color = Color(0.2, 0.13, 0.09, 1)
+polygon = PackedVector2Array(110, 190, 110, 100, 150, 100, 150, 190)
+
+[node name="Counter" type="Polygon2D" parent="World/Hut"]
+color = Color(0.36, 0.24, 0.15, 1)
+polygon = PackedVector2Array(20, 150, 100, 150, 100, 190, 20, 190)
+
+[node name="Npc" type="Node2D" parent="World"]
+position = Vector2(300, 490)
+
+[node name="Body" type="Polygon2D" parent="World/Npc"]
+color = Color(0.45, 0.2, 0.5, 1)
+polygon = PackedVector2Array(-22, 0, 22, 0, 16, -70, -16, -70)
+
+[node name="Head" type="Polygon2D" parent="World/Npc"]
+position = Vector2(0, -88)
+color = Color(0.92, 0.75, 0.6, 1)
+
+[node name="Hat" type="Polygon2D" parent="World/Npc"]
+position = Vector2(0, -100)
+color = Color(0.3, 0.12, 0.35, 1)
+polygon = PackedVector2Array(-20, 0, 0, -34, 20, 0)
+
+[node name="Player" type="Node2D" parent="World"]
+position = Vector2(110, 540)
+
+[node name="Body" type="Polygon2D" parent="World/Player"]
+color = Color(0.25, 0.5, 0.3, 1)
+polygon = PackedVector2Array(-20, 0, 20, 0, 14, -66, -14, -66)
+
+[node name="Head" type="Polygon2D" parent="World/Player"]
+position = Vector2(0, -82)
+color = Color(0.92, 0.75, 0.6, 1)
+
+[node name="Hood" type="Polygon2D" parent="World/Player"]
+position = Vector2(0, -92)
+color = Color(0.18, 0.38, 0.2, 1)
+polygon = PackedVector2Array(-17, 0, 0, -26, 17, 0)
+
+[node name="Bubble" type="Label" parent="."]
+layout_mode = 0
+offset_left = 190.0
+offset_top = 330.0
+offset_right = 470.0
+offset_bottom = 390.0
+text = ""
+autowrap_mode = 3
+
+[node name="Hud" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="GoldLabel" type="Label" parent="Hud"]
+layout_mode = 2
+text = "Gold: 0"
+
+[node name="TalkButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 560.0
+offset_right = 430.0
+offset_bottom = 606.0
+text = "Talk to Brom"
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 612.0
+offset_right = 560.0
+offset_bottom = 640.0
+theme_type_variation = &"OUILabelMuted"
+text = "Arrow keys / D-pad to move focus, Enter / A to press, Esc / B to close"
+
+[node name="ShopPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -580.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+theme_type_variation = &"OUICard"
+
+[node name="Column" type="VBoxContainer" parent="ShopPanel"]
+layout_mode = 2
+
+[node name="Bar" type="HBoxContainer" parent="ShopPanel/Column"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="ShopPanel/Column/Bar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OUILabelMuted"
+text = ""
+
+[node name="CloseButton" type="Button" parent="ShopPanel/Column/Bar"]
+layout_mode = 2
+text = "Leave shop"
+
+[node name="Surface" type="Control" parent="ShopPanel/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2")
+offline_stream = "res://demo/shop/shop.stream.json"
+use_default_theme = false

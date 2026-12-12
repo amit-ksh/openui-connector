@@ -34,6 +34,10 @@ func _ready() -> void:
 	replay.text = "Replay stream"
 	replay.pressed.connect(_replay)
 	bar.add_child(replay)
+	var shop := Button.new()
+	shop.text = "Open shop game demo"
+	shop.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://demo/shop/shop.tscn"))
+	bar.add_child(shop)
 	_status = Label.new()
 	bar.add_child(_status)
 	var scroll := ScrollContainer.new()

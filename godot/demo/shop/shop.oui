@@ -1,0 +1,9 @@
+$sel = ""
+root = Stack([header, wallet, shelf, notice], "column", "m")
+header = Stack([TextContent("Brom's Outfitters", "large-heavy"), Tag("Picked for a level 7 ranger", null, "md", "info")], "row", "m", "center")
+inv = Query("get_inventory", {}, {items: []})
+purse = Query("get_gold", {}, {gold: 0})
+buy = Mutation("buy_item", {item_id: $sel})
+wallet = Metric("Your gold", purse.gold + "g", @Count(inv.items) + " wares on the shelf", "warning")
+shelf = Stack(@Each(inv.items, "it", Card([CardHeader(it.name, it.price + "g"), TextContent(it.description), Tag(it.stock > 0 ? "In stock: " + it.stock : "Sold out", null, "sm", it.stock > 0 ? "success" : "danger"), Buttons([Button(it.stock > 0 ? "Buy" : "Sold out", Action([@Set($sel, it.id), @Run(buy), @Run(inv), @Run(purse)]), "primary"), Button("Haggle", Action([@Haggle(it.name)]), "secondary")])], "card")), "row", "m", "stretch", "start", true)
+notice = Callout(buy.status == "error" ? "error" : "info", "Brom says", buy.status == "error" ? buy.error : (buy.data ? buy.data.message : "Take a look around, ranger."))
