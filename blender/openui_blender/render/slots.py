@@ -5,7 +5,7 @@ registered. So one `PropertyGroup` class with a fixed set of typed fields (`Open
 lives in a collection on the WindowManager (`wm.openui.slots`, runtime data, not saved with
 scenes), and every generated field claims one slot, keyed by its binding target or form+name:
 
-    s / p   string / password          n + v / i   slider position (0..1) + real value
+    s / p   string / password          n + v / i   slider position (0..100 %) + real value
     b       bool                       e           enum (items come from a callback)
 
 Rules that keep it stable:
@@ -76,13 +76,13 @@ def _store_number(self, v):
     with _Guard():
         self.v = v
         self.i = int(round(v))
-        self.n = (v - self.lo) / span
+        self.n = 100.0 * (v - self.lo) / span
 
 
 def _on_n(self, context):
     if _state["guard"] != 0:
         return
-    v = view.snap(self.lo + self.n * (self.hi - self.lo), self.lo, self.hi, self.step)
+    v = view.snap(self.lo + self.n / 100.0 * (self.hi - self.lo), self.lo, self.hi, self.step)
     _store_number(self, v)
     _notify(self, v)
 
@@ -113,7 +113,7 @@ class OpenUISlot(PropertyGroup):
     p: StringProperty(update=_on_password, subtype='PASSWORD', maxlen=4096)
     b: BoolProperty(update=_on_bool)
     e: EnumProperty(items=_enum_items, update=_on_enum)
-    n: FloatProperty(min=0.0, max=1.0, subtype='FACTOR', precision=3, update=_on_n)
+    n: FloatProperty(min=0.0, max=100.0, subtype='PERCENTAGE', precision=0, update=_on_n)
     v: FloatProperty(min=-BIG, max=BIG, precision=3, step=10, update=_on_v)
     i: IntProperty(min=-int(BIG), max=int(BIG), update=_on_i)
     lo: FloatProperty()

@@ -217,8 +217,8 @@ def test_slot_roundtrip():
     check("runtime refresh did not echo the edit back", len(edits) == 1, str(edits))
     check("callout reads new value", any("Hero" in t for t in draw_session(s).texts()))
     sp = pool[pool.find("b:$speed#Slider")]
-    check("slider starts at default", abs(sp.v - 50) < 1e-6 and abs(sp.n - 0.5) < 1e-6, "%s %s" % (sp.v, sp.n))
-    sp.n = 0.8
+    check("slider starts at default", abs(sp.v - 50) < 1e-6 and abs(sp.n - 50) < 1e-4, "%s %s" % (sp.v, sp.n))
+    sp.n = 80.0
     check("slider drag writes number array", s.rt.get_binding_value({"target": "$speed"}) == [80.0], str(s.rt.get_binding_value({"target": "$speed"})))
     check("slider value field follows", abs(sp.v - 80) < 1e-6 and sp.i == 80)
     sp.v = 33.4
@@ -226,7 +226,7 @@ def test_slot_roundtrip():
     n0 = len(edits)
     s.rt.set_binding({"target": "$speed", "expr": {"k": "StateRef", "n": "$value"}}, [10.0])
     s.pump(0.05)
-    check("runtime -> slot sync", abs(sp.v - 10) < 1e-6 and abs(sp.n - 0.1) < 1e-6)
+    check("runtime -> slot sync", abs(sp.v - 10) < 1e-6 and abs(sp.n - 10) < 1e-4)
     check("runtime -> slot sync is silent", len(edits) == n0, str(edits[n0:]))
     # reset button writes the declared defaults back into the slots
     reset_key = next(k for k, a in s.actions.items() if a["label"] == "Reset")
