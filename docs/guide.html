@@ -25,7 +25,7 @@ header{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:cen
 .logo svg{flex:none}
 .pill{font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:999px;padding:2px 10px}
 .tabs{display:flex;gap:4px;margin-left:auto;margin-right:auto}
-.tabs a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;min-height:40px}
+.tabs a{display:inline-flex;align-items:center;gap:8px;line-height:1;padding:8px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;min-height:40px}
 .tabs a.on{background:var(--gsoft);color:var(--g)}
 .tabs a:hover{color:var(--ink)}
 .menu{display:none;margin-left:auto;background:none;border:1px solid var(--rule);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px;font:600 15px Inter,sans-serif}
@@ -33,11 +33,15 @@ header{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:cen
 /* shell */
 .shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100% - 64px)}
 aside{position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;background:var(--side);border-right:1px solid var(--rule);padding:22px 18px 40px}
-.search{position:relative;margin-bottom:22px}
-.search input{width:100%;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 64px 0 40px}
+.search{position:relative;display:block;margin-bottom:22px}
+.search input{display:block;width:100%;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 70px 0 42px;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--mute)}
+.search input::-webkit-search-cancel-button{display:none}
 .search input:focus{outline:2px solid var(--g);outline-offset:1px}
-.search svg{position:absolute;left:13px;top:13px;color:var(--mute)}
-.search kbd{position:absolute;right:10px;top:11px;font-size:12px;color:var(--mute);border:1px solid var(--rule);border-radius:5px;padding:1px 6px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11.5px;line-height:1.5;color:var(--mute);background:var(--side);border:1px solid var(--rule);border-radius:6px;padding:1px 7px;pointer-events:none}
+aside{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-thumb{background:var(--rule);border-radius:8px}aside::-webkit-scrollbar-track{background:transparent}
 .grp{font-weight:700;font-size:15px;margin:18px 0 6px}
 aside nav a{display:block;padding:9px 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:15px;min-height:40px}
 aside nav a:hover{color:var(--ink)}
@@ -65,6 +69,7 @@ p code,li code,td code{font-size:13.5px;background:var(--gsoft);color:var(--g);b
 .code{position:relative;margin:12px 0 4px;border:1px solid var(--rule);border-radius:12px;background:var(--code);overflow:hidden}
 .code .bar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 14px;border-bottom:1px solid #1b2422;color:#7f8f88;font:12.5px "JetBrains Mono",monospace}
 .code pre{margin:0;padding:14px 16px;color:var(--codeink);font-size:14px;line-height:1.65;overflow-x:auto}
+.code pre{scrollbar-width:thin;scrollbar-color:#2a3632 transparent}.code pre::-webkit-scrollbar{height:8px}.code pre::-webkit-scrollbar-thumb{background:#2a3632;border-radius:8px}.code pre::-webkit-scrollbar-track{background:transparent}
 .k{color:#c792ea}.s{color:#f4b183}.f{color:#5ee0b0}.c{color:#6c7d76}
 .copy{background:#16201d;color:#cfe1da;border:1px solid #23302c;border-radius:7px;min-height:32px;padding:0 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
 .copy:hover,.copy:focus-visible{border-color:var(--g);color:#fff;outline:none}
@@ -82,13 +87,14 @@ p code,li code,td code{font-size:13.5px;background:var(--gsoft);color:var(--g);b
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--rule)}
 .stats div{font:400 30px/1 Anton,Impact,sans-serif}
 .stats small{display:block;font:500 12.5px Inter,sans-serif;color:var(--mute);margin-top:6px}
-.dl{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--g);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 18px;min-height:48px;margin:6px 10px 6px 0}
+.dl{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--g);color:light-dark(#ffffff,#03140d);text-decoration:none;font-weight:700;border-radius:10px;padding:10px 18px;min-height:48px;margin:6px 10px 6px 0}
 .dl small{font:500 12px "JetBrains Mono",monospace;opacity:.85}
 .dl:hover,.dl:focus-visible{filter:brightness(1.08);outline:2px solid var(--g);outline-offset:2px}
 .dl.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .dlcard{border:1px solid var(--rule);background:var(--panel);border-radius:14px;padding:18px 20px;margin:14px 0}
 .dlcard .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
 .dlcard h2{margin:0;font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+.dlcard .top{margin-bottom:10px}
 .dlcard .req{font:500 12.5px "JetBrains Mono",monospace;color:var(--mute)}
 .dlcard ol{margin:10px 0 0;padding-left:20px;color:var(--mute)}
 .dlcard li{margin:3px 0}
@@ -118,7 +124,7 @@ tr:last-child td{border-bottom:0}
     <a href="#quick-start" data-tab="guides" class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Guides</a>
     <a href="#downloads" data-tab="downloads"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Downloads</a>
     <a href="#conformance" data-tab="reference"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Reference</a>
-    <a href="https://github.com/amit-ksh/openui-connector"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21"/></svg>GitHub</a>
+    <a href="https://github.com/amit-ksh/openui-connector"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   </nav>
   <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button>
 </header>
@@ -366,8 +372,11 @@ tr:last-child td{border-bottom:0}
     document.body.classList.remove('open');
     document.getElementById('menu').setAttribute('aria-expanded', 'false');
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   addEventListener('hashchange', show);
+  addEventListener('load', () => window.scrollTo(0, 0));
   show();
 
   const q = document.getElementById('q'), none = document.getElementById('none');
