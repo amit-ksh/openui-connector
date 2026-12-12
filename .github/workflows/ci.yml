@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+  # SHA-512 of the official Godot_v4.7.2-stable_linux.x86_64.zip (godot-builds SHA512-SUMS.txt)
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+
+jobs:
+  test:
+    name: Conformance and tests (Godot 4.7.2, headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore Godot binary
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: .ci/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .ci/godot
+          curl -fsSL -o .ci/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "${GODOT_SHA512}  .ci/godot.zip" | sha512sum -c -
+          unzip -q .ci/godot.zip -d .ci/godot
+          chmod +x ".ci/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+
+      - name: Import project
+        shell: bash
+        run: |
+          export GODOT="$PWD/.ci/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          "$GODOT" --version
+          # Builds the class_name cache that the --script runners rely on. A first import can
+          # report transient class-lookup noise; the test step below is the real gate.
+          "$GODOT" --headless --path godot --import || true
+
+      - name: Run all suites (conformance 59 + 12, render, prompt, transport, surface, editor)
+        shell: bash   # bash -eo pipefail, so a failing test_all.sh fails the step despite tee
+        run: |
+          export GODOT="$PWD/.ci/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          bash tools/test_all.sh | tee test-summary.txt
+
+      - name: Check that every suite ran and passed in full
+        shell: bash
+        run: |
+          # test_all.sh already exits nonzero on a failure; this guards against a suite silently not running.
+          n=$(grep -cE '^(program|interactions|render|prompt|transport|surface|editor) [0-9]+/[0-9]+$' test-summary.txt)
+          [ "$n" -eq 7 ] || { echo "expected 7 suite summary lines, found $n"; exit 1; }
+          if grep -E '^[a-z]+ [0-9]+/[0-9]+$' test-summary.txt | awk '{split($2,a,"/"); if (a[1]!=a[2]) bad=1} END {exit bad}'; then :; else echo "a suite has failing cases"; exit 1; fi
+          grep -qF "shop scene: ok" test-summary.txt
+          grep -qF "editor plugin: ok" test-summary.txt
+
+  package:
+    name: Build release archives
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zips
+        run: bash tools/package.sh
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: openui-godot-release
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

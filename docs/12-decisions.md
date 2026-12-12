@@ -31,8 +31,44 @@
 
 ## Open questions (Day 0 spike)
 1. ~~Does Godot 4 `JSON.parse_string` keep key order?~~ **Answered 2026-12-10 on Godot 4.7.2: yes**, file order is preserved, so positional args can read the schema directly.
-2. Lowest Godot 4.x version supported (`EditorUndoRedoManager`, `HFlowContainer`, typed arrays). Dev and test host: **Godot 4.7.2-stable** (standard build, not .NET).
+2. ~~Lowest Godot 4.x version~~ Provisionally 4.4+ (ADR-012), to be confirmed by running the suite on 4.4.
 3. Can OpenUI Cloud take a custom system prompt or a LibrarySpec JSON, or only JS libraries?
 4. Exact signatures of the official `openuiLibrary` (generate with the CLI and save upstream spec).
 5. Any fixtures that depend on UTF-16 string length or exotic number formatting?
 6. Is a 2-person team possible? It changes the Blender decision.
+
+## ADR-008: Transports are RefCounted objects polled by their owner
+**Status:** accepted
+**Decision:** `OUITransport` (LLM client, replay client, test doubles) extends `RefCounted` and is polled from the owner's `_process` (`OpenUISurface`, the dock). `HTTPClient` is used directly, no threads, no `HTTPRequest` node.
+**Why:** `HTTPRequest` buffers the body, so it cannot stream SSE. Without threads there are no races and the same code runs headless in tests. A transport has no scene-tree lifetime to manage.
+
+## ADR-009: Styling through Theme type variations
+**Status:** accepted
+**Decision:** Components request variations (`OUICard`, `OUIButtonPrimary`, `OUILabelLargeHeavy`, ...) and never set colors themselves. `OUITheme.make()` defines defaults; a game defines the same names in its own Theme. `OpenUISurface` only applies the default theme when no ancestor has one.
+**Why:** It is how Godot UI is skinned, so the generated UI matches the game (the shop demo uses its own `ShopTheme`). A missing variation falls back to the base control.
+
+## ADR-010: Table is a GridContainer
+**Status:** accepted
+**Decision:** `Table(columns)` is column-oriented in OpenUI, and renders as a `GridContainer` with `columns = number of Col`, a header row, then one row per data index. Cells may hold components (a Buy `Button` column).
+**Why:** `Tree` and `ItemList` cannot hold arbitrary Controls per cell and cannot be updated in place per widget.
+
+## ADR-011: Dock via add_control_to_dock, not EditorDock
+**Status:** accepted
+**Decision:** `plugin.gd` uses `add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)` and `remove_control_from_docks`.
+**Why:** It exists in every 4.x, so the minimum version is not raised to the release that introduced `EditorDock`. The user can still drag the dock elsewhere.
+
+## ADR-012: Minimum Godot version is 4.4 (reasoned, not tested)
+**Status:** accepted, honest caveat
+**Decision:** Declare 4.4+. The code avoids 4.5+ APIs (no `FoldableContainer`, `@abstract`); `.uid` sidecar files are the 4.4 format; the static `EditorInterface` singleton needs 4.2+. Only 4.7.2 has been run. Resolves open question 2 provisionally; confirm by running the suite on 4.4.
+
+## ADR-013: Level 2 runs on fake renderers, real Controls have their own tests
+**Status:** accepted
+**Decision:** `interaction_runner.gd` follows the fixture README (headless fakes for Form, Input, Button). Wiring of the real Controls is tested by `render_runner` and `surface_runner`.
+**Consequence:** We do not claim the fixtures pass against real Controls.
+
+## ADR-014: CI uses the official Linux binary, checksum-pinned
+**Status:** accepted
+**Decision:** CI downloads `Godot_v4.7.2-stable_linux.x86_64.zip`, verifies its SHA-512, caches it, runs `--import` then `tools/test_all.sh`. `tools/godot.sh` reads `$GODOT`. Releases come from `tools/package.sh` (plain Python zip, fixed timestamps, so builds are reproducible).
+
+## ADR-015: MIT license
+**Status:** accepted (owner), `LICENSE` at repo root, copied into the addon zip next to `LICENSE-openui` (upstream) and `THIRD_PARTY_NOTICES.md`.

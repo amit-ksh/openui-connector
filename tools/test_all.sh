@@ -6,9 +6,11 @@ status=0
 "$ROOT/tools/conformance.sh" || status=1
 for t in render_runner prompt_runner transport_runner surface_runner editor_runner; do
 	if [ -f "$ROOT/godot/tests/$t.gd" ]; then
-		"$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" --script "res://tests/$t.gd" 2>&1 \
-			| grep -vE "leaked|Unreferenced|PagedAllocator|Thread object|wait_to_finish|^\s+at: |^$" || true
-		[ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+		# Capture first: a pipeline would hide Godot's exit code behind grep's.
+		out="$("$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" --script "res://tests/$t.gd" 2>&1)"
+		rc=$?
+		printf '%s\n' "$out" | grep -vE "leaked|Unreferenced|PagedAllocator|Thread object|wait_to_finish|^\s+at: |^$"
+		[ "$rc" -eq 0 ] || { echo "$t: exit code $rc"; status=1; }
 	fi
 done
 # The shop demo scene must load and run without script errors.

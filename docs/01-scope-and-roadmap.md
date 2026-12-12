@@ -4,17 +4,17 @@ Today: Thu 2026-12-10. Hard deadline: **Sun 2026-12-20, 11:59 PM PT** (Mon Dec 2
 
 ## Definition of done (submission)
 
-- [ ] `addons/openui/` Godot 4.x addon, installable from a release ZIP (Asset Library submission is a bonus, not required)
-- [ ] Pure GDScript: no GDExtension binaries, no C#, no Node at runtime
-- [ ] OpenUI Lang 1.0 parser, streaming parser, evaluator, state store, query/mutation runtime, edit merge
-- [ ] **Official conformance: 59/59 program cases and 12/12 interaction cases**, run headless in CI with a badge
-- [ ] Godot component library (target 20 to 25 components) authored as a `LibrarySpec` JSON, with the system prompt generated from it
+- [x] `addons/openui/` Godot 4.x addon, installable from a release ZIP (Asset Library submission is a bonus, not required)
+- [x] Pure GDScript: no GDExtension binaries, no C#, no Node at runtime
+- [x] OpenUI Lang 1.0 parser, streaming parser, evaluator, state store, query/mutation runtime, edit merge
+- [x] **Official conformance: 59/59 program cases and 12/12 interaction cases**, run headless in CI with a badge (conformance done; CI workflow written, first GitHub run pending)
+- [x] Godot component library (target 20 to 25 components) authored as a `LibrarySpec` JSON, with the system prompt generated from it
 - [ ] Streaming from a real OpenAI-compatible endpoint, progressive native render, stable node reuse (no full rebuild per chunk)
-- [ ] **Editor dock**: prompt box, endpoint settings, generated UI, source view, diagnostics, offline samples
-- [ ] **Runtime SDK**: `OpenUISurface` Control node usable in a game, plus a sample game scene
-- [ ] Host tools: 3 to 5 typed query/mutation tools (read selected node, set a property with UndoRedo, list scene nodes...)
-- [ ] Offline replay mode: recorded streams play back with realistic timing, so the example works with no API key
-- [ ] README with install steps, a "For judges" section, a component table and conformance figures
+- [x] **Editor dock**: prompt box, endpoint settings, generated UI, source view, diagnostics, offline samples
+- [x] **Runtime SDK**: `OpenUISurface` Control node usable in a game, plus a sample game scene
+- [x] Host tools: 3 to 5 typed query/mutation tools (read selected node, set a property with UndoRedo, list scene nodes...)
+- [x] Offline replay mode: recorded streams play back with realistic timing, so the example works with no API key
+- [x] README with install steps, a "For judges" section, a component table and conformance figures
 - [ ] Demo video of about 60 to 90 s, the public post, and the form submission
 
 ## Day-by-day plan

@@ -8,28 +8,34 @@ You are continuing work on **openui-connector**, a native **OpenUI Lang renderer
 
 ## Where things are
 
-- Repo: `D:\personal\apps\burn-out\openui-connector`, git branch `main`, last commit `044ed8b`. Nothing is pushed and there is no remote.
-- Read first: `docs/README.md` (index), then `docs/01-scope-and-roadmap.md` (day-by-day plan and cut lines), `docs/02-architecture.md`, `docs/05-godot-adapter.md`, `docs/10-testing-and-conformance.md`, `docs/12-decisions.md`.
-- Godot: **4.7.2-stable, standard build** at `C:\Users\ksami\Downloads\Godot_v4.7.2-stable_win64.exe`. `tools/godot.sh` uses it unless the `GODOT` env var is set. Export templates are not installed yet.
-- Godot project: `godot/` (`project.godot`). Addon: `godot/addons/openui/`. Only `core/` has code. `plugin.gd` is a stub. `render/`, `net/`, `editor/`, `runtime/`, `samples/` and `libraries/` are empty.
-- Official fixtures (pinned, never edit): `spec-fixtures/1.0/` (README.md explains the format), plus `library.json` (the test library).
-- Reference implementation, MIT, the source of truth when the spec is ambiguous: `thesysdev/openui`, `packages/lang-core/src` (parser in `parser/`, runtime in `runtime/`) and `packages/react-lang`. Get it with a sparse clone into a temp folder. In Git Bash, set `MSYS_NO_PATHCONV=1` for `git sparse-checkout set --no-cone /spec/ /packages/lang-core/src/ /packages/react-lang/src/`. The spec is `spec/language.md`, and `spec/prompt.md` covers the LibrarySpec, the system prompt and stored messages.
+- Repo: `D:\personal\apps\burn-out\openui-connector`, branch `main`, private GitHub remote `amit-ksh/openui-connector`. License: MIT (`LICENSE`).
+- Read first: `README.md`, `docs/README.md` (index), `docs/02-architecture.md`, `docs/05-godot-adapter.md`, `docs/10-testing-and-conformance.md`, `docs/11-submission-checklist.md`, `docs/12-decisions.md`.
+- Godot **4.7.2-stable**, standard build. `tools/godot.sh` uses `$GODOT`, then `godot4`/`godot` on PATH, then the author's Windows download.
+- Official fixtures (pinned, never edit): `spec-fixtures/1.0/`. Reference implementation (MIT): `thesysdev/openui`, `packages/lang-core/src`.
 
 ## Done so far
 
-The pure GDScript port of lang-core is in `godot/addons/openui/core/`. Class names have an `OUI` prefix:
-`ecma.gd` (JS ToNumber, loose equality, Number::toString via `String.num_scientific`, Math.round, an approximation of localeCompare), `lexer.gd`, `expr_parser.gd` (Pratt parser), `source.gd` (fences, comments, auto_close, statement split), `library.gd` (LibrarySpec → params, call registry, bindable props from `$binding<` signatures, host `functions`), `ast.gd` (helpers and the `INVALID`/`UNDEFINED`/`OWN_STEP` sentinels), `validation.gd`, `materialize.gd`, `parser.gd` (`OUIParser.parse()` and the streaming `OUIParser.Stream` with `push(chunk, complete)` and `result(complete)`), `evaluator.gd` (`OUIEval.evaluate`, `evaluate_element`, action plans, `@Each`), `store.gd`, `merge.gd`, `serialize.gd`, `rules.gd`.
+- `core/`: pure GDScript port of lang-core (lexer, parser incl. streaming, evaluator, store, merge, serialize, validation, query manager, host-agnostic `OUIRuntime`). Conformance **59/59** program and **12/12** interactions (`bash tools/conformance.sh`).
+- `render/`: `OUIReconciler` (stable keys, once-per-frame, in-place updates), `OUIComponent` extension API, 31 component renderers, `OUITheme`. LibrarySpec `libraries/openui-godot.library.json` (37 entries).
+- `net/`: OpenAI-compatible SSE client (`HTTPClient`, polled), replay client, prompt builder (golden-tested), messages.
+- `runtime/openui_surface.gd`: `OpenUISurface` Control; `demo/shop/` themed in-game shop; `demo/render_demo.tscn`.
+- `editor/` and `plugin.gd`: dock (prompt, live UI, source, diagnostics, history, offline samples, settings), `OUIEditorTools` host tools with whitelists, confirm dialog and `EditorUndoRedoManager`.
+- Tests: `bash tools/test_all.sh` is green (program 59, interactions 12, render 32, prompt 5, transport 63, surface 34, editor 77, shop scene, editor plugin).
+- CI: `.github/workflows/ci.yml` (Godot 4.7.2 linux, cached, SHA-512 checked; tests; packaging artifact). Written but **not yet seen running** on GitHub.
+- Packaging: `bash tools/package.sh` writes `dist/openui-godot-<ver>.zip` (addon only), `dist/openui-godot-demo-<ver>.zip` and `SHA256SUMS.txt`.
+- README with install, examples, "For judges", component table, SDK, safety, extension guide.
+- MIT license chosen and added.
 
-**Conformance Level 1 passes: 59/59.** Run `tools/conformance.sh` (add `--case <substr>` and `--verbose` as needed). It imports the project, then runs `godot --headless --path godot --script res://tests/conformance_runner.gd`. If class_name lookups fail, run `tools/godot.sh --headless --path godot --import` once first.
+## Next tasks
 
-## Next tasks, in order (see roadmap Days 4 to 9)
-
-1. **Level 2 interaction conformance (12 cases with `interactions.json`).** Build `core/runtime.gd`, a host-agnostic runtime. It holds the parse result, the store, form state (`{value, componentType}` per field inside a `Form`, page-level otherwise), and dispatches action plans. Plans run in order, a failed mutation stops the rest, and `@Set` evaluates its value at click time. It runs queries after stream end, with dependency/state re-runs, waitFor, and dropping stale results. Mutations go through `@Run` with `{status, data, error}`. Host events have the shape `{type, humanFriendlyMessage, params, formName?, formState}`. A Button with no action sends its label as a `continue_conversation`. Add `godot/tests/interaction_runner.gd`, which uses headless fake renderers for Form, Input and Button and follows the fixture README rules (`click`, `type`, `tool`; compare events on listed keys only, state key by key, and optional `toolCalls`). Port behaviour from `lang-core/src/runtime/renderer/*` and `runtime/queryManager.ts`, and check against `packages/react-lang/src/__tests__/conformance.interactions.test.tsx`. Target **12/12**, and keep 59/59.
-2. **Reconciler + Godot components** (`render/`). Map the evaluated tree `{type, props, statementId/componentId}` to native Controls with stable keys (statement id + path). Update in place, reorder with `move_child`, keep focus and caret, apply once per frame, and wire two-way bindings to the runtime. Build the component library as LibrarySpec JSON in `addons/openui/libraries/openui-godot.library.json`. Mirror official `@openuidev/react-ui` names and prop order (generate their spec with `npx @openuidev/cli generate --spec`). The target component table is in docs/04 and docs/05.
-3. **Transport and prompt** (`net/`): an OpenAI-compatible streaming SSE client on `HTTPClient` polled in `_process`, with partial UTF-8 handling, cancel and session ids. Add a system prompt generator from the LibrarySpec (prompt.md §4), golden-tested against lang-core output. The API key goes in EditorSettings or the `OPENUI_API_KEY` env var, never in `res://`.
-4. **Editor dock** (prompt, settings, live UI, source, diagnostics, offline replay of recorded `samples/*.stream.json`) and host tools (`get_selection`, `set_node_property` via `EditorUndoRedoManager` with a confirm dialog).
-5. **Runtime SDK**: an `OpenUISurface` Control (class_name), with no editor APIs, plus a demo game scene (an in-game shop).
-6. CI workflow (headless Godot, both conformance levels, badge), README with a "For judges" section, release zip, demo video.
+1. Confirm CI is green on GitHub (first run), fix any Linux-only surprise.
+2. Real-model smoke test (OpenAI-compatible endpoint, `OPENUI_API_KEY`): dock and shop. The transport has only been tested against a fake server.
+3. Live editor click-through (dock in the real editor: send, drag slider, confirm dialog, Ctrl+Z). Headless tests load the plugin but do not click.
+4. Record the GIF and the 60 to 90 s demo video; fill the TODO markers in `README.md`.
+5. Make the repo public, tag `v0.1.0`, create a release with the two zips and `SHA256SUMS.txt`.
+6. Fresh-machine install test (new project, copy addon, enable, offline Send). Test on an older Godot (4.4) to confirm the declared minimum.
+7. Submission form and public post (see `docs/11-submission-checklist.md`).
+8. Optional: Godot Asset Library listing; enforce the remaining `docs/09-security.md` resource limits; markdown in `TextContent`; run Level 2 against real Controls.
 
 ## Rules and gotchas learned so far
 
@@ -40,10 +46,10 @@ The pure GDScript port of lang-core is in `godot/addons/openui/core/`. Class nam
 - Never use a Dictionary as a Dictionary key (keys hash by value, and mutation breaks lookup). Use arrays with `is_same`.
 - Compare containers by identity with `OUIAst.same` / `is_same`. GDScript `==` on Array/Dictionary compares by value. Check sentinels with `OUIAst.is_invalid` / `is_undefined`.
 - Godot's `round()` rounds halves away from zero and `sort_custom` is not stable. Use `OUIEcma.math_round` and index-decorated sorts.
-- Known issue: about 133 ObjectDB instances leak at exit, probably lambdas captured in static vars or cyclic refs. Fix it before CI.
+- At exit Godot may report a couple of resources still in use (the editor-plugin run); tests are unaffected.
 - Keep docs in `docs/` current when decisions change (`docs/12-decisions.md`).
 - Commit at each working checkpoint, and only when the tests pass. End commit messages with:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-- Ask before pushing, creating a remote or publishing anything. No LICENSE file has been chosen yet (the docs assume MIT), so ask the owner.
+- Ask before pushing, creating a remote or publishing anything. The license is MIT (`LICENSE`).
 
 Start by reading the docs listed above, run `tools/conformance.sh` to confirm 59/59, then begin task 1.

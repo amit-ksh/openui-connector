@@ -3,16 +3,16 @@
 Deadline: **Sun Dec 20, 2026, 11:59 PM PT**. Target submit: **Sat Dec 19**.
 
 ## Repo (public, MIT)
-- [ ] README top: one-line pitch, GIF of streaming into the dock, video link, badges (CI, conformance 59/59 + 12/12, Godot version, MIT)
-- [ ] **Install in under 2 minutes**: download the release zip → copy `addons/openui` → enable the plugin → click "Offline sample"
-- [ ] "Run the example" for the demo project: open `godot/project.godot` → F5
-- [ ] **For judges** section mapped to the three criteria:
+- [ ] README top: one-line pitch, GIF of streaming into the dock, video link, badges (CI, conformance 59/59 + 12/12, Godot version, MIT) (badges and text done in README.md; GIF and video link still TODO markers)
+- [x] **Install in under 2 minutes**: download the release zip → copy `addons/openui` → enable the plugin → click "Offline sample"
+- [x] "Run the example" for the demo project: open `godot/project.godot` → F5
+- [x] **For judges** section mapped to the three criteria:
   - Spec coverage: conformance table per area, how to run it, a list of supported features (all of 1.0) and known gaps
-  - Streaming: GIF + how chunks map to widget patches, node identity kept
+  - Streaming: GIF + how chunks map to widget patches, node identity kept (text done, GIF pending)
   - Code quality: architecture diagram, pure GDScript, no binaries, folder map, tests
-- [ ] Component table: OpenUI component → Godot node
-- [ ] Safety section: what an answer can and cannot do
-- [ ] "Unofficial, not affiliated with Thesys" + THIRD_PARTY_NOTICES (OpenUI MIT, fixtures)
+- [x] Component table: OpenUI component → Godot node
+- [x] Safety section: what an answer can and cannot do
+- [x] "Unofficial, not affiliated with Thesys" + THIRD_PARTY_NOTICES (OpenUI MIT, fixtures)
 - [ ] Tagged GitHub release with zip + checksums
 
 ## Video (about 60 to 90 s, YouTube unlisted or Loom)
