@@ -310,26 +310,27 @@ namespace OpenUI.Wpf
             if (owner != null && owner.IsVisible) { w.Owner = owner; w.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
             else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             StackPanel sp = new StackPanel();
-            sp.Margin = new Thickness(20);
-            TextBlock head = theme.Label("The generated interface wants to run a tool that changes things. Allow it?", 14, true, theme.Text);
-            head.Margin = new Thickness(0, 0, 0, 12);
+            sp.MaxWidth = 520;
+            TextBlock head = theme.Label("The generated interface wants to run a tool that changes things. Allow it?", 16, true, theme.Text);
+            head.FontFamily = theme.FontDisplay; head.Margin = new Thickness(0, 0, 0, 16);
             TextBlock body = theme.Label(Describe(d, args).TrimEnd(), 13, false, theme.Text);
-            body.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+            body.FontFamily = theme.FontMono;
             Border box = new Border();
             box.Background = theme.Sunk; box.BorderBrush = theme.Line; box.BorderThickness = new Thickness(1);
-            box.CornerRadius = new CornerRadius(6); box.Padding = new Thickness(12, 10, 12, 10);
+            box.CornerRadius = new CornerRadius(theme.ButtonRadius); box.Padding = new Thickness(16, 12, 16, 12);
             box.Child = body;
             StackPanel row = new StackPanel();
-            row.Orientation = Orientation.Horizontal; row.HorizontalAlignment = HorizontalAlignment.Right; row.Margin = new Thickness(0, 16, 0, 0);
+            row.Orientation = Orientation.Horizontal; row.HorizontalAlignment = HorizontalAlignment.Right; row.Margin = new Thickness(0, 24, 0, 0);
             Button no = new Button(); no.Content = "Cancel"; no.IsCancel = true; no.IsDefault = true; theme.StyleButton(no, "secondary", false); no.Margin = new Thickness(0, 0, 8, 0);
             Button yes = new Button(); yes.Content = "Run it"; theme.StyleButton(yes, "primary", false);
-            no.Padding = new Thickness(18, 6, 18, 6); yes.Padding = new Thickness(18, 6, 18, 6);
+            no.Margin = new Thickness(0, 0, 12, 0);
             w.Tag = false;
             yes.Click += delegate { w.Tag = true; w.Close(); };
             no.Click += delegate { w.Close(); };
             row.Children.Add(no); row.Children.Add(yes);
             sp.Children.Add(head); sp.Children.Add(box); sp.Children.Add(row);
-            w.Content = sp;
+            Border pad = new Border(); pad.Padding = new Thickness(24); pad.Child = sp;
+            w.Content = pad;
             w.Loaded += delegate { no.Focus(); };
             return w;
         }

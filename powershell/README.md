@@ -146,9 +146,9 @@ HttpClient SSE on a worker thread        src/Wpf/Net.cs, src/SseParser.cs
 ```
 
 - Controls are keyed by component name plus statement or component id inside their parent slot, so a growing stream appends controls and never rebuilds the ones that exist. Update only assigns what differs, so focus, the caret in a `TextBox`, the selected tab and an open dropdown survive every pass. Form fields stay disabled until the stream ends.
-- Themes: `-Theme Light` (the default) is an airy dashboard look: soft grey canvas, white 16 px cards with a faint shadow, one blue accent, dark primary buttons, pill prompt bar and segmented tabs, rounded neutral chart bars with the largest highlighted, soft area gradients. `-Theme Dark` keeps the earlier compact dark look; `-Theme Auto` follows the Windows app theme.
+- Design system: `OpenUI/design/tokens.json` (colour, type, spacing, radius, elevation, motion) and `OpenUI/design/README.md` (component rules, contrast pairs checked) are the source of truth; `Theme.cs` mirrors the colours and a test fails on drift. `-Theme Light` is the default, `-Theme Dark` the dark variant, `-Theme Auto` follows Windows.
 - Motion (visual only): controls created while a program streams fade and slide in once (about 180 ms), and Metric numbers count up (about 300 ms) to the exact value. Set `OPENUI_NO_ANIMATION=1` (or `[OpenUI.Wpf.Motion]::Enabled = $false`) to turn it off; the tests do.
-- Tested in `Run-Wpf.ps1` (152 checks, a single STA thread, windows far off screen): `TextBox` instance, caret and text survive other updates; Tabs keep the selected tab and control; a keyed reorder moves controls instead of rebuilding them; field values survive a reconcile; chunks coalesce into few reconcile passes (at most 2 per burst in the test); the window host against a fake LLM (`tests/src/FakeLlm.cs`), including an error object inside a 200 event stream.
+- Tested in `Run-Wpf.ps1` (155 checks, a single STA thread, windows far off screen): `TextBox` instance, caret and text survive other updates; Tabs keep the selected tab and control; a keyed reorder moves controls instead of rebuilding them; field values survive a reconcile; chunks coalesce into few reconcile passes (at most 2 per burst in the test); the window host against a fake LLM (`tests/src/FakeLlm.cs`), including an error object inside a 200 event stream.
 
 ### Code quality
 
@@ -177,7 +177,7 @@ powershell/tools/               test.ps1, package.ps1, sample sync, library gene
 | `Run-Conformance.ps1` | 59 + 12 | Official program and interaction fixtures |
 | `Run-Prompt.ps1` | 5 | System prompt byte-equal to the reference goldens |
 | `Run-Net.ps1` | 37 | SSE parsing (split mid-line and mid-code-point), event parsing, stored messages |
-| `Run-Wpf.ps1` | 152 | Reconciler identity and coalescing, components (forms, Tabs, Table, charts, Modal), the tool broker and its confirmation policy, the light and dark themes (palettes, default is Light), the themed host chrome and confirm dialog, motion switches, the window host and error-in-stream handling |
+| `Run-Wpf.ps1` | 155 | Reconciler identity and coalescing, components (forms, Tabs, Table, charts, Modal), the tool broker and its confirmation policy, the design tokens (Theme.cs equals design/tokens.json, WCAG contrast pairs, default is Light), the themed host chrome and confirm dialog, motion switches, the window host and error-in-stream handling |
 
 All suites passed on both 5.1 and 7 (same counts). CI (`../.github/workflows/ci.yml`) runs them on `windows-latest` under both editions.
 

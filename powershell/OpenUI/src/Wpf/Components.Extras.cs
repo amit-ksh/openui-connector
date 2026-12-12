@@ -102,7 +102,8 @@ namespace OpenUI.Wpf
                 delegate(RenderCtx c, OMap n)
                 {
                     TabControl tc = new TabControl();
-                    tc.Background = c.Theme.Surface; tc.BorderBrush = c.Theme.Line; tc.Foreground = c.Theme.Text;
+                    tc.Background = Brushes.Transparent; tc.BorderBrush = c.Theme.Line; tc.Foreground = c.Theme.Text;
+                    tc.Style = (Style)c.Theme.ChromeResources["OuiTabControl"]; tc.ItemContainerStyle = (Style)c.Theme.ChromeResources["OuiTabItem"];
                     tc.SelectionChanged += delegate(object sender, SelectionChangedEventArgs e)
                     {
                         if (c.Updating > 0 || !ReferenceEquals(e.OriginalSource, tc)) return;
@@ -359,7 +360,7 @@ namespace OpenUI.Wpf
                     sp.Children.Add(c.Theme.Label("", 11, true, c.Theme.Muted));
                     TextBox tb = new TextBox();
                     tb.IsReadOnly = true; tb.BorderThickness = new Thickness(0); tb.Background = Brushes.Transparent;
-                    tb.Foreground = c.Theme.Text; tb.FontFamily = new FontFamily("Consolas"); tb.FontSize = 12.5;
+                    tb.Foreground = c.Theme.Text; tb.FontFamily = c.Theme.FontMono; tb.FontSize = 13;
                     tb.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
                     sp.Children.Add(tb);
                     b.Child = sp;

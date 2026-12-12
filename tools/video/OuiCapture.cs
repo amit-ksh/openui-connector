@@ -122,7 +122,8 @@ public sealed class OuiCapture
                             using (DrawingContext ddc = dd.RenderOpen())
                             {
                                 ddc.DrawRectangle(dlg.Background, null, new Rect(0, 0, dcl.ActualWidth, dcl.ActualHeight));
-                                ddc.DrawRectangle(new VisualBrush(dcl), null, new Rect(0, 0, dcl.ActualWidth, dcl.ActualHeight));
+                                VisualBrush vb = new VisualBrush(dcl); vb.ViewboxUnits = BrushMappingMode.Absolute; vb.Viewbox = new Rect(0, 0, dcl.ActualWidth, dcl.ActualHeight); vb.Stretch = Stretch.Fill;
+                                ddc.DrawRectangle(vb, null, new Rect(0, 0, dcl.ActualWidth, dcl.ActualHeight));
                             }
                             RenderTargetBitmap drt = new RenderTargetBitmap(dw, dh, 96.0 * sw, 96.0 * sw, PixelFormats.Pbgra32);
                             drt.Render(dd);

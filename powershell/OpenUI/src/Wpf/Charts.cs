@@ -55,7 +55,7 @@ namespace OpenUI.Wpf
         private FormattedText Text(string s, double size, Brush b)
         {
 #pragma warning disable 618
-            return new FormattedText(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), size, b);
+            return new FormattedText(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(Theme != null ? Theme.FontText : new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), size, b);
 #pragma warning restore 618
         }
 
@@ -92,7 +92,7 @@ namespace OpenUI.Wpf
 
         private void DrawEmpty(DrawingContext dc, double W, double H)
         {
-            FormattedText t = Text("No data", 12, Theme.Muted);
+            FormattedText t = Text("No data", 14, Theme.Muted);
             dc.DrawText(t, new Point((W - t.Width) / 2, (H - t.Height) / 2));
         }
 
@@ -101,7 +101,7 @@ namespace OpenUI.Wpf
             double x = 8, rowH = 18;
             for (int i = 0; i < names.Count; i++)
             {
-                FormattedText t = Text(names[i], 11, Theme.Text);
+                FormattedText t = Text(names[i], 12, Theme.Text);
                 if (x + 16 + t.Width > W && x > 8) { x = 8; y += rowH; }
                 dc.DrawRectangle(SeriesBrush(i), null, new Rect(x, y + 4, 10, 10));
                 dc.DrawText(t, new Point(x + 14, y + 1));
@@ -133,14 +133,14 @@ namespace OpenUI.Wpf
             double min;
             double step;
             double ymax = NiceMax(Max(stacked, out min), out step);
-            double left = horizontal ? (Theme.Airy ? 104 : 60) + (YLabel != "" ? 16 : 0) : 44, right = 14, bottom = 26 + (XLabel != "" ? 14 : 0);
+            double left = horizontal ? (Theme.Airy ? 120 : 60) + (YLabel != "" ? 16 : 0) : 44, right = 14, bottom = 26 + (XLabel != "" ? 14 : 0);
             Rect plot = new Rect(left, top, Math.Max(10, W - left - right), Math.Max(10, H - top - bottom));
-            Pen grid = new Pen(Theme.Line, 1);
+            Pen grid = new Pen(Theme.Gridline, 1);
             if (Theme.Airy) grid.DashStyle = new DashStyle(new double[] { 3, 4 }, 0);
             int n = Labels.Count;
             for (double v = 0; v <= ymax + 1e-9; v += step)
             {
-                FormattedText t = Text(Num(v), 10, Theme.Muted);
+                FormattedText t = Text(Num(v), 12, Theme.Muted);
                 if (horizontal)
                 {
                     double x = plot.Left + plot.Width * v / ymax;
@@ -164,7 +164,7 @@ namespace OpenUI.Wpf
             }
             for (int i = 0; i < n; i++)
             {
-                FormattedText lt = Text(Labels[i], 10.5, Theme.Muted);
+                FormattedText lt = Text(Labels[i], 12, Theme.Muted);
                 lt.MaxTextWidth = Math.Max(10, horizontal ? left - 8 - (YLabel != "" ? 16 : 0) : band); lt.MaxLineCount = 1; lt.Trimming = TextTrimming.CharacterEllipsis;
                 double stackPos = 0;
                 for (int s = 0; s < sc; s++)
@@ -202,12 +202,12 @@ namespace OpenUI.Wpf
         {
             if (XLabel != "")
             {
-                FormattedText t = Text(XLabel, 11, Theme.Muted);
+                FormattedText t = Text(XLabel, 12, Theme.Muted);
                 dc.DrawText(t, new Point(plot.Left + (plot.Width - t.Width) / 2, H - t.Height - 1));
             }
             if (YLabel != "")
             {
-                FormattedText t = Text(YLabel, 11, Theme.Muted);
+                FormattedText t = Text(YLabel, 12, Theme.Muted);
                 dc.PushTransform(new RotateTransform(-90, 10, plot.Top + plot.Height / 2));
                 dc.DrawText(t, new Point(10 - t.Width / 2, plot.Top + plot.Height / 2 - t.Height / 2));
                 dc.Pop();
@@ -222,20 +222,20 @@ namespace OpenUI.Wpf
             double ymax = NiceMax(Max(false, out min), out step);
             double left = 44, right = 16, bottom = 26 + (XLabel != "" ? 14 : 0);
             Rect plot = new Rect(left, top, Math.Max(10, W - left - right), Math.Max(10, H - top - bottom));
-            Pen grid = new Pen(Theme.Line, 1);
+            Pen grid = new Pen(Theme.Gridline, 1);
             if (Theme.Airy) grid.DashStyle = new DashStyle(new double[] { 3, 4 }, 0);
             for (double v = 0; v <= ymax + 1e-9; v += step)
             {
                 double y = plot.Bottom - plot.Height * v / ymax;
                 dc.DrawLine(grid, new Point(plot.Left, y), new Point(plot.Right, y));
-                FormattedText t = Text(Num(v), 10, Theme.Muted);
+                FormattedText t = Text(Num(v), 12, Theme.Muted);
                 dc.DrawText(t, new Point(plot.Left - t.Width - 6, y - t.Height / 2));
             }
             int n = Labels.Count;
             double band = plot.Width / n;
             for (int i = 0; i < n; i++)
             {
-                FormattedText lt = Text(Labels[i], 10.5, Theme.Muted);
+                FormattedText lt = Text(Labels[i], 12, Theme.Muted);
                 lt.MaxTextWidth = Math.Max(10, band); lt.MaxLineCount = 1; lt.Trimming = TextTrimming.CharacterEllipsis;
                 dc.DrawText(lt, new Point(plot.Left + i * band + (band - Math.Min(lt.Width, band)) / 2, plot.Bottom + 4));
             }
@@ -339,7 +339,7 @@ namespace OpenUI.Wpf
             for (int i = 0; i < values.Length && y < H - 10; i++)
             {
                 dc.DrawRectangle(SeriesBrush(i), null, new Rect(W - legendW + 8, y + 3, 10, 10));
-                FormattedText t = Text((i < Labels.Count ? Labels[i] : "") + "  " + Num(100 * Math.Max(0, values[i]) / total) + "%", 11.5, Theme.Text);
+                FormattedText t = Text((i < Labels.Count ? Labels[i] : "") + "  " + Num(100 * Math.Max(0, values[i]) / total) + "%", 13, Theme.Text);
                 t.MaxTextWidth = legendW - 30; t.MaxLineCount = 1; t.Trimming = TextTrimming.CharacterEllipsis;
                 dc.DrawText(t, new Point(W - legendW + 24, y));
                 y += 20;
@@ -395,7 +395,7 @@ namespace OpenUI.Wpf
             max = NiceMax(max, out step);
             Point c = new Point(W / 2, top + (H - top) / 2);
             double r = Math.Max(20, Math.Min(W, H - top) / 2 - 26);
-            Pen grid = new Pen(Theme.Line, 1);
+            Pen grid = new Pen(Theme.Gridline, 1);
             for (int ring = 1; ring <= 4; ring++)
             {
                 StreamGeometry g = new StreamGeometry();
@@ -413,7 +413,7 @@ namespace OpenUI.Wpf
             {
                 double ang = -90 + 360.0 * i / n;
                 dc.DrawLine(grid, c, Polar(c, r, ang));
-                FormattedText t = Text(Labels[i], 10.5, Theme.Muted);
+                FormattedText t = Text(Labels[i], 12, Theme.Muted);
                 Point lp = Polar(c, r + 12, ang);
                 dc.DrawText(t, new Point(lp.X - t.Width / 2, lp.Y - t.Height / 2));
             }

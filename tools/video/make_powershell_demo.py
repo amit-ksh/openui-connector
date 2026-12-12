@@ -186,7 +186,6 @@ VO = [
     "Here is a memory chart, and a table filled with real values from a tool I registered.",
     "To stop a process, I type its I D, and press Stop.",
     "Because this tool changes things, the window asks first. It is a dry run, so nothing is really closed.",
-    "The new light look is now the default, and dark is one switch away. Download it from GitHub, free and open source.",
 ]
 GAP = 0.9      # silence after a line before the next shot may end
 LEAD = 0.35    # a line starts this long after its shot begins
@@ -288,14 +287,13 @@ def main() -> None:
         (at(2, ev["type_start_cap_ms"]), at(2, ev["click_cap_ms"]) - 0.2, "User types a process id"),
         (at(2, ev["click_cap_ms"]), seg_start[3] - 0.05, "Click Stop (green ring marks the click)"),
         (seg_start[3] + 0.3, at(3, run_ms) - 0.3, "Mutation tools ask before running"),
-        (at(3, run_ms) + 0.1, seg_start[3] + shots[-1]["secs"] - 0.1, "Dry run: nothing was stopped"),
     ]
     write_srt(WORK / "live_caps.srt", [c_ for c_ in cues if c_[1] > c_[0]])
 
     # 8. end
     c = WORK / "08_end.png"
-    vk.card(str(c), "[ Light by default ]", "59/59 + 12/12", "Dark is one switch: -Theme Dark. Official OpenUI fixtures pass on PowerShell 5.1 and 7.", "Voice: ElevenLabs | github.com/amit-ksh/openui-connector/releases")
-    vk.still(str(c), str(WORK / "08_end.mp4"), need(7)); add("End card", WORK / "08_end.mp4", 7)
+    vk.card(str(c), "[ Download ]", "OpenUI for PowerShell", "Free and open source. Install it from the release zip.", "github.com/amit-ksh/openui-connector/releases | Voice: ElevenLabs")
+    vk.still(str(c), str(WORK / "08_end.mp4"), 6.0); add("End card (silent)", WORK / "08_end.mp4", None)
 
     # silent master with the live captions burned in (terminal clips already carry their own), then the voice
     DIST.mkdir(parents=True, exist_ok=True)

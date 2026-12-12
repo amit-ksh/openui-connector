@@ -13,15 +13,19 @@ namespace OpenUI.Wpf
     public sealed class Theme
     {
         public bool Dark;
-        public Brush Window, Surface, Sunk, Line, Text, Muted, Accent, AccentText, Danger, DangerText;
-        public Brush InputBg, Header;
-        /// <summary>Button fill for primary buttons and the confirm button (near-black in the light theme, the accent in the dark one).</summary>
-        public Brush Primary, PrimaryText, Edge, BarBase, BarHigh;
-        public double CardRadius = 8, ButtonRadius = 6, InputRadius = 4, GapScale = 1.0;
-        /// <summary>The airy light look: big radii, hairline cards, segmented tabs, segment progress bars, rounded neutral bars.</summary>
-        public bool Airy;
+        // Design tokens (powershell/OpenUI/design/tokens.json; a test keeps these equal to the file).
+        public Brush Window, Surface, Sunk, Line, Text, Muted, TextTertiary;
+        public Brush Accent, Primary, AccentHover, PrimaryText, AccentSubtle, AccentInk;
+        public Brush Success, SuccessSubtle, Warning, WarningSubtle, Danger, DangerSubtle, DangerText;
+        public Brush Focus, ChartMuted, ChartStrong, Gridline;
+        /// <summary>Compat names: AccentText = text on the accent fill, InputBg = surface, Header = surface-muted, Edge = border.</summary>
+        public Brush AccentText, InputBg, Header, Edge, BarBase, BarHigh;
+        public double CardRadius = 12, ButtonRadius = 6, InputRadius = 6;
+        /// <summary>Both themes use the same design system; kept as a flag for code that still branches on it.</summary>
+        public bool Airy = true;
         public string MonoFont = "Consolas";
-        public string[] SeriesHex = { "#2563EB", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6", "#06B6D4", "#EC4899", "#84CC16" };
+        public FontFamily FontText = new FontFamily("Segoe UI"), FontDisplay = new FontFamily("Segoe UI"), FontMono = new FontFamily("Consolas");
+        public string[] SeriesHex = new string[6];
         public readonly ResourceDictionary Resources = new ResourceDictionary();
         public ControlTemplate ProgressTemplate;
         private ControlTemplate _buttonTemplate, _pillTemplate, _switchTemplate, _inputTemplate, _pillInputTemplate;
@@ -86,7 +90,7 @@ namespace OpenUI.Wpf
                     "<Setter Property=\"Foreground\" Value=\"" + Hx(Muted) + "\"/>" +
                     "<Setter Property=\"FontSize\" Value=\"13\"/><Setter Property=\"FontWeight\" Value=\"SemiBold\"/>" +
                     "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"{x:Type TabItem}\">" +
-                    "<Border x:Name=\"bd\" Background=\"Transparent\" BorderBrush=\"Transparent\" BorderThickness=\"0\" CornerRadius=\"9\" Padding=\"16,6,16,6\" Margin=\"0,0,2,0\">" +
+                    "<Border x:Name=\"bd\" Background=\"Transparent\" BorderBrush=\"Transparent\" BorderThickness=\"0\" CornerRadius=\"15\" Padding=\"16,6,16,6\" Margin=\"0,0,2,0\">" +
                     "<ContentPresenter ContentSource=\"Header\" RecognizesAccessKey=\"False\" TextElement.Foreground=\"{TemplateBinding Foreground}\"/></Border>" +
                     "<ControlTemplate.Triggers>" +
                     "<Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter Property=\"Foreground\" Value=\"" + Hx(Text) + "\"/></Trigger>" +
@@ -95,7 +99,7 @@ namespace OpenUI.Wpf
                     "</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>" +
                     "<Style x:Key=\"OuiTabControl\" TargetType=\"{x:Type TabControl}\">" +
                     "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"{x:Type TabControl}\"><DockPanel>" +
-                    "<Border DockPanel.Dock=\"Top\" Background=\"#FFDFE2E7\" CornerRadius=\"12\" Padding=\"3\" HorizontalAlignment=\"Left\" Margin=\"0,0,0,14\"><TabPanel IsItemsHost=\"True\" Background=\"Transparent\"/></Border>" +
+                    "<Border DockPanel.Dock=\"Top\" Background=\"" + Hx(Sunk) + "\" BorderBrush=\"" + Hx(Line) + "\" BorderThickness=\"1\" CornerRadius=\"18\" Padding=\"3\" HorizontalAlignment=\"Left\" Margin=\"0,0,0,14\"><TabPanel IsItemsHost=\"True\" Background=\"Transparent\"/></Border>" +
                     "<Border Background=\"{TemplateBinding Background}\"><ContentPresenter ContentSource=\"SelectedContent\"/></Border>" +
                     "</DockPanel></ControlTemplate></Setter.Value></Setter></Style>";
                 }
@@ -150,34 +154,68 @@ namespace OpenUI.Wpf
             return b;
         }
 
-        /// <summary>The default: airy light dashboard look (soft grey canvas, white 16 px cards, one blue accent, near-black numbers).</summary>
-        public static Theme Light()
+        // token order: canvas surface surface-muted border text text-secondary text-tertiary accent accent-strong accent-hover
+        // on-accent accent-subtle accent-text success success-subtle warning warning-subtle danger danger-subtle on-danger
+        // focus-ring chart-muted chart-strong gridline data-1..data-6
+        public static readonly string[] TokenNames = { "canvas", "surface", "surface-muted", "border", "text", "text-secondary", "text-tertiary",
+            "accent", "accent-strong", "accent-hover", "on-accent", "accent-subtle", "accent-text", "success", "success-subtle", "warning",
+            "warning-subtle", "danger", "danger-subtle", "on-danger", "focus-ring", "chart-muted", "chart-strong", "gridline",
+            "data-1", "data-2", "data-3", "data-4", "data-5", "data-6" };
+        private static readonly string[] LightHex = { "#F2F4F7", "#FFFFFF", "#F7F8FA", "#E4E7EC", "#101828", "#475467", "#667085",
+            "#2F6BFF", "#2A62F0", "#1F52D6", "#FFFFFF", "#EAF0FF", "#1D4ED8", "#067647", "#ECFDF3", "#B54708",
+            "#FFFAEB", "#B42318", "#FEF3F2", "#FFFFFF", "#2F6BFF", "#5B86F0", "#1D4ED8", "#EAECF0",
+            "#2F6BFF", "#DC6803", "#079455", "#6938EF", "#C11574", "#667085" };
+        private static readonly string[] DarkHex = { "#0C0E12", "#15181E", "#1B1F27", "#2A2F3A", "#F2F4F7", "#A6AEBB", "#8891A0",
+            "#5B8CFF", "#5B8CFF", "#7AA2FF", "#0C0E12", "#18233F", "#84ADFF", "#47CD89", "#0F2A1F", "#FEC84B",
+            "#2E2410", "#F97066", "#32161A", "#0C0E12", "#84ADFF", "#5E82E0", "#A9C4FF", "#262B35",
+            "#5B8CFF", "#F79009", "#32D583", "#A48AFB", "#F670C7", "#98A2B3" };
+
+        /// <summary>The hex value of a design token in this theme (null for unknown names). Used by the drift test.</summary>
+        public string TokenHex(string name)
+        {
+            int i = Array.IndexOf(TokenNames, name);
+            return i < 0 ? null : (Dark ? DarkHex : LightHex)[i];
+        }
+
+        private static Theme Make(bool dark)
         {
             Theme t = new Theme();
-            t.Dark = false; t.Airy = true;
-            t.Window = Hex("#EBEDF0"); t.Surface = Hex("#FFFFFF"); t.Sunk = Hex("#F3F4F6"); t.Line = Hex("#E7E9ED");
-            t.Text = Hex("#1D2125"); t.Muted = Hex("#8A9099"); t.Accent = Hex("#2F6BFF"); t.AccentText = Hex("#FFFFFF");
-            t.Danger = Hex("#E5484D"); t.DangerText = Hex("#FFFFFF"); t.InputBg = Hex("#FFFFFF"); t.Header = Hex("#F3F4F6");
-            t.Primary = Hex("#1D2125"); t.PrimaryText = Hex("#FFFFFF"); t.Edge = Hex("#D9DCE1");
-            t.BarBase = Hex("#D9DCE1"); t.BarHigh = Hex("#1D2125");
-            t.CardRadius = 16; t.ButtonRadius = 10; t.InputRadius = 10; t.GapScale = 1.5;
-            t.SeriesHex = new string[] { "#2F6BFF", "#1D2125", "#9AA1AB", "#8FB1FF", "#C7CBD1", "#5B6470", "#B5CBFF", "#3A3F47" };
+            t.Dark = dark;
+            string[] h = dark ? DarkHex : LightHex;
+            Brush[] b = new Brush[h.Length];
+            for (int i = 0; i < h.Length; i++) b[i] = Hex(h[i]);
+            t.Window = b[0]; t.Surface = b[1]; t.Sunk = b[2]; t.Line = b[3]; t.Text = b[4]; t.Muted = b[5]; t.TextTertiary = b[6];
+            t.Accent = b[7]; t.Primary = b[8]; t.AccentHover = b[9]; t.PrimaryText = b[10]; t.AccentSubtle = b[11]; t.AccentInk = b[12];
+            t.Success = b[13]; t.SuccessSubtle = b[14]; t.Warning = b[15]; t.WarningSubtle = b[16]; t.Danger = b[17]; t.DangerSubtle = b[18]; t.DangerText = b[19];
+            t.Focus = b[20]; t.ChartMuted = b[21]; t.ChartStrong = b[22]; t.Gridline = b[23];
+            t.SeriesHex = new string[] { h[24], h[25], h[26], h[27], h[28], h[29] };
+            t.AccentText = t.PrimaryText; t.InputBg = t.Surface; t.Header = t.Sunk; t.Edge = t.Line; t.BarBase = t.ChartMuted; t.BarHigh = t.ChartStrong;
+            t.CardRadius = 12; t.ButtonRadius = 6; t.InputRadius = 6;
+            t.PickFonts();
             t.Build();
             return t;
         }
 
-        public static Theme DarkTheme()
+        private void PickFonts()
         {
-            Theme t = new Theme();
-            t.Dark = true;
-            t.Window = Hex("#16181D"); t.Surface = Hex("#1F2229"); t.Sunk = Hex("#2A2E37"); t.Line = Hex("#3A3F4B");
-            t.Text = Hex("#E8EAED"); t.Muted = Hex("#9AA3B2"); t.Accent = Hex("#3B82F6"); t.AccentText = Hex("#FFFFFF");
-            t.Danger = Hex("#EF4444"); t.DangerText = Hex("#FFFFFF"); t.InputBg = Hex("#262A32"); t.Header = Hex("#272B33");
-            t.Primary = t.Accent; t.PrimaryText = t.AccentText; t.Edge = t.Line;
-            t.CardRadius = 8; t.ButtonRadius = 6; t.InputRadius = 4; t.GapScale = 1.0;
-            t.Build();
-            return t;
+            bool vt = false, vd = false, cm = false;
+            try
+            {
+                foreach (FontFamily f in Fonts.SystemFontFamilies)
+                {
+                    string n = f.Source;
+                    if (n == "Segoe UI Variable Text") vt = true; else if (n == "Segoe UI Variable Display") vd = true; else if (n == "Cascadia Mono") cm = true;
+                }
+            }
+            catch (Exception) { }
+            FontText = new FontFamily(vt ? "Segoe UI Variable Text, Segoe UI" : "Segoe UI");
+            FontDisplay = new FontFamily(vd ? "Segoe UI Variable Display, Segoe UI" : "Segoe UI");
+            MonoFont = cm ? "Cascadia Mono" : "Consolas";
+            FontMono = new FontFamily(cm ? "Cascadia Mono, Consolas" : "Consolas");
         }
+
+        public static Theme Light() { return Make(false); }
+        public static Theme DarkTheme() { return Make(true); }
 
         /// <summary>"Light" (default), "Dark", or "Auto" (follows the Windows AppsUseLightTheme setting).</summary>
         public static Theme Create(string name)
@@ -206,8 +244,8 @@ namespace OpenUI.Wpf
             string acc = Hx(Accent);
             _buttonTemplate = (ControlTemplate)XamlReader.Parse(ButtonXaml.Replace("@R@", ButtonRadius.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             _pillTemplate = (ControlTemplate)XamlReader.Parse(ButtonXaml.Replace("@R@", "18"));
-            _inputTemplate = (ControlTemplate)XamlReader.Parse(InputXaml.Replace("@R@", InputRadius.ToString(System.Globalization.CultureInfo.InvariantCulture)).Replace("@ACCENT@", acc));
-            _pillInputTemplate = (ControlTemplate)XamlReader.Parse(InputXaml.Replace("@R@", "18").Replace("@ACCENT@", acc));
+            _inputTemplate = (ControlTemplate)XamlReader.Parse(InputXaml.Replace("@R@", InputRadius.ToString(System.Globalization.CultureInfo.InvariantCulture)).Replace("@ACCENT@", Hx(Focus)));
+            _pillInputTemplate = (ControlTemplate)XamlReader.Parse(InputXaml.Replace("@R@", "18").Replace("@ACCENT@", Hx(Focus)));
             _switchTemplate = (ControlTemplate)XamlReader.Parse(SwitchXaml);
             ProgressTemplate = (ControlTemplate)XamlReader.Parse(
                 "<ControlTemplate " + Ns + " TargetType=\"{x:Type ProgressBar}\"><Grid>" +
@@ -222,11 +260,11 @@ namespace OpenUI.Wpf
         {
             switch (variant)
             {
-                case "success": return Hex(Dark ? "#34D399" : "#15803D");
-                case "warning": return Hex(Dark ? "#FBBF24" : "#B45309");
+                case "success": return Success;
+                case "warning": return Warning;
                 case "error":
-                case "danger": return Hex(Dark ? "#F87171" : "#B91C1C");
-                case "info": return Hex(Dark ? "#60A5FA" : "#1D4ED8");
+                case "danger": return Danger;
+                case "info": return AccentInk;
                 default: return Muted;
             }
         }
@@ -235,11 +273,11 @@ namespace OpenUI.Wpf
         {
             switch (variant)
             {
-                case "success": return Hex(Dark ? "#12301F" : "#E7F6EC");
-                case "warning": return Hex(Dark ? "#3A2E10" : "#FEF3C7");
+                case "success": return SuccessSubtle;
+                case "warning": return WarningSubtle;
                 case "error":
-                case "danger": return Hex(Dark ? "#3B1717" : "#FDE8E8");
-                case "info": return Hex(Dark ? "#14263F" : "#E6EFFD");
+                case "danger": return DangerSubtle;
+                case "info": return AccentSubtle;
                 default: return Sunk;
             }
         }
@@ -257,11 +295,10 @@ namespace OpenUI.Wpf
         public void StyleButton(Button b, string variant, bool destructive, bool pill)
         {
             b.Template = pill ? _pillTemplate : _buttonTemplate;
-            b.Padding = Airy ? new Thickness(18, 8, 18, 8) : new Thickness(14, 6, 14, 6);
+            b.Padding = new Thickness(16, 0, 16, 0); b.MinHeight = 40; b.MinWidth = 72; b.VerticalAlignment = VerticalAlignment.Center;
             b.BorderThickness = new Thickness(1);
             b.Cursor = System.Windows.Input.Cursors.Hand;
-            b.FontSize = 13;
-            if (Airy) b.FontWeight = FontWeights.SemiBold;
+            b.FontSize = 14; b.FontFamily = FontText; b.FontWeight = FontWeights.SemiBold;
             b.HorizontalAlignment = HorizontalAlignment.Left;
             if (destructive)
             {
@@ -273,7 +310,7 @@ namespace OpenUI.Wpf
             }
             else if (variant == "tertiary")
             {
-                b.Background = Brushes.Transparent; b.BorderBrush = Brushes.Transparent; b.Foreground = Airy ? Text : Accent;
+                b.Background = Brushes.Transparent; b.BorderBrush = Brushes.Transparent; b.Foreground = AccentInk;
             }
             else
             {
@@ -295,7 +332,9 @@ namespace OpenUI.Wpf
         public void StyleInput(Control c, bool pill)
         {
             c.Foreground = Text; c.BorderBrush = Airy ? Edge : Line;
-            c.Padding = Airy ? new Thickness(10, 6, 10, 6) : new Thickness(6, 4, 6, 4);
+            c.Padding = new Thickness(12, 8, 12, 8); c.FontSize = 14; c.FontFamily = FontText;
+            if (!(c is TextBox && ((TextBox)c).AcceptsReturn)) c.MinHeight = 40;
+            if (!pill && c is TextBox && !((TextBox)c).AcceptsReturn) { c.MinWidth = 280; c.MaxWidth = 520; c.HorizontalAlignment = HorizontalAlignment.Left; }
             c.BorderThickness = new Thickness(1);
             c.VerticalContentAlignment = VerticalAlignment.Center;
             System.Windows.Controls.Primitives.TextBoxBase tb = c as System.Windows.Controls.Primitives.TextBoxBase;
@@ -305,7 +344,7 @@ namespace OpenUI.Wpf
                 HintTextBox h = c as HintTextBox;
                 if (h != null) { h.Fill = InputBg; h.FillRadius = pill ? 18 : InputRadius; c.Background = Brushes.Transparent; }
                 else c.Background = InputBg;
-                if (pill) c.Padding = new Thickness(16, 7, 16, 7);
+                if (pill) c.Padding = new Thickness(18, 9, 18, 9);
             }
             else c.Background = InputBg;
         }
@@ -323,7 +362,7 @@ namespace OpenUI.Wpf
         {
             b.Effect = null;
             b.CornerRadius = new CornerRadius(CardRadius);
-            b.Padding = Airy ? new Thickness(20) : new Thickness(16);
+            b.Padding = new Thickness(24);
             if (variant == "clear") { b.Background = Brushes.Transparent; b.BorderBrush = Brushes.Transparent; b.BorderThickness = new Thickness(0); }
             else if (variant == "sunk") { b.Background = Sunk; b.BorderBrush = Brushes.Transparent; b.BorderThickness = new Thickness(0); }
             else
@@ -332,7 +371,7 @@ namespace OpenUI.Wpf
                 if (Airy)
                 {
                     System.Windows.Media.Effects.DropShadowEffect e = new System.Windows.Media.Effects.DropShadowEffect();
-                    e.Color = Colors.Black; e.Opacity = 0.05; e.BlurRadius = 18; e.ShadowDepth = 2; e.Direction = 270;
+                    e.Color = (Color)ColorConverter.ConvertFromString("#101828"); e.Opacity = 0.06; e.BlurRadius = 12; e.ShadowDepth = 1; e.Direction = 270;
                     b.Effect = e;
                 }
             }
@@ -341,7 +380,7 @@ namespace OpenUI.Wpf
         public TextBlock Label(string text, double size, bool bold, Brush brush)
         {
             TextBlock t = new TextBlock();
-            t.Text = text; t.FontSize = size; t.Foreground = brush ?? Text;
+            t.Text = text; t.FontSize = size; t.Foreground = brush ?? Text; t.FontFamily = FontText;
             t.TextWrapping = TextWrapping.Wrap;
             if (bold) t.FontWeight = FontWeights.SemiBold;
             return t;

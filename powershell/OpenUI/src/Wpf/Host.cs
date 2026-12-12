@@ -355,6 +355,8 @@ namespace OpenUI.Wpf
         private readonly TextBox _prompt, _sourceBox, _diagBox;
         private readonly TabItem _diagTab;
         private readonly TextBlock _status;
+        private readonly System.Windows.Shapes.Ellipse _dot;
+        private readonly Theme _theme;
         private readonly Button _send, _stop;
         private readonly ManualResetEvent _closed = new ManualResetEvent(false);
         private bool _open = true;
@@ -372,7 +374,7 @@ namespace OpenUI.Wpf
             Win = new Window();
             Win.Title = o.Title;
             Win.Width = 980; Win.Height = 720;
-            Win.Background = theme.Window;
+            Win.Background = theme.Window; Win.FontFamily = theme.FontText; Win.FontSize = 14;
             Win.Resources.MergedDictionaries.Add(theme.ChromeResources);
             System.Windows.Documents.TextElement.SetForeground(Win, theme.Text);
             if (o.Offscreen) { Win.WindowStartupLocation = WindowStartupLocation.Manual; Win.Left = -20000; Win.Top = -20000; Win.ShowActivated = false; Win.ShowInTaskbar = false; }
@@ -380,14 +382,14 @@ namespace OpenUI.Wpf
 
             DockPanel root = new DockPanel();
             Grid bar = new Grid();
-            bar.Margin = new Thickness(16, 14, 16, 10);
+            bar.Margin = new Thickness(24, 16, 24, 12);
             bar.ColumnDefinitions.Add(new ColumnDefinition());
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             HintTextBox pt = new HintTextBox();
             theme.StyleInput(pt, true);
             pt.Placeholder = o.Offline ? "Offline: describe what you want (picks a recorded sample)" : "Describe the UI you want, or ask for a change";
-            pt.HintBrush = theme.Muted; pt.FontSize = 14; pt.Padding = new Thickness(16, 8, 16, 8);
+            pt.HintBrush = theme.TextTertiary; pt.FontSize = 14; pt.Padding = new Thickness(16, 8, 16, 8);
             _prompt = pt;
             if (o.Prompt != "") pt.Text = o.Prompt;   // show the prompt that was given
             _send = new Button(); _send.Content = "Send"; theme.StyleButton(_send, "primary", false, true); _send.Margin = new Thickness(8, 0, 0, 0);
@@ -397,18 +399,24 @@ namespace OpenUI.Wpf
             DockPanel.SetDock(bar, Dock.Top);
             root.Children.Add(bar);
 
-            _status = theme.Label("Ready", 12, false, theme.Muted);
-            _status.Margin = new Thickness(12, 4, 12, 8);
-            DockPanel.SetDock(_status, Dock.Bottom);
-            root.Children.Add(_status);
+            _status = theme.Label("Ready", 12, false, theme.TextTertiary);
+            _status.VerticalAlignment = VerticalAlignment.Center;
+            _dot = new System.Windows.Shapes.Ellipse(); _dot.Width = 8; _dot.Height = 8; _dot.Margin = new Thickness(0, 0, 8, 0); _dot.Fill = theme.TextTertiary;
+            _theme = theme;
+            StackPanel statusRow = new StackPanel(); statusRow.Orientation = Orientation.Horizontal;
+            statusRow.Children.Add(_dot); statusRow.Children.Add(_status);
+            Border statusBar = new Border(); statusBar.Child = statusRow; statusBar.Padding = new Thickness(24, 8, 24, 8);
+            statusBar.Background = theme.Surface; statusBar.BorderBrush = theme.Line; statusBar.BorderThickness = new Thickness(0, 1, 0, 0);
+            DockPanel.SetDock(statusBar, Dock.Bottom);
+            root.Children.Add(statusBar);
 
             TabControl tabs = new TabControl();
-            tabs.Margin = new Thickness(16, 0, 16, 0);
+            tabs.Margin = new Thickness(24, 0, 24, 0);
             tabs.Background = theme.Window; tabs.BorderBrush = theme.Line; tabs.Foreground = theme.Text;
             tabs.Style = (Style)theme.ChromeResources["OuiTabControl"];
             tabs.ItemContainerStyle = (Style)theme.ChromeResources["OuiTabItem"];
             StackPanel surface = new StackPanel();
-            surface.Margin = new Thickness(18);
+            surface.Margin = new Thickness(0, 0, 8, 24);
             ScrollViewer sv = new ScrollViewer();
             sv.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             sv.Content = surface;
@@ -469,7 +477,7 @@ namespace OpenUI.Wpf
         {
             TextBox tb = new TextBox();
             tb.IsReadOnly = true; tb.AcceptsReturn = true;
-            tb.FontFamily = new FontFamily("Consolas"); tb.FontSize = 12.5;
+            tb.FontFamily = theme.FontMono; tb.FontSize = 13;
             tb.Background = theme.Surface; tb.Foreground = theme.Text; tb.BorderThickness = new Thickness(0);
             tb.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             tb.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -500,6 +508,8 @@ namespace OpenUI.Wpf
             if (sb.ToString() != _diagBox.Text) _diagBox.Text = sb.ToString();
             _diagTab.Header = lines.Count == 0 ? "Diagnostics" : "Diagnostics (" + lines.Count + ")";
             _status.Text = Controller.Status;
+            string st = Controller.Status;
+            _dot.Fill = st.StartsWith("Failed") ? _theme.Danger : st == "Done" ? _theme.Success : (st.StartsWith("Generating") || st.StartsWith("Replaying") || st.StartsWith("Offline")) ? _theme.Accent : _theme.TextTertiary;
             _stop.IsEnabled = Controller.Busy;
         }
 

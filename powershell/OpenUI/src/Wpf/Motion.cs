@@ -33,7 +33,7 @@ namespace OpenUI.Wpf
         }
 
         /// <summary>Split "prefix 1,234.5 suffix" into prefix, number text and suffix (false when there is no number).</summary>
-        private static bool Split(string text, out string pre, out string num, out string post)
+        public static bool Split(string text, out string pre, out string num, out string post)
         {
             pre = num = post = "";
             int i = 0;

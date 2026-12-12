@@ -62,7 +62,7 @@ Invoke-Shown 'Import-Module .\openui\OpenUI\OpenUI.psd1'
 
 function New-Capture($ui, [string]$dir) {
     $c = [OuiCapture]::new($ui.Win, $dir, 1920, 1080)
-    $c.SizeClient(1440, 810)
+    $c.SizeClient(1280, 720)
     return $c
 }
 $offDump = ''; $offFrames = 0   # the light-theme video no longer shows the offline window

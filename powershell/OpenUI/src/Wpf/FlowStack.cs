@@ -19,6 +19,16 @@ namespace OpenUI.Wpf
         public string Align { get { return _align; } set { if (_align != value) { _align = value; InvalidateArrange(); } } }
         public string Justify { get { return _justify; } set { if (_justify != value) { _justify = value; InvalidateArrange(); } } }
 
+        /// <summary>> 0: a row whose children share the width equally (like a UniformGrid) and wrap below this minimum width.</summary>
+        private double _equalMin;
+        public double EqualMin { get { return _equalMin; } set { if (_equalMin != value) { _equalMin = value; InvalidateMeasure(); } } }
+
+        private int EqualCols(double aw, int n)
+        {
+            int cols = (int)Math.Floor((aw + _gap) / (_equalMin + _gap));
+            return Math.Max(1, Math.Min(n, cols));
+        }
+
         private List<UIElement> Kids()
         {
             List<UIElement> l = new List<UIElement>();
@@ -43,6 +53,18 @@ namespace OpenUI.Wpf
                     h += k.DesiredSize.Height;
                 }
                 return new Size(w, h + _gap * (kids.Count - 1));
+            }
+            if (_equalMin > 0 && !double.IsInfinity(aw))
+            {
+                int cols = EqualCols(aw, kids.Count);
+                double cw = (aw - _gap * (cols - 1)) / cols, th2 = 0, rowH2 = 0;
+                for (int i = 0; i < kids.Count; i++)
+                {
+                    kids[i].Measure(new Size(cw, inf));
+                    rowH2 = Math.Max(rowH2, kids[i].DesiredSize.Height);
+                    if (i % cols == cols - 1 || i == kids.Count - 1) { th2 += rowH2; rowH2 = 0; }
+                }
+                return new Size(aw, th2 + _gap * (((kids.Count + cols - 1) / cols) - 1));
             }
             if (_wrap)
             {
@@ -119,6 +141,20 @@ namespace OpenUI.Wpf
                     double w = _align == "stretch" ? fin.Width : Math.Min(d.Width, fin.Width);
                     k.Arrange(new Rect(_align == "stretch" ? 0 : CrossOffset(fin.Width, w), y, w, d.Height));
                     y += d.Height + _gap + between;
+                }
+                return fin;
+            }
+            if (_equalMin > 0 && !double.IsInfinity(fin.Width))
+            {
+                int cols = EqualCols(fin.Width, kids.Count);
+                double cw = (fin.Width - _gap * (cols - 1)) / cols, y = 0;
+                for (int r = 0; r * cols < kids.Count; r++)
+                {
+                    double rh = 0;
+                    for (int i = r * cols; i < Math.Min(kids.Count, (r + 1) * cols); i++) rh = Math.Max(rh, kids[i].DesiredSize.Height);
+                    for (int i = r * cols; i < Math.Min(kids.Count, (r + 1) * cols); i++)
+                        kids[i].Arrange(new Rect((i - r * cols) * (cw + _gap), y, cw, rh));
+                    y += rh + _gap;
                 }
                 return fin;
             }

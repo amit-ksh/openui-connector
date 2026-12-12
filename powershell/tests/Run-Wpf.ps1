@@ -88,8 +88,39 @@ Check 'themes build' (([OpenUI.Wpf.Theme]::DarkTheme()).Dark -and -not ([OpenUI.
 Check 'Light is the default theme' (-not ([OpenUI.Wpf.Theme]::Create('Light')).Dark -and -not ([OpenUI.Wpf.Theme]::Create('')).Dark -and ([OpenUI.Wpf.Theme]::Create('Dark')).Dark -and (New-Object OpenUI.Wpf.SurfaceOptions).ThemeName -ceq 'Light' -and (Get-Command Show-OpenUI).Parameters['Theme'].Attributes.Where({ $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues -contains 'Dark')
 $lt = [OpenUI.Wpf.Theme]::Light(); $dk = [OpenUI.Wpf.Theme]::DarkTheme()
 function Hexof($b) { $b.Color.ToString() }
-Check 'light palette: grey canvas, white cards, one blue accent, near-black text' ((Hexof $lt.Window) -ceq '#FFEBEDF0' -and (Hexof $lt.Surface) -ceq '#FFFFFFFF' -and (Hexof $lt.Accent) -ceq '#FF2F6BFF' -and (Hexof $lt.Text) -ceq '#FF1D2125' -and (Hexof $lt.Primary) -ceq '#FF1D2125' -and (Hexof $lt.Muted) -ceq '#FF8A9099' -and $lt.CardRadius -eq 16 -and $lt.Airy)
-Check 'dark palette unchanged: dark canvas, blue primary, 8 px cards' ((Hexof $dk.Window) -ceq '#FF16181D' -and (Hexof $dk.Surface) -ceq '#FF1F2229' -and (Hexof $dk.Primary) -ceq (Hexof $dk.Accent) -and $dk.CardRadius -eq 8 -and -not $dk.Airy)
+$tok = Get-Content -Raw -LiteralPath (Join-Path $script:PsRoot 'OpenUI\design\tokens.json') | ConvertFrom-Json
+$drift = @()
+foreach ($pair in @(@('light', $lt), @('dark', $dk))) {
+    foreach ($p in $tok.color.PSObject.Properties) {
+        $want = $p.Value.($pair[0]).ToUpperInvariant()
+        $got = $pair[1].TokenHex($p.Name)
+        if ($null -eq $got -or $got.ToUpperInvariant() -ne $want) { $drift += "$($pair[0]).$($p.Name): json $want theme $got" }
+    }
+    foreach ($n in [OpenUI.Wpf.Theme]::TokenNames) { if (-not $tok.color.PSObject.Properties[$n]) { $drift += "$($pair[0]).$n missing in tokens.json" } }
+}
+Check 'design tokens: Theme.cs colours equal design/tokens.json (light and dark)' ($drift.Count -eq 0) ($drift -join '; ')
+function Brush-Is($b, [string]$hex) { $b -is [System.Windows.Media.SolidColorBrush] -and $b.Color.ToString().Substring(3).ToUpperInvariant() -eq $hex.Substring(1).ToUpperInvariant() }
+Check 'theme brushes come from the tokens (light)' ((Brush-Is $lt.Window $tok.color.canvas.light) -and (Brush-Is $lt.Surface $tok.color.surface.light) -and (Brush-Is $lt.Muted $tok.color.'text-secondary'.light) -and (Brush-Is $lt.TextTertiary $tok.color.'text-tertiary'.light) -and (Brush-Is $lt.Accent $tok.color.accent.light) -and (Brush-Is $lt.Primary $tok.color.'accent-strong'.light) -and (Brush-Is $lt.Danger $tok.color.danger.light) -and (Brush-Is $lt.ChartMuted $tok.color.'chart-muted'.light))
+Check 'theme brushes come from the tokens (dark)' ((Brush-Is $dk.Window $tok.color.canvas.dark) -and (Brush-Is $dk.Surface $tok.color.surface.dark) -and (Brush-Is $dk.Text $tok.color.text.dark) -and (Brush-Is $dk.Accent $tok.color.accent.dark) -and (Brush-Is $dk.SuccessSubtle $tok.color.'success-subtle'.dark))
+Check 'radius, type and spacing tokens match the theme' ($lt.CardRadius -eq $tok.radius.card -and $lt.ButtonRadius -eq $tok.radius.control -and $lt.InputRadius -eq $tok.radius.control -and $dk.CardRadius -eq $tok.radius.card)
+function Lum($h) { $c = 1..3 | ForEach-Object { $v = [Convert]::ToInt32($h.Substring(2 * $_ - 1, 2), 16) / 255.0; if ($v -le 0.03928) { $v / 12.92 } else { [Math]::Pow(($v + 0.055) / 1.055, 2.4) } }; 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2] }
+function Contrast($a, $b) { $x = Lum $a; $y = Lum $b; if ($x -lt $y) { $t = $x; $x = $y; $y = $t }; ($x + 0.05) / ($y + 0.05) }
+$bad = @()
+foreach ($m in 'light', 'dark') {
+    $c = $tok.color
+    foreach ($pr in @(
+        @('text','canvas',4.5), @('text','surface',4.5), @('text','surface-muted',4.5),
+        @('text-secondary','canvas',4.5), @('text-secondary','surface',4.5), @('text-secondary','surface-muted',4.5),
+        @('text-tertiary','canvas',4.5), @('text-tertiary','surface',4.5), @('text-tertiary','surface-muted',4.5),
+        @('on-accent','accent-strong',4.5), @('on-danger','danger',4.5), @('accent-text','accent-subtle',4.5), @('accent-text','surface',4.5),
+        @('success','success-subtle',4.5), @('success','surface',4.5), @('warning','warning-subtle',4.5), @('warning','surface',4.5),
+        @('danger','danger-subtle',4.5), @('danger','surface',4.5), @('text','success-subtle',4.5), @('text','warning-subtle',4.5), @('text','danger-subtle',4.5), @('text','accent-subtle',4.5),
+        @('chart-muted','surface',3.0), @('chart-strong','surface',3.0), @('data-1','surface',3.0), @('data-2','surface',3.0), @('data-3','surface',3.0), @('data-4','surface',3.0), @('data-5','surface',3.0), @('data-6','surface',3.0))) {
+        $r = Contrast $c.($pr[0]).$m $c.($pr[1]).$m
+        if ($r -lt $pr[2]) { $bad += ('{0} {1} on {2}: {3:N2} < {4}' -f $m, $pr[0], $pr[1], $r, $pr[2]) }
+    }
+}
+Check 'contrast: text pairs >= 4.5:1 and chart ink >= 3:1 in both themes' ($bad.Count -eq 0) ($bad -join '; ')
 Check 'animation is off in tests' (-not [OpenUI.Wpf.Motion]::Enabled)
 
 # ---- 2. every sample streamed in chunks ---------------------------------------------------------
@@ -500,8 +531,8 @@ foreach ($tn in 'Light', 'Dark') {
     $btns = @(Find-Controls $dlg ([System.Windows.Controls.Button]))
     $cancel = $btns | Where-Object { $_.Content -eq 'Cancel' }
     $run = $btns | Where-Object { $_.Content -eq 'Run it' }
-    $mono = @(Find-Controls $dlg ([System.Windows.Controls.TextBlock]) | Where-Object { $_.FontFamily.Source -eq 'Consolas' })
-    $box = @(Find-Controls $dlg ([System.Windows.Controls.Border]))[0]
+    $mono = @(Find-Controls $dlg ([System.Windows.Controls.TextBlock]) | Where-Object { $_.FontFamily.Source -ceq $th.FontMono.Source })
+    $box = $mono[0].Parent
     Check "$tn dialog: title and window brushes" ($dlg.Title -ceq 'Allow this action?' -and (ColorOf $dlg.Background) -ceq (ColorOf $th.Window))
     Check "$tn dialog: primary button uses the theme primary fill, cancel is the secondary surface" ((ColorOf $run.Background) -ceq (ColorOf $th.Primary) -and (ColorOf $cancel.Background) -ceq (ColorOf $th.Surface) -and (ColorOf $run.Foreground) -ceq (ColorOf $th.PrimaryText))
     Check "$tn dialog: arguments in a themed monospace block" ($mono.Count -eq 1 -and $mono[0].Text.Contains('Tool: stop_process') -and $mono[0].Text.Contains('id = "4242"') -and (ColorOf $box.Background) -ceq (ColorOf $th.Sunk) -and (ColorOf $mono[0].Foreground) -ceq (ColorOf $th.Text))
@@ -510,13 +541,8 @@ foreach ($tn in 'Light', 'Dark') {
     $tabs = @([OpenUI.Tests.ChromeProbe]::Tabs($pr))
     $sel = @($tabs | Where-Object { $_ -like '*|True|*' })[0]
     $uns = @($tabs | Where-Object { $_ -like '*|False|*' })[0]
-    if ($tn -eq 'Dark') {
-        Check "$tn tabs: three flat headers, selected has the accent underline" ($tabs.Count -eq 3 -and $sel -ceq ('UI|' + (ColorOf $th.Accent) + '|' + (ColorOf $th.Text) + '|True|#00FFFFFF')) ($tabs -join ' ; ')
-        Check "$tn tabs: unselected header is muted with no underline" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False|*')) ($tabs -join ' ; ')
-    } else {
-        Check "$tn tabs: segmented control, selected header sits on a white pill" ($tabs.Count -eq 3 -and $sel -ceq ('UI|#00FFFFFF|' + (ColorOf $th.Text) + '|True|' + (ColorOf $th.Surface))) ($tabs -join ' ; ')
-        Check "$tn tabs: unselected header is muted on the track" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False|#00FFFFFF')) ($tabs -join ' ; ')
-    }
+    Check "$tn tabs: segmented control, selected header sits on a surface pill" ($tabs.Count -eq 3 -and $sel -ceq ('UI|#00FFFFFF|' + (ColorOf $th.Text) + '|True|' + (ColorOf $th.Surface))) ($tabs -join ' ; ')
+    Check "$tn tabs: unselected header is muted on the track" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False|#00FFFFFF')) ($tabs -join ' ; ')
     Check "$tn scrollbars use the themed style" ([OpenUI.Tests.ChromeProbe]::HasScrollBarStyle($pr))
     $pr.Close(); [void]$pr.WaitForClose(5000)
 }

@@ -76,6 +76,19 @@ namespace OpenUI.Wpf
             string al = RenderCtx.Str(p.Get("align"), "stretch");
             s.Align = al == "baseline" ? "start" : al;
             s.Justify = RenderCtx.Str(p.Get("justify"), "start");
+            // a row of cards / metrics shares the width equally and wraps under 220 px per cell
+            s.EqualMin = 0;
+            if (airy && !s.Vertical)
+            {
+                List<object> kids = RenderCtx.List(p.Get("children"));
+                bool all = kids.Count >= 2;
+                foreach (object k in kids)
+                {
+                    string tn = Ast.IsElement(k) ? ((OMap)k).Get("typeName") as string : null;
+                    if (tn != "Card" && tn != "Metric") { all = false; break; }
+                }
+                if (all) s.EqualMin = 220;
+            }
         }
 
         public static void Visible(UIElement e, bool visible)
@@ -162,8 +175,10 @@ namespace OpenUI.Wpf
                 delegate(RenderCtx c, OMap n)
                 {
                     StackPanel sp = new StackPanel();
-                    sp.Children.Add(c.Theme.Label("", 18, true, null));
-                    sp.Children.Add(c.Theme.Label("", 12, false, c.Theme.Muted));
+                    TextBlock ct = c.Theme.Label("", 20, true, null); ct.FontFamily = c.Theme.FontDisplay;
+                    sp.Children.Add(ct);
+                    TextBlock cs = c.Theme.Label("", 12, false, c.Theme.Muted); cs.Margin = new Thickness(0, 2, 0, 0);
+                    sp.Children.Add(cs);
                     return sp;
                 },
                 delegate(FrameworkElement el, OMap n, RenderCtx c)
@@ -184,24 +199,34 @@ namespace OpenUI.Wpf
                     OMap p = Props(n);
                     SetText(t, RenderCtx.Text(p.Get("text")));
                     string size = RenderCtx.Str(p.Get("size"), "default");
-                    t.FontSize = size.StartsWith("small") ? 12 : size.StartsWith("large") ? 20 : 14;
-                    t.FontWeight = size.EndsWith("heavy") ? FontWeights.Bold : FontWeights.Normal;
+                    bool big = size.StartsWith("large");
+                    t.FontSize = size.StartsWith("small") ? 12 : big ? 20 : 14;
+                    t.FontFamily = big ? c.Theme.FontDisplay : c.Theme.FontText;
+                    t.FontWeight = size.EndsWith("heavy") ? FontWeights.SemiBold : FontWeights.Normal;
+                    t.Foreground = size.StartsWith("small") ? c.Theme.Muted : c.Theme.Text;
                 });
 
             Reg(ctx, "Label",
-                delegate(RenderCtx c, OMap n) { return c.Theme.Label("", 12, true, null); },
+                delegate(RenderCtx c, OMap n) { TextBlock lb = c.Theme.Label("", 12, false, c.Theme.Text); lb.FontWeight = FontWeights.Medium; return lb; },
                 delegate(FrameworkElement el, OMap n, RenderCtx c) { SetText((TextBlock)el, RenderCtx.Text(Props(n).Get("text"))); });
 
             RegD(ctx, "Callout", CalloutDrop,
                 delegate(RenderCtx c, OMap n)
                 {
                     Border b = new Border();
-                    b.CornerRadius = new CornerRadius(6); b.Padding = new Thickness(12, 10, 12, 10);
-                    b.BorderThickness = new Thickness(4, 0, 0, 0);
+                    b.CornerRadius = new CornerRadius(c.Theme.CardRadius); b.Padding = new Thickness(16, 12, 16, 12);
+                    Grid g = new Grid();
+                    g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    g.ColumnDefinitions.Add(new ColumnDefinition());
+                    TextBlock icon = c.Theme.Label("", 16, true, null);
+                    icon.FontFamily = new FontFamily("Segoe UI Symbol"); icon.Margin = new Thickness(0, 0, 12, 0); icon.VerticalAlignment = VerticalAlignment.Top;
                     StackPanel sp = new StackPanel();
-                    sp.Children.Add(c.Theme.Label("", 13, true, null));
-                    sp.Children.Add(c.Theme.Label("", 13, false, null));
-                    b.Child = sp;
+                    sp.Children.Add(c.Theme.Label("", 14, true, null));
+                    TextBlock desc = c.Theme.Label("", 14, false, null); desc.Margin = new Thickness(0, 2, 0, 0);
+                    sp.Children.Add(desc);
+                    Grid.SetColumn(sp, 1);
+                    g.Children.Add(icon); g.Children.Add(sp);
+                    b.Child = g;
                     return b;
                 },
                 delegate(FrameworkElement el, OMap n, RenderCtx c)
@@ -210,8 +235,13 @@ namespace OpenUI.Wpf
                     OMap p = Props(n);
                     string v = RenderCtx.Str(p.Get("variant"), "neutral");
                     b.Background = c.Theme.ToneBg(v);
-                    b.BorderBrush = c.Theme.Tone(v);
-                    StackPanel sp = (StackPanel)b.Child;
+                    Grid g = (Grid)b.Child;
+                    TextBlock icon = (TextBlock)g.Children[0];
+                    Brush tone = v == "neutral" ? c.Theme.Text : c.Theme.Tone(v);
+                    icon.Foreground = tone; icon.Text = v == "success" ? "\u2713" : v == "warning" ? "\u26a0" : (v == "error" || v == "danger") ? "\u2715" : "\u2139";
+                    StackPanel sp = (StackPanel)g.Children[1];
+                    ((TextBlock)sp.Children[0]).Foreground = tone;
+                    ((TextBlock)sp.Children[1]).Foreground = c.Theme.Text;
                     SetText((TextBlock)sp.Children[0], RenderCtx.Text(p.Get("title")));
                     SetText((TextBlock)sp.Children[1], RenderCtx.Text(p.Get("description")));
                     object bound = p.Get("visible");
@@ -319,9 +349,18 @@ namespace OpenUI.Wpf
                 delegate(RenderCtx c, OMap n)
                 {
                     StackPanel sp = new StackPanel();
-                    sp.Children.Add(c.Theme.Label("", 12, false, c.Theme.Muted));
-                    sp.Children.Add(c.Theme.Label("", c.Theme.Airy ? 34 : 24, true, null));
-                    sp.Children.Add(c.Theme.Label("", 12, true, null));
+                    TextBlock lab = c.Theme.Label("", 12, false, c.Theme.Muted); lab.FontWeight = FontWeights.Medium;
+                    sp.Children.Add(lab);
+                    StackPanel row = new StackPanel(); row.Orientation = Orientation.Horizontal; row.Margin = new Thickness(0, 0, 0, 0);
+                    TextBlock num = c.Theme.Label("", 36, true, null);
+                    num.FontFamily = c.Theme.FontDisplay; num.TextWrapping = TextWrapping.NoWrap;
+                    System.Windows.Documents.Typography.SetNumeralAlignment(num, FontNumeralAlignment.Tabular);
+                    TextBlock unit = c.Theme.Label("", 16, false, c.Theme.TextTertiary);
+                    unit.TextWrapping = TextWrapping.NoWrap; unit.VerticalAlignment = VerticalAlignment.Bottom; unit.Margin = new Thickness(6, 0, 0, 7);
+                    row.Children.Add(num); row.Children.Add(unit);
+                    sp.Children.Add(row);
+                    TextBlock d = c.Theme.Label("", 12, false, null); d.FontWeight = FontWeights.Medium; d.Margin = new Thickness(0, 2, 0, 0);
+                    sp.Children.Add(d);
                     return sp;
                 },
                 delegate(FrameworkElement el, OMap n, RenderCtx c)
@@ -329,12 +368,22 @@ namespace OpenUI.Wpf
                     StackPanel sp = (StackPanel)el;
                     OMap p = Props(n);
                     SetText((TextBlock)sp.Children[0], RenderCtx.Text(p.Get("label")));
+                    StackPanel row = (StackPanel)sp.Children[1];
+                    TextBlock num = (TextBlock)row.Children[0], unit = (TextBlock)row.Children[1];
+                    string value = RenderCtx.Text(p.Get("value")), pre, nt, post;
+                    if (Motion.Split(value, out pre, out nt, out post) && post.Trim() != "" && pre.Trim() == "")
+                    {
+                        // "1419.9 MB" / "12 total": the number is the figure, the rest is a small unit
+                        value = pre + nt; SetText(unit, post.Trim()); Visible(unit, true);
+                    }
+                    else { SetText(unit, ""); Visible(unit, false); }
                     Meta mm = RenderCtx.MetaOf(sp);
-                    if (mm != null) Motion.CountUp((TextBlock)sp.Children[1], RenderCtx.Text(p.Get("value")), mm);
-                    else SetText((TextBlock)sp.Children[1], RenderCtx.Text(p.Get("value")));
+                    if (mm != null) Motion.CountUp(num, value, mm);
+                    else SetText(num, value);
                     TextBlock d = (TextBlock)sp.Children[2];
                     SetText(d, RenderCtx.Text(p.Get("delta")));
-                    d.Foreground = c.Theme.Tone(RenderCtx.Str(p.Get("variant"), "neutral"));
+                    string var = RenderCtx.Str(p.Get("variant"), "neutral");
+                    d.Foreground = var == "neutral" ? c.Theme.TextTertiary : c.Theme.Tone(var);
                     Visible(d, d.Text != "");
                 });
 
@@ -344,7 +393,7 @@ namespace OpenUI.Wpf
                     StackPanel sp = new StackPanel();
                     sp.Children.Add(c.Theme.Label("", 12, false, c.Theme.Muted));
                     ProgressBar pb = new ProgressBar();
-                    pb.Height = c.Theme.Airy ? 6 : 8; pb.Foreground = c.Theme.Accent; pb.Background = c.Theme.Sunk; pb.BorderThickness = new Thickness(0);
+                    pb.Height = c.Theme.Airy ? 6 : 8; pb.Foreground = c.Theme.Accent; pb.Background = c.Theme.Line; pb.BorderThickness = new Thickness(0);
                     if (c.Theme.Airy) { pb.Template = c.Theme.ProgressTemplate; pb.Margin = new Thickness(0, 4, 0, 0); }
                     sp.Children.Add(pb);
                     return sp;
