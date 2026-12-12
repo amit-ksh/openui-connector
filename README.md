@@ -14,6 +14,8 @@
 
 Built for the Burn The Chat buildathon, Renderer track.
 
+**User guide (Godot, Blender, PowerShell):** [docs/guide.html](docs/guide.html), one page covering install, first UI, tools, safety and connecting a model. Download it or clone the repo and open it in a browser (GitHub shows HTML files as source).
+
 Two products in one addon:
 
 - **Editor dock**: type a prompt, watch real Controls stream into the dock, tweak sliders and press buttons. Host tools let the answer read the selected node and (after you confirm) change it, undoably.
@@ -277,7 +279,7 @@ Declared: **4.4+**. Nothing in the code uses an API newer than 4.4 that we could
 
 ## Docs
 
-`docs/` holds the design notes: [architecture](docs/02-architecture.md), [Godot adapter](docs/05-godot-adapter.md), [testing](docs/10-testing-and-conformance.md), [decisions](docs/12-decisions.md), [handoff](docs/HANDOFF.md).
+The user guide is [docs/guide.html](docs/guide.html). `docs/` also holds the design notes: [architecture](docs/02-architecture.md), [Godot adapter](docs/05-godot-adapter.md), [testing](docs/10-testing-and-conformance.md), [decisions](docs/12-decisions.md), [handoff](docs/HANDOFF.md).
 
 ## License
 
