@@ -17,6 +17,10 @@ static func defaults() -> Dictionary:
 		"TabItem": OUILayoutComponents.TabItem.new(),
 		"Accordion": OUILayoutComponents.Accordion.new(),
 		"AccordionItem": OUILayoutComponents.AccordionItem.new(),
+		"Steps": OUIExtraComponents.Steps.new(),
+		"StepsItem": OUIExtraComponents.StepsItem.new(),
+		"Carousel": OUIExtraComponents.Carousel.new(),
+		"Modal": OUIExtraComponents.Modal.new(),
 		# content
 		"TextContent": OUIContentComponents.TextContent.new(),
 		"Label": OUIContentComponents.FieldLabel.new(),
@@ -28,9 +32,16 @@ static func defaults() -> Dictionary:
 		"Metric": OUIContentComponents.Metric.new(),
 		"ProgressBar": OUIContentComponents.ProgressBarView.new(),
 		"Table": OUITableComponents.Table.new(),
+		"Icon": OUIExtraComponents.IconView.new(),
+		"ImageGallery": OUIExtraComponents.ImageGallery.new(),
+		"CodeBlock": OUIExtraComponents.CodeBlock.new(),
+		"MarkDownRenderer": OUIExtraComponents.MarkDownRenderer.new(),
 		# charts
 		"BarChart": OUIChartView.BarChart.new(),
 		"LineChart": OUIChartView.LineChart.new(),
+		"AreaChart": OUIChartView.AreaChart.new(),
+		"HorizontalBarChart": OUIChartView.HorizontalBarChart.new(),
+		"RadarChart": OUIChartView.RadarChart.new(),
 		"PieChart": OUIChartView.PieChart.new(),
 		# forms
 		"Form": OUIFormComponents.Form.new(),
@@ -42,7 +53,9 @@ static func defaults() -> Dictionary:
 		"CheckBoxGroup": OUIFormComponents.ToggleGroup.new(),
 		"SwitchGroup": switches,
 		"RadioGroup": OUIFormComponents.RadioGroupField.new(),
+		"DatePicker": OUIExtraComponents.DatePicker.new(),
 		# buttons
 		"Button": OUIButtonComponents.ButtonView.new(),
 		"Buttons": OUIButtonComponents.ButtonRow.new(),
+		"IconButton": OUIExtraComponents.IconButton.new(),
 	}

@@ -6,7 +6,7 @@
    "description": "Flex container. direction: \"row\"|\"column\" (default \"column\"). gap: \"none\"|\"xs\"|\"s\"|\"m\"|\"l\"|\"xl\"|\"2xl\" (default \"m\"). align: \"start\"|\"center\"|\"end\"|\"stretch\"|\"baseline\". justify: \"start\"|\"center\"|\"end\"|\"between\"|\"around\"|\"evenly\"."
   },
   "Card": {
-   "signature": "Card(children: (TextContent | CardHeader | Callout | Image | Separator | PieChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | Tabs | Stack)[], variant?: \"card\" | \"sunk\" | \"clear\", direction?: \"row\" | \"column\", gap?: \"none\" | \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"2xl\", align?: \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\", justify?: \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\", wrap?: boolean)",
+   "signature": "Card(children: (TextContent | MarkDownRenderer | CardHeader | Callout | CodeBlock | Image | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps | Tabs | Carousel | Stack)[], variant?: \"card\" | \"sunk\" | \"clear\", direction?: \"row\" | \"column\", gap?: \"none\" | \"xs\" | \"s\" | \"m\" | \"l\" | \"xl\" | \"2xl\", align?: \"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\", justify?: \"start\" | \"center\" | \"end\" | \"between\" | \"around\" | \"evenly\", wrap?: boolean)",
    "description": "Styled container. variant: \"card\" (default, elevated) | \"sunk\" (recessed) | \"clear\" (transparent). Always full width. Accepts all Stack flex params (default: direction \"column\"). Cards flex to share space in row/wrap layouts."
   },
   "CardHeader": {
@@ -42,7 +42,7 @@
    "description": "Form container with fields and explicit action buttons"
   },
   "FormControl": {
-   "signature": "FormControl(label: string, input: Input | TextArea | Select | Slider | CheckBoxGroup | RadioGroup, hint?: string)",
+   "signature": "FormControl(label: string, input: Input | TextArea | Select | DatePicker | Slider | CheckBoxGroup | RadioGroup, hint?: string)",
    "description": "Field with label, input component, and optional hint text"
   },
   "Label": {
@@ -106,7 +106,7 @@
    "description": "Tabbed container"
   },
   "TabItem": {
-   "signature": "TabItem(value: string, trigger: string, content: (TextContent | CardHeader | Callout | Image | Separator | PieChart | BarChart | LineChart | Table | TagBlock | Form | Buttons)[])",
+   "signature": "TabItem(value: string, trigger: string, content: (TextContent | MarkDownRenderer | CardHeader | Callout | CodeBlock | Image | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps)[])",
    "description": "value is unique id, trigger is tab label, content is array of components"
   },
   "Accordion": {
@@ -114,11 +114,11 @@
    "description": "Collapsible sections"
   },
   "AccordionItem": {
-   "signature": "AccordionItem(value: string, trigger: string, content: (TextContent | CardHeader | Callout | Image | Separator | PieChart | BarChart | LineChart | Table | TagBlock | Form | Buttons)[])",
+   "signature": "AccordionItem(value: string, trigger: string, content: (TextContent | MarkDownRenderer | CardHeader | Callout | CodeBlock | Image | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps)[])",
    "description": "value is unique id, trigger is section title"
   },
   "Tag": {
-   "signature": "Tag(text: string, icon?: string, size?: \"sm\" | \"md\" | \"lg\", variant?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\")",
+   "signature": "Tag(text: string, icon?: Icon, size?: \"sm\" | \"md\" | \"lg\", variant?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\")",
    "description": "Styled tag/badge with optional Icon and variant"
   },
   "TagBlock": {
@@ -141,6 +141,58 @@
    "signature": "Series(category: string, values: number[])",
    "description": "One data series; use null for a missing value"
   },
+  "Steps": {
+   "signature": "Steps(items: StepsItem[])",
+   "description": "Step-by-step guide"
+  },
+  "StepsItem": {
+   "signature": "StepsItem(title: string, details: string)",
+   "description": "title and details text for one step"
+  },
+  "Carousel": {
+   "signature": "Carousel(children: (TextContent | MarkDownRenderer | CardHeader | Callout | CodeBlock | Image | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps)[][], variant?: \"card\" | \"sunk\")",
+   "description": "Horizontal scrollable carousel"
+  },
+  "Modal": {
+   "signature": "Modal(title: string, open?: $binding<boolean>, children: (TextContent | MarkDownRenderer | CardHeader | Callout | CodeBlock | Image | ImageGallery | Separator | HorizontalBarChart | RadarChart | PieChart | AreaChart | BarChart | LineChart | Table | TagBlock | Form | Buttons | IconButton | Steps)[], size?: \"sm\" | \"md\" | \"lg\")",
+   "description": "Modal dialog. open is a reactive $boolean binding — set to true to open, X/Escape/backdrop auto-closes. Put Form with buttons inside children."
+  },
+  "DatePicker": {
+   "signature": "DatePicker(name: string, mode?: \"single\" | \"range\", rules?: {required?: boolean, email?: boolean, url?: boolean, numeric?: boolean, min?: number, max?: number, minLength?: number, maxLength?: number, pattern?: string}, value?: $binding<any>)",
+   "description": ""
+  },
+  "Icon": {
+   "signature": "Icon(name: string, category?: string)",
+   "description": "A lucide icon by kebab-case name (e.g. 'circle-check'). Optional category picks a topical fallback when the name doesn't resolve."
+  },
+  "IconButton": {
+   "signature": "IconButton(name: string, icon: Icon, action?: ActionExpression, variant?: \"primary\" | \"secondary\" | \"tertiary\", size?: \"extra-small\" | \"small\" | \"medium\" | \"large\", shape?: \"square\" | \"circle\")",
+   "description": "Icon-only button. name is the accessible label and the action label; icon is an Icon; action fires on click."
+  },
+  "AreaChart": {
+   "signature": "AreaChart(labels: string[], series: Series[], variant?: \"linear\" | \"natural\" | \"step\", xLabel?: string, yLabel?: string, height?: number)",
+   "description": "Filled area under lines; use for cumulative totals or volume trends over time"
+  },
+  "HorizontalBarChart": {
+   "signature": "HorizontalBarChart(labels: string[], series: Series[], variant?: \"grouped\" | \"stacked\", xLabel?: string, yLabel?: string)",
+   "description": "Horizontal bars; prefer when category labels are long or for ranked lists"
+  },
+  "RadarChart": {
+   "signature": "RadarChart(labels: string[], series: Series[])",
+   "description": "Spider/web chart; use for comparing multiple variables across one or more entities"
+  },
+  "ImageGallery": {
+   "signature": "ImageGallery(images: {src: string, alt?: string, details?: string}[])",
+   "description": "Gallery grid of images with modal preview"
+  },
+  "CodeBlock": {
+   "signature": "CodeBlock(language: string, codeString: string)",
+   "description": "Syntax-highlighted code block"
+  },
+  "MarkDownRenderer": {
+   "signature": "MarkDownRenderer(textMarkdown: string, variant?: \"clear\" | \"card\" | \"sunk\")",
+   "description": "Renders markdown text with optional container variant"
+  },
   "Metric": {
    "signature": "Metric(label: string, value: string, delta?: string, variant?: \"neutral\" | \"success\" | \"warning\" | \"danger\")",
    "description": "Big number with a caption, e.g. a KPI or a game stat. delta is a short change note such as \"+4%\"."
@@ -159,11 +211,16 @@
     "TabItem",
     "Accordion",
     "AccordionItem",
+    "Steps",
+    "StepsItem",
+    "Carousel",
+    "Modal",
     "Separator"
    ],
    "notes": [
     "- Use Stack direction \"row\" for side-by-side content; wrap=true gives a flowing grid.",
-    "- Use Tabs for alternative views of the same data."
+    "- Use Tabs for alternative views of the same data.",
+    "- Modal open is a $boolean binding: a Button with Action([@Set($open, true)]) opens it; the close button resets it."
    ]
   },
   {
@@ -177,7 +234,11 @@
     "Tag",
     "TagBlock",
     "Metric",
-    "ProgressBar"
+    "ProgressBar",
+    "Icon",
+    "ImageGallery",
+    "CodeBlock",
+    "MarkDownRenderer"
    ],
    "notes": [
     "- Image src must be a res:// path of the game; other URLs are not loaded.",
@@ -199,6 +260,9 @@
    "components": [
     "BarChart",
     "LineChart",
+    "AreaChart",
+    "HorizontalBarChart",
+    "RadarChart",
     "PieChart",
     "Series"
    ],
@@ -222,7 +286,8 @@
     "RadioGroup",
     "RadioItem",
     "SwitchGroup",
-    "SwitchItem"
+    "SwitchItem",
+    "DatePicker"
    ],
    "notes": [
     "- Every field needs a unique name. Bind a field to a $variable with the trailing value argument to read it elsewhere.",
@@ -233,7 +298,8 @@
    "name": "Buttons",
    "components": [
     "Button",
-    "Buttons"
+    "Buttons",
+    "IconButton"
    ],
    "notes": [
     "- Button action: Action([@Set($x, 1), @ToAssistant(\"msg\")]) or a mutation @Run(...)."
@@ -349,6 +415,45 @@
    "Series": {
     "$ref": "#/$defs/Series"
    },
+   "Steps": {
+    "$ref": "#/$defs/Steps"
+   },
+   "StepsItem": {
+    "$ref": "#/$defs/StepsItem"
+   },
+   "Carousel": {
+    "$ref": "#/$defs/Carousel"
+   },
+   "Modal": {
+    "$ref": "#/$defs/Modal"
+   },
+   "DatePicker": {
+    "$ref": "#/$defs/DatePicker"
+   },
+   "Icon": {
+    "$ref": "#/$defs/Icon"
+   },
+   "IconButton": {
+    "$ref": "#/$defs/IconButton"
+   },
+   "AreaChart": {
+    "$ref": "#/$defs/AreaChart"
+   },
+   "HorizontalBarChart": {
+    "$ref": "#/$defs/HorizontalBarChart"
+   },
+   "RadarChart": {
+    "$ref": "#/$defs/RadarChart"
+   },
+   "ImageGallery": {
+    "$ref": "#/$defs/ImageGallery"
+   },
+   "CodeBlock": {
+    "$ref": "#/$defs/CodeBlock"
+   },
+   "MarkDownRenderer": {
+    "$ref": "#/$defs/MarkDownRenderer"
+   },
    "Metric": {
     "$ref": "#/$defs/Metric"
    },
@@ -392,6 +497,19 @@
    "LineChart",
    "PieChart",
    "Series",
+   "Steps",
+   "StepsItem",
+   "Carousel",
+   "Modal",
+   "DatePicker",
+   "Icon",
+   "IconButton",
+   "AreaChart",
+   "HorizontalBarChart",
+   "RadarChart",
+   "ImageGallery",
+   "CodeBlock",
+   "MarkDownRenderer",
    "Metric",
    "ProgressBar"
   ],
@@ -465,19 +583,37 @@
          "$ref": "#/$defs/TextContent"
         },
         {
+         "$ref": "#/$defs/MarkDownRenderer"
+        },
+        {
          "$ref": "#/$defs/CardHeader"
         },
         {
          "$ref": "#/$defs/Callout"
         },
         {
+         "$ref": "#/$defs/CodeBlock"
+        },
+        {
          "$ref": "#/$defs/Image"
+        },
+        {
+         "$ref": "#/$defs/ImageGallery"
         },
         {
          "$ref": "#/$defs/Separator"
         },
         {
+         "$ref": "#/$defs/HorizontalBarChart"
+        },
+        {
+         "$ref": "#/$defs/RadarChart"
+        },
+        {
          "$ref": "#/$defs/PieChart"
+        },
+        {
+         "$ref": "#/$defs/AreaChart"
         },
         {
          "$ref": "#/$defs/BarChart"
@@ -498,7 +634,16 @@
          "$ref": "#/$defs/Buttons"
         },
         {
+         "$ref": "#/$defs/IconButton"
+        },
+        {
+         "$ref": "#/$defs/Steps"
+        },
+        {
          "$ref": "#/$defs/Tabs"
+        },
+        {
+         "$ref": "#/$defs/Carousel"
         },
         {
          "$ref": "#/$defs/Stack"
@@ -744,6 +889,9 @@
        },
        {
         "$ref": "#/$defs/Select"
+       },
+       {
+        "$ref": "#/$defs/DatePicker"
        },
        {
         "$ref": "#/$defs/Slider"
@@ -1375,19 +1523,37 @@
          "$ref": "#/$defs/TextContent"
         },
         {
+         "$ref": "#/$defs/MarkDownRenderer"
+        },
+        {
          "$ref": "#/$defs/CardHeader"
         },
         {
          "$ref": "#/$defs/Callout"
         },
         {
+         "$ref": "#/$defs/CodeBlock"
+        },
+        {
          "$ref": "#/$defs/Image"
+        },
+        {
+         "$ref": "#/$defs/ImageGallery"
         },
         {
          "$ref": "#/$defs/Separator"
         },
         {
+         "$ref": "#/$defs/HorizontalBarChart"
+        },
+        {
+         "$ref": "#/$defs/RadarChart"
+        },
+        {
          "$ref": "#/$defs/PieChart"
+        },
+        {
+         "$ref": "#/$defs/AreaChart"
         },
         {
          "$ref": "#/$defs/BarChart"
@@ -1406,6 +1572,12 @@
         },
         {
          "$ref": "#/$defs/Buttons"
+        },
+        {
+         "$ref": "#/$defs/IconButton"
+        },
+        {
+         "$ref": "#/$defs/Steps"
         }
        ]
       }
@@ -1452,19 +1624,37 @@
          "$ref": "#/$defs/TextContent"
         },
         {
+         "$ref": "#/$defs/MarkDownRenderer"
+        },
+        {
          "$ref": "#/$defs/CardHeader"
         },
         {
          "$ref": "#/$defs/Callout"
         },
         {
+         "$ref": "#/$defs/CodeBlock"
+        },
+        {
          "$ref": "#/$defs/Image"
+        },
+        {
+         "$ref": "#/$defs/ImageGallery"
         },
         {
          "$ref": "#/$defs/Separator"
         },
         {
+         "$ref": "#/$defs/HorizontalBarChart"
+        },
+        {
+         "$ref": "#/$defs/RadarChart"
+        },
+        {
          "$ref": "#/$defs/PieChart"
+        },
+        {
+         "$ref": "#/$defs/AreaChart"
         },
         {
          "$ref": "#/$defs/BarChart"
@@ -1483,6 +1673,12 @@
         },
         {
          "$ref": "#/$defs/Buttons"
+        },
+        {
+         "$ref": "#/$defs/IconButton"
+        },
+        {
+         "$ref": "#/$defs/Steps"
         }
        ]
       }
@@ -1503,7 +1699,7 @@
       "type": "string"
      },
      "icon": {
-      "type": "string"
+      "$ref": "#/$defs/Icon"
      },
      "size": {
       "type": "string",
@@ -1692,6 +1888,499 @@
     ],
     "additionalProperties": false,
     "description": "One data series; use null for a missing value"
+   },
+   "Steps": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/StepsItem"
+      }
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "additionalProperties": false,
+    "description": "Step-by-step guide"
+   },
+   "StepsItem": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "details": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "details"
+    ],
+    "additionalProperties": false,
+    "description": "title and details text for one step"
+   },
+   "Carousel": {
+    "type": "object",
+    "properties": {
+     "children": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/TextContent"
+         },
+         {
+          "$ref": "#/$defs/MarkDownRenderer"
+         },
+         {
+          "$ref": "#/$defs/CardHeader"
+         },
+         {
+          "$ref": "#/$defs/Callout"
+         },
+         {
+          "$ref": "#/$defs/CodeBlock"
+         },
+         {
+          "$ref": "#/$defs/Image"
+         },
+         {
+          "$ref": "#/$defs/ImageGallery"
+         },
+         {
+          "$ref": "#/$defs/Separator"
+         },
+         {
+          "$ref": "#/$defs/HorizontalBarChart"
+         },
+         {
+          "$ref": "#/$defs/RadarChart"
+         },
+         {
+          "$ref": "#/$defs/PieChart"
+         },
+         {
+          "$ref": "#/$defs/AreaChart"
+         },
+         {
+          "$ref": "#/$defs/BarChart"
+         },
+         {
+          "$ref": "#/$defs/LineChart"
+         },
+         {
+          "$ref": "#/$defs/Table"
+         },
+         {
+          "$ref": "#/$defs/TagBlock"
+         },
+         {
+          "$ref": "#/$defs/Form"
+         },
+         {
+          "$ref": "#/$defs/Buttons"
+         },
+         {
+          "$ref": "#/$defs/IconButton"
+         },
+         {
+          "$ref": "#/$defs/Steps"
+         }
+        ]
+       }
+      }
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "card",
+       "sunk"
+      ]
+     }
+    },
+    "required": [
+     "children"
+    ],
+    "additionalProperties": false,
+    "description": "Horizontal scrollable carousel"
+   },
+   "Modal": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "open": {
+      "type": "boolean"
+     },
+     "children": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/TextContent"
+        },
+        {
+         "$ref": "#/$defs/MarkDownRenderer"
+        },
+        {
+         "$ref": "#/$defs/CardHeader"
+        },
+        {
+         "$ref": "#/$defs/Callout"
+        },
+        {
+         "$ref": "#/$defs/CodeBlock"
+        },
+        {
+         "$ref": "#/$defs/Image"
+        },
+        {
+         "$ref": "#/$defs/ImageGallery"
+        },
+        {
+         "$ref": "#/$defs/Separator"
+        },
+        {
+         "$ref": "#/$defs/HorizontalBarChart"
+        },
+        {
+         "$ref": "#/$defs/RadarChart"
+        },
+        {
+         "$ref": "#/$defs/PieChart"
+        },
+        {
+         "$ref": "#/$defs/AreaChart"
+        },
+        {
+         "$ref": "#/$defs/BarChart"
+        },
+        {
+         "$ref": "#/$defs/LineChart"
+        },
+        {
+         "$ref": "#/$defs/Table"
+        },
+        {
+         "$ref": "#/$defs/TagBlock"
+        },
+        {
+         "$ref": "#/$defs/Form"
+        },
+        {
+         "$ref": "#/$defs/Buttons"
+        },
+        {
+         "$ref": "#/$defs/IconButton"
+        },
+        {
+         "$ref": "#/$defs/Steps"
+        }
+       ]
+      }
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "sm",
+       "md",
+       "lg"
+      ]
+     }
+    },
+    "required": [
+     "title",
+     "children"
+    ],
+    "additionalProperties": false,
+    "description": "Modal dialog. open is a reactive $boolean binding — set to true to open, X/Escape/backdrop auto-closes. Put Form with buttons inside children."
+   },
+   "DatePicker": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "single",
+       "range"
+      ]
+     },
+     "rules": {
+      "type": "object",
+      "properties": {
+       "required": {
+        "type": "boolean"
+       },
+       "email": {
+        "type": "boolean"
+       },
+       "url": {
+        "type": "boolean"
+       },
+       "numeric": {
+        "type": "boolean"
+       },
+       "min": {
+        "type": "number"
+       },
+       "max": {
+        "type": "number"
+       },
+       "minLength": {
+        "type": "number"
+       },
+       "maxLength": {
+        "type": "number"
+       },
+       "pattern": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "value": {}
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "Icon": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false,
+    "description": "A lucide icon by kebab-case name (e.g. 'circle-check'). Optional category picks a topical fallback when the name doesn't resolve."
+   },
+   "IconButton": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "icon": {
+      "$ref": "#/$defs/Icon"
+     },
+     "action": {
+      "$ref": "#/$defs/ActionExpression"
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "primary",
+       "secondary",
+       "tertiary"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "extra-small",
+       "small",
+       "medium",
+       "large"
+      ]
+     },
+     "shape": {
+      "type": "string",
+      "enum": [
+       "square",
+       "circle"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "icon"
+    ],
+    "additionalProperties": false,
+    "description": "Icon-only button. name is the accessible label and the action label; icon is an Icon; action fires on click."
+   },
+   "AreaChart": {
+    "type": "object",
+    "properties": {
+     "labels": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "series": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Series"
+      }
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "linear",
+       "natural",
+       "step"
+      ]
+     },
+     "xLabel": {
+      "type": "string"
+     },
+     "yLabel": {
+      "type": "string"
+     },
+     "height": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "labels",
+     "series"
+    ],
+    "additionalProperties": false,
+    "description": "Filled area under lines; use for cumulative totals or volume trends over time"
+   },
+   "HorizontalBarChart": {
+    "type": "object",
+    "properties": {
+     "labels": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "series": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Series"
+      }
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "grouped",
+       "stacked"
+      ]
+     },
+     "xLabel": {
+      "type": "string"
+     },
+     "yLabel": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "labels",
+     "series"
+    ],
+    "additionalProperties": false,
+    "description": "Horizontal bars; prefer when category labels are long or for ranked lists"
+   },
+   "RadarChart": {
+    "type": "object",
+    "properties": {
+     "labels": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "series": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Series"
+      }
+     }
+    },
+    "required": [
+     "labels",
+     "series"
+    ],
+    "additionalProperties": false,
+    "description": "Spider/web chart; use for comparing multiple variables across one or more entities"
+   },
+   "ImageGallery": {
+    "type": "object",
+    "properties": {
+     "images": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "src": {
+         "type": "string"
+        },
+        "alt": {
+         "type": "string"
+        },
+        "details": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "src"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "images"
+    ],
+    "additionalProperties": false,
+    "description": "Gallery grid of images with modal preview"
+   },
+   "CodeBlock": {
+    "type": "object",
+    "properties": {
+     "language": {
+      "type": "string"
+     },
+     "codeString": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "language",
+     "codeString"
+    ],
+    "additionalProperties": false,
+    "description": "Syntax-highlighted code block"
+   },
+   "MarkDownRenderer": {
+    "type": "object",
+    "properties": {
+     "textMarkdown": {
+      "type": "string"
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "clear",
+       "card",
+       "sunk"
+      ]
+     }
+    },
+    "required": [
+     "textMarkdown"
+    ],
+    "additionalProperties": false,
+    "description": "Renders markdown text with optional container variant"
    },
    "ActionExpression": {
     "anyOf": [

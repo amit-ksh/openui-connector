@@ -10,7 +10,7 @@ extends VBoxContainer
 const LIBRARY_PATH := "res://addons/openui/libraries/openui-godot.library.json"
 const SAMPLES_DIR := "res://addons/openui/samples/"
 const AUTO_SAMPLE := "Auto (match prompt)"
-const OFFLINE_SAMPLES := ["node_tuning", "shop", "dashboard"]
+const OFFLINE_SAMPLES := ["node_tuning", "shop", "dashboard", "showcase"]
 const OK_COLOR := Color(0.45, 0.8, 0.5)
 const BUSY_COLOR := Color(0.95, 0.75, 0.3)
 const ERR_COLOR := Color(0.95, 0.4, 0.4)

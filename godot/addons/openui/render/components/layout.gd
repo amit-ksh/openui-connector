@@ -16,13 +16,16 @@ static func make_box(props: Dictionary) -> Container:
 	if props.get("wrap") == true:
 		var f := HFlowContainer.new() if not vertical else VFlowContainer.new()
 		return f
+	if OUIJustifyBox.mode_of(props.get("justify")) >= 0:
+		return OUIJustifyBox.new()
 	var b := BoxContainer.new()
 	b.vertical = vertical
 	return b
 
 
 static func box_shape(props: Dictionary) -> String:
-	return "%s/%s" % [props.get("direction", "column"), props.get("wrap") == true]
+	var spread: bool = OUIJustifyBox.mode_of(props.get("justify")) >= 0 and props.get("wrap") != true
+	return "%s/%s/%s" % [props.get("direction", "column"), props.get("wrap") == true, spread]
 
 
 static func style_box(box: Container, props: Dictionary) -> void:
@@ -31,6 +34,11 @@ static func style_box(box: Container, props: Dictionary) -> void:
 	if box is FlowContainer:
 		box.add_theme_constant_override("h_separation", gap)
 		box.add_theme_constant_override("v_separation", gap)
+	elif box is OUIJustifyBox:
+		var jb := box as OUIJustifyBox
+		jb.vertical = props.get("direction", "column") != "row"
+		jb.gap = gap
+		jb.mode = OUIJustifyBox.mode_of(props.get("justify")) as OUIJustifyBox.Mode
 	elif box is BoxContainer:
 		(box as BoxContainer).alignment = JUSTIFY.get(props.get("justify", "start"), BoxContainer.ALIGNMENT_BEGIN)
 	# Cross-axis alignment is a size flag on each child.

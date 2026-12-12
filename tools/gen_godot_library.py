@@ -11,7 +11,8 @@ up = json.loads((root / "upstream/openui-react-ui.spec.json").read_text(encoding
 KEEP = """Stack Card CardHeader TextContent Callout Separator Image Table Col Form FormControl Label
 Input TextArea Select SelectItem Slider CheckBoxGroup CheckBoxItem RadioGroup RadioItem SwitchGroup
 SwitchItem Button Buttons Tabs TabItem Accordion AccordionItem Tag TagBlock BarChart LineChart
-PieChart Series""".split()
+PieChart Series Steps StepsItem Carousel Modal DatePicker Icon IconButton AreaChart HorizontalBarChart
+RadarChart ImageGallery CodeBlock MarkDownRenderer""".split()
 EXTRA = {
     "Metric": ("Metric(label: string, value: string, delta?: string, variant?: \"neutral\" | \"success\" | \"warning\" | \"danger\")",
         "Big number with a caption, e.g. a KPI or a game stat. delta is a short change note such as \"+4%\".",
@@ -45,9 +46,6 @@ for name in KEEP:
     c = up["components"][name]
     comps[name] = {**c, "signature": trim_sig(c["signature"])}
     defs[name] = trim_schema(up["schema"]["$defs"][name])
-# Icon is not part of this library: Tag keeps its icon slot (same positions) as a plain, ignored string.
-comps["Tag"]["signature"] = comps["Tag"]["signature"].replace("icon?: Icon", "icon?: string")
-defs["Tag"]["properties"]["icon"] = {"type": "string"}
 # Shared data definitions (ActionExpression, ...) are inlined by OUILibrary.
 for name, d in up["schema"]["$defs"].items():
     if name not in up["schema"]["properties"]:
@@ -61,23 +59,25 @@ schema = {"$schema": up["schema"]["$schema"], "type": "object", "properties": pr
           "required": list(comps), "additionalProperties": False, "$defs": defs}
 
 groups = [
-    {"name": "Layout", "components": ["Stack", "Tabs", "TabItem", "Accordion", "AccordionItem", "Separator"], "notes": [
+    {"name": "Layout", "components": ["Stack", "Tabs", "TabItem", "Accordion", "AccordionItem", "Steps", "StepsItem", "Carousel", "Modal", "Separator"], "notes": [
         "- Use Stack direction \"row\" for side-by-side content; wrap=true gives a flowing grid.",
-        "- Use Tabs for alternative views of the same data."]},
-    {"name": "Content", "components": ["Card", "CardHeader", "TextContent", "Callout", "Image", "Tag", "TagBlock", "Metric", "ProgressBar"], "notes": [
+        "- Use Tabs for alternative views of the same data.",
+        "- Modal open is a $boolean binding: a Button with Action([@Set($open, true)]) opens it; the close button resets it."]},
+    {"name": "Content", "components": ["Card", "CardHeader", "TextContent", "Callout", "Image", "Tag", "TagBlock", "Metric", "ProgressBar", "Icon", "ImageGallery", "CodeBlock", "MarkDownRenderer"], "notes": [
         "- Image src must be a res:// path of the game; other URLs are not loaded.",
         "- Use Metric for headline numbers and ProgressBar for health, XP or loading values."]},
     {"name": "Tables", "components": ["Table", "Col"], "notes": [
         "- Table is column-oriented: Table([Col(\"Name\", names), Col(\"Qty\", counts, \"number\")])."]},
-    {"name": "Charts", "components": ["BarChart", "LineChart", "PieChart", "Series"], "notes": [
+    {"name": "Charts", "components": ["BarChart", "LineChart", "AreaChart", "HorizontalBarChart", "RadarChart", "PieChart", "Series"], "notes": [
         "- BarChart/LineChart take labels plus Series(category, values); PieChart takes labels and values."]},
     {"name": "Forms", "components": ["Form", "FormControl", "Label", "Input", "TextArea", "Select", "SelectItem", "Slider",
-        "CheckBoxGroup", "CheckBoxItem", "RadioGroup", "RadioItem", "SwitchGroup", "SwitchItem"], "notes": [
+        "CheckBoxGroup", "CheckBoxItem", "RadioGroup", "RadioItem", "SwitchGroup", "SwitchItem", "DatePicker"], "notes": [
         "- Every field needs a unique name. Bind a field to a $variable with the trailing value argument to read it elsewhere.",
         "- Slider value is an array with one number, e.g. defaultValue [50]."]},
-    {"name": "Buttons", "components": ["Button", "Buttons"], "notes": [
+    {"name": "Buttons", "components": ["Button", "Buttons", "IconButton"], "notes": [
         "- Button action: Action([@Set($x, 1), @ToAssistant(\"msg\")]) or a mutation @Run(...)."]},
 ]
 out = {"root": "Stack", "components": comps, "componentGroups": groups, "schema": schema}
-(root / "openui-godot.library.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+with open(root / "openui-godot.library.json", "w", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 print(len(comps), "components")

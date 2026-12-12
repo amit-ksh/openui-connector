@@ -1,5 +1,6 @@
 ## Display components: TextContent, Label, CardHeader, Callout, Image, Tag, TagBlock,
 ## Metric, ProgressBar. Model text always goes into Label (plain text, never BBCode).
+## The Image loader (`load_image`) is shared with ImageGallery.
 class_name OUIContentComponents
 extends RefCounted
 
@@ -16,6 +17,15 @@ static func new_label(wrap := true) -> Label:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
+
+
+## `res://` textures only (or whatever `ctx.image_resolver` returns); otherwise null.
+static func load_image(src: String, ctx: OUIRenderCtx) -> Texture2D:
+	if ctx.image_resolver.is_valid():
+		return ctx.image_resolver.call(src)
+	if src.begins_with("res://") and ResourceLoader.exists(src):
+		return load(src) as Texture2D
+	return null
 
 
 class TextContent:
@@ -119,31 +129,36 @@ class ImageView:
 		var tex_rect := control.get_child(0) as TextureRect
 		if not control.has_meta("src") or control.get_meta("src") != src:
 			control.set_meta("src", src)
-			tex_rect.texture = _load(src, ctx)
+			tex_rect.texture = OUIContentComponents.load_image(src, ctx)
 		tex_rect.visible = tex_rect.texture != null
 		OUIRenderCtx.set_text(alt, OUIRenderCtx.text(props.get("alt")))
 		alt.visible = alt.text != "" and tex_rect.texture == null
 
-	func _load(src: String, ctx: OUIRenderCtx) -> Texture2D:
-		if ctx.image_resolver.is_valid():
-			return ctx.image_resolver.call(src)
-		if src.begins_with("res://") and ResourceLoader.exists(src):
-			return load(src) as Texture2D
-		return null
 
 
+## A pill (Label with an OUITag* variation) with an optional Icon drawn in front of it.
 class Tag:
 	extends OUIComponent
 
 	func create(_ctx: OUIRenderCtx, _node: Dictionary) -> Control:
-		var l := OUIContentComponents.new_label(false)
-		l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		return l
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		var icon := OUIIconView.new()
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.visible = false
+		row.add_child(icon)
+		row.add_child(OUIContentComponents.new_label(false))
+		return row
 
 	func update(control: Control, node: Dictionary, _ctx: OUIRenderCtx) -> void:
 		var props: Dictionary = node["props"]
-		OUIRenderCtx.set_text(control, OUIRenderCtx.text(props.get("text")))
-		OUIRenderCtx.vary(control, "OUITag" + String(props.get("variant", "neutral")).capitalize())
+		var icon := control.get_child(0) as OUIIconView
+		icon.icon_name = OUIExtraComponents.icon_name_of(props.get("icon"))
+		icon.visible = icon.icon_name != ""
+		var label := control.get_child(1) as Label
+		OUIRenderCtx.set_text(label, OUIRenderCtx.text(props.get("text")))
+		OUIRenderCtx.vary(label, "OUITag" + String(props.get("variant", "neutral")).capitalize())
 
 
 class TagBlock:

@@ -16,7 +16,7 @@ You are continuing work on **openui-connector**, a native **OpenUI Lang renderer
 ## Done so far
 
 - `core/`: pure GDScript port of lang-core (lexer, parser incl. streaming, evaluator, store, merge, serialize, validation, query manager, host-agnostic `OUIRuntime`). Conformance **59/59** program and **12/12** interactions (`bash tools/conformance.sh`).
-- `render/`: `OUIReconciler` (stable keys, once-per-frame, in-place updates), `OUIComponent` extension API, 31 component renderers, `OUITheme`. LibrarySpec `libraries/openui-godot.library.json` (37 entries).
+- `render/`: `OUIReconciler` (stable keys, once-per-frame, in-place updates), `OUIComponent` extension API, component renderers, `OUITheme`, markdown (escaped), animated charts. LibrarySpec `libraries/openui-godot.library.json` (50 entries).
 - `net/`: OpenAI-compatible SSE client (`HTTPClient`, polled), replay client, prompt builder (golden-tested), messages.
 - `runtime/openui_surface.gd`: `OpenUISurface` Control; `demo/shop/` themed in-game shop; `demo/render_demo.tscn`.
 - `editor/` and `plugin.gd`: dock (prompt, live UI, source, diagnostics, history, offline samples, settings), `OUIEditorTools` host tools with whitelists, confirm dialog and `EditorUndoRedoManager`.

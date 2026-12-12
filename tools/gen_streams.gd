@@ -8,7 +8,7 @@
 extends SceneTree
 
 const SAMPLES_DIR := "res://addons/openui/samples/"
-const NAMES := ["dashboard", "shop", "node_tuning", "node_tuning_reset"]
+const NAMES := ["dashboard", "shop", "node_tuning", "node_tuning_reset", "showcase"]
 
 
 func _init() -> void:

@@ -4,7 +4,7 @@
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 status=0
 "$ROOT/tools/conformance.sh" || status=1
-for t in render_runner prompt_runner transport_runner surface_runner editor_runner; do
+for t in render_runner render_extra_runner prompt_runner transport_runner surface_runner editor_runner; do
 	if [ -f "$ROOT/godot/tests/$t.gd" ]; then
 		# Capture first: a pipeline would hide Godot's exit code behind grep's.
 		out="$("$ROOT/tools/godot.sh" --headless --path "$ROOT/godot" --script "res://tests/$t.gd" 2>&1)"

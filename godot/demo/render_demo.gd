@@ -3,7 +3,7 @@
 extends Control
 
 const LIBRARY := "res://addons/openui/libraries/openui-godot.library.json"
-const SAMPLES := ["tuning_panel", "shop", "dashboard"]
+const SAMPLES := ["tuning_panel", "shop", "dashboard", "showcase"]
 const CHUNK_CHARS := 12
 const CHUNK_INTERVAL := 0.04
 

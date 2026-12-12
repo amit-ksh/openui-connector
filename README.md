@@ -111,7 +111,7 @@ flowchart LR
 | Folder (`godot/addons/openui/`) | Role | Editor-only? |
 |---|---|---|
 | `core/` | Lexer, parser (batch and streaming), evaluator, store, query manager, `OUIRuntime`. No Node or Control classes. A port of `@openuidev/lang-core` | no |
-| `render/` | `OUIReconciler`, `OUIComponent` base, 31 component renderers (37 library entries incl. data-only helpers), default theme | no |
+| `render/` | `OUIReconciler`, `OUIComponent` base, component renderers for 50 library entries (incl. data-only helpers), default theme | no |
 | `net/` | OpenAI-compatible SSE client, replay client, prompt builder, messages | no |
 | `runtime/` | `OpenUISurface` | no |
 | `editor/` | Dock, settings, host tools (`OUIEditorTools`) | yes |
@@ -148,11 +148,11 @@ The library (`libraries/openui-godot.library.json`) follows the official `@openu
 | `CardHeader` | `VBoxContainer` of two `Label`s |
 | `Callout` | `PanelContainer` with title and description (auto-dismiss via `visible` binding) |
 | `Image` | `TextureRect` |
-| `Tag`, `TagBlock` | `Label` with variation, `HFlowContainer` |
+| `Tag`, `TagBlock` | `HBoxContainer` (icon + pill `Label`), `HFlowContainer` |
 | `Metric` | `VBoxContainer` of `Label`s (extra) |
 | `ProgressBar` | `ProgressBar` (extra) |
 | `Table`, `Col` | `GridContainer`, cells hold text or components |
-| `BarChart`, `LineChart`, `PieChart`, `Series` | `OUIChartView`, one `Control` drawing with `_draw()` |
+| `BarChart`, `LineChart`, `AreaChart`, `HorizontalBarChart`, `RadarChart`, `PieChart`, `Series`, `Slice` | `OUIChartView`, one `Control` drawing with `_draw()`; animated on data change, hover tooltips |
 | `Form`, `FormControl` | `VBoxContainer` |
 | `Input` | `LineEdit` |
 | `TextArea` | `TextEdit` |
@@ -162,6 +162,14 @@ The library (`libraries/openui-godot.library.json`) follows the official `@openu
 | `SwitchGroup`, `SwitchItem` | `CheckButton`s |
 | `RadioGroup`, `RadioItem` | `CheckBox`es acting as a radio set |
 | `Button`, `Buttons` | `Button`, `BoxContainer` |
+| `IconButton`, `Icon` | `Button` + `OUIIconView` (built-in vector icons drawn with `_draw()`) |
+| `Steps`, `StepsItem` | `VBoxContainer` of numbered rows |
+| `Carousel` | paged `PanelContainer` with prev/next `Button`s |
+| `Modal` | in-surface overlay (`top_level` dim + `PanelContainer`), `open` binding, Esc closes |
+| `DatePicker` | `LineEdit` date field(s), single or range |
+| `ImageGallery` | `HFlowContainer` of `TextureRect`s |
+| `CodeBlock` | read-only `CodeEdit` |
+| `MarkDownRenderer` | `RichTextLabel` with escaped, whitelisted BBCode only |
 
 Data-only helper components (`Col`, `Series`, `SelectItem`, `*Item`) are consumed by their parent rather than drawn on their own.
 
