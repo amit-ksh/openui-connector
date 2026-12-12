@@ -45,6 +45,62 @@ namespace OpenUI.Wpf
             "<Trigger Property=\"IsEnabled\" Value=\"False\"><Setter Property=\"Opacity\" Value=\"0.5\"/></Trigger>" +
             "</ControlTemplate.Triggers></ControlTemplate>";
 
+        private static string Hx(Brush b) { return ((SolidColorBrush)b).Color.ToString(); }
+        private ResourceDictionary _chrome;
+
+        /// <summary>
+        /// Styles for the window chrome in this theme: flat tab headers with an accent underline
+        /// (keys OuiTabControl, OuiTabItem) and thin scrollbars (implicit ScrollBar style).
+        /// Constant XAML of this library with theme colours substituted; never model text.
+        /// </summary>
+        public ResourceDictionary ChromeResources
+        {
+            get
+            {
+                if (_chrome != null) return _chrome;
+                string thumb = Hx(Dark ? Hex("#5A6172") : Hex("#B4BAC6"));
+                string x =
+                    "<ResourceDictionary " + Ns + ">" +
+                    "<Style x:Key=\"OuiTabItem\" TargetType=\"{x:Type TabItem}\">" +
+                    "<Setter Property=\"Foreground\" Value=\"" + Hx(Muted) + "\"/>" +
+                    "<Setter Property=\"FontSize\" Value=\"13\"/>" +
+                    "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"{x:Type TabItem}\">" +
+                    "<Border x:Name=\"bd\" Background=\"Transparent\" BorderBrush=\"Transparent\" BorderThickness=\"0,0,0,2\" Padding=\"14,7,14,7\" Margin=\"0,0,2,0\">" +
+                    "<ContentPresenter ContentSource=\"Header\" RecognizesAccessKey=\"False\" TextElement.Foreground=\"{TemplateBinding Foreground}\"/></Border>" +
+                    "<ControlTemplate.Triggers>" +
+                    "<Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter Property=\"Foreground\" Value=\"" + Hx(Text) + "\"/></Trigger>" +
+                    "<Trigger Property=\"IsSelected\" Value=\"True\"><Setter Property=\"Foreground\" Value=\"" + Hx(Text) + "\"/>" +
+                    "<Setter TargetName=\"bd\" Property=\"BorderBrush\" Value=\"" + Hx(Accent) + "\"/></Trigger>" +
+                    "</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>" +
+                    "<Style x:Key=\"OuiTabControl\" TargetType=\"{x:Type TabControl}\">" +
+                    "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"{x:Type TabControl}\"><DockPanel>" +
+                    "<Border DockPanel.Dock=\"Top\" BorderBrush=\"" + Hx(Line) + "\" BorderThickness=\"0,0,0,1\"><TabPanel IsItemsHost=\"True\" Background=\"Transparent\"/></Border>" +
+                    "<Border Background=\"{TemplateBinding Background}\"><ContentPresenter ContentSource=\"SelectedContent\"/></Border>" +
+                    "</DockPanel></ControlTemplate></Setter.Value></Setter></Style>" +
+                    "<ControlTemplate x:Key=\"OuiThumbT\" TargetType=\"{x:Type Thumb}\"><Border x:Name=\"t\" Background=\"" + thumb + "\" CornerRadius=\"3\" Margin=\"2\"/>" +
+                    "<ControlTemplate.Triggers><Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter TargetName=\"t\" Property=\"Background\" Value=\"" + Hx(Muted) + "\"/></Trigger></ControlTemplate.Triggers></ControlTemplate>" +
+                    "<ControlTemplate x:Key=\"OuiPageT\" TargetType=\"{x:Type RepeatButton}\"><Border Background=\"Transparent\"/></ControlTemplate>" +
+                    "<Style TargetType=\"{x:Type ScrollBar}\"><Setter Property=\"Background\" Value=\"Transparent\"/>" +
+                    "<Setter Property=\"Width\" Value=\"10\"/><Setter Property=\"MinWidth\" Value=\"10\"/>" +
+                    "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"{x:Type ScrollBar}\"><Grid Background=\"Transparent\">" +
+                    "<Track x:Name=\"PART_Track\" IsDirectionReversed=\"True\">" +
+                    "<Track.DecreaseRepeatButton><RepeatButton Command=\"{x:Static ScrollBar.PageUpCommand}\" Template=\"{StaticResource OuiPageT}\"/></Track.DecreaseRepeatButton>" +
+                    "<Track.IncreaseRepeatButton><RepeatButton Command=\"{x:Static ScrollBar.PageDownCommand}\" Template=\"{StaticResource OuiPageT}\"/></Track.IncreaseRepeatButton>" +
+                    "<Track.Thumb><Thumb Template=\"{StaticResource OuiThumbT}\"/></Track.Thumb></Track></Grid></ControlTemplate></Setter.Value></Setter>" +
+                    "<Style.Triggers><Trigger Property=\"Orientation\" Value=\"Horizontal\"><Setter Property=\"Width\" Value=\"Auto\"/><Setter Property=\"MinWidth\" Value=\"0\"/>" +
+                    "<Setter Property=\"Height\" Value=\"10\"/><Setter Property=\"MinHeight\" Value=\"10\"/>" +
+                    "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"{x:Type ScrollBar}\"><Grid Background=\"Transparent\">" +
+                    "<Track x:Name=\"PART_Track\" IsDirectionReversed=\"False\">" +
+                    "<Track.DecreaseRepeatButton><RepeatButton Command=\"{x:Static ScrollBar.PageLeftCommand}\" Template=\"{StaticResource OuiPageT}\"/></Track.DecreaseRepeatButton>" +
+                    "<Track.IncreaseRepeatButton><RepeatButton Command=\"{x:Static ScrollBar.PageRightCommand}\" Template=\"{StaticResource OuiPageT}\"/></Track.IncreaseRepeatButton>" +
+                    "<Track.Thumb><Thumb Template=\"{StaticResource OuiThumbT}\"/></Track.Thumb></Track></Grid></ControlTemplate></Setter.Value></Setter>" +
+                    "</Trigger></Style.Triggers></Style>" +
+                    "</ResourceDictionary>";
+                _chrome = (ResourceDictionary)XamlReader.Parse(x);
+                return _chrome;
+            }
+        }
+
         public static Brush Hex(string hex)
         {
             Color c = (Color)ColorConverter.ConvertFromString(hex);

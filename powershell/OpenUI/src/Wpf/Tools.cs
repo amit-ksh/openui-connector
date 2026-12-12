@@ -66,6 +66,8 @@ namespace OpenUI.Wpf
         public readonly Dictionary<string, ToolDef> Defs = new Dictionary<string, ToolDef>();
         public Dispatcher Ui;
         public Window Owner;
+        /// <summary>Theme of the host window; the confirm dialog uses it (light when null).</summary>
+        public Theme Theme;
         /// <summary>true: calls are queued for the caller's runspace (TryTake/Complete).</summary>
         public bool CallerMode;
         /// <summary>Tests: decides a mutation confirmation without a dialog.</summary>
@@ -143,7 +145,7 @@ namespace OpenUI.Wpf
                 }
                 Ui.BeginInvoke(DispatcherPriority.Background, new Action(delegate
                 {
-                    if (!ConfirmDialog.Ask(Owner, d, a)) { Record(d, a, "denied"); p.Reject("Denied: you did not allow " + d.Name + "."); }
+                    if (!ConfirmDialog.Ask(Owner, d, a, Theme)) { Record(d, a, "denied"); p.Reject("Denied: you did not allow " + d.Name + "."); }
                     else Execute(d, a, p);
                 }));
                 return p;
@@ -283,38 +285,53 @@ namespace OpenUI.Wpf
             return sb.ToString();
         }
 
-        public static bool Ask(Window owner, ToolDef d, OMap args)
+        public static bool Ask(Window owner, ToolDef d, OMap args) { return Ask(owner, d, args, null); }
+
+        public static bool Ask(Window owner, ToolDef d, OMap args, Theme theme)
         {
+            Window w = Build(owner, d, args, theme);
+            w.ShowDialog();
+            return w.Tag is bool && (bool)w.Tag;
+        }
+
+        /// <summary>Builds the themed dialog without showing it (Tag becomes true when "Run it" is pressed).</summary>
+        public static Window Build(Window owner, ToolDef d, OMap args, Theme theme)
+        {
+            if (theme == null) theme = Theme.Light();
             Window w = new Window();
-            w.Title = "OpenUI - confirm action";
+            w.Title = "Allow this action?";
             w.SizeToContent = SizeToContent.WidthAndHeight;
-            w.MaxWidth = 560;
+            w.MinWidth = 420; w.MaxWidth = 560;
             w.ResizeMode = ResizeMode.NoResize;
             w.ShowInTaskbar = false;
             w.Topmost = true;
+            w.Background = theme.Window;
+            System.Windows.Documents.TextElement.SetForeground(w, theme.Text);
             if (owner != null && owner.IsVisible) { w.Owner = owner; w.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
             else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             StackPanel sp = new StackPanel();
-            sp.Margin = new Thickness(18);
-            TextBlock head = new TextBlock();
-            head.Text = "The generated interface wants to run a tool that changes things. Allow it?";
-            head.TextWrapping = TextWrapping.Wrap; head.FontWeight = FontWeights.SemiBold; head.Margin = new Thickness(0, 0, 0, 10);
-            TextBlock body = new TextBlock();
-            body.Text = Describe(d, args);
+            sp.Margin = new Thickness(20);
+            TextBlock head = theme.Label("The generated interface wants to run a tool that changes things. Allow it?", 14, true, theme.Text);
+            head.Margin = new Thickness(0, 0, 0, 12);
+            TextBlock body = theme.Label(Describe(d, args).TrimEnd(), 13, false, theme.Text);
             body.FontFamily = new System.Windows.Media.FontFamily("Consolas");
-            body.TextWrapping = TextWrapping.Wrap;
+            Border box = new Border();
+            box.Background = theme.Sunk; box.BorderBrush = theme.Line; box.BorderThickness = new Thickness(1);
+            box.CornerRadius = new CornerRadius(6); box.Padding = new Thickness(12, 10, 12, 10);
+            box.Child = body;
             StackPanel row = new StackPanel();
-            row.Orientation = Orientation.Horizontal; row.HorizontalAlignment = HorizontalAlignment.Right; row.Margin = new Thickness(0, 14, 0, 0);
-            Button no = new Button(); no.Content = "Cancel"; no.IsCancel = true; no.IsDefault = true; no.Padding = new Thickness(18, 5, 18, 5); no.Margin = new Thickness(0, 0, 8, 0);
-            Button yes = new Button(); yes.Content = "Run it"; yes.Padding = new Thickness(18, 5, 18, 5);
-            bool ok = false;
-            yes.Click += delegate { ok = true; w.Close(); };
+            row.Orientation = Orientation.Horizontal; row.HorizontalAlignment = HorizontalAlignment.Right; row.Margin = new Thickness(0, 16, 0, 0);
+            Button no = new Button(); no.Content = "Cancel"; no.IsCancel = true; no.IsDefault = true; theme.StyleButton(no, "secondary", false); no.Margin = new Thickness(0, 0, 8, 0);
+            Button yes = new Button(); yes.Content = "Run it"; theme.StyleButton(yes, "primary", false);
+            no.Padding = new Thickness(18, 6, 18, 6); yes.Padding = new Thickness(18, 6, 18, 6);
+            w.Tag = false;
+            yes.Click += delegate { w.Tag = true; w.Close(); };
             no.Click += delegate { w.Close(); };
             row.Children.Add(no); row.Children.Add(yes);
-            sp.Children.Add(head); sp.Children.Add(body); sp.Children.Add(row);
+            sp.Children.Add(head); sp.Children.Add(box); sp.Children.Add(row);
             w.Content = sp;
-            w.ShowDialog();
-            return ok;
+            w.Loaded += delegate { no.Focus(); };
+            return w;
         }
     }
 

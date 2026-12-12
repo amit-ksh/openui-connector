@@ -373,6 +373,7 @@ namespace OpenUI.Wpf
             Win.Title = o.Title;
             Win.Width = 980; Win.Height = 720;
             Win.Background = theme.Window;
+            Win.Resources.MergedDictionaries.Add(theme.ChromeResources);
             System.Windows.Documents.TextElement.SetForeground(Win, theme.Text);
             if (o.Offscreen) { Win.WindowStartupLocation = WindowStartupLocation.Manual; Win.Left = -20000; Win.Top = -20000; Win.ShowActivated = false; Win.ShowInTaskbar = false; }
             else Win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -388,6 +389,7 @@ namespace OpenUI.Wpf
             pt.Placeholder = o.Offline ? "Offline: describe what you want (picks a recorded sample)" : "Describe the UI you want, or ask for a change";
             pt.HintBrush = theme.Muted; pt.FontSize = 14; pt.Padding = new Thickness(8, 6, 8, 6);
             _prompt = pt;
+            if (o.Prompt != "") pt.Text = o.Prompt;   // show the prompt that was given
             _send = new Button(); _send.Content = "Send"; theme.StyleButton(_send, "primary", false); _send.Margin = new Thickness(8, 0, 0, 0);
             _stop = new Button(); _stop.Content = "Stop"; theme.StyleButton(_stop, "secondary", false); _stop.Margin = new Thickness(8, 0, 0, 0);
             Grid.SetColumn(_send, 1); Grid.SetColumn(_stop, 2);
@@ -403,6 +405,8 @@ namespace OpenUI.Wpf
             TabControl tabs = new TabControl();
             tabs.Margin = new Thickness(10, 0, 10, 0);
             tabs.Background = theme.Window; tabs.BorderBrush = theme.Line; tabs.Foreground = theme.Text;
+            tabs.Style = (Style)theme.ChromeResources["OuiTabControl"];
+            tabs.ItemContainerStyle = (Style)theme.ChromeResources["OuiTabItem"];
             StackPanel surface = new StackPanel();
             surface.Margin = new Thickness(18);
             ScrollViewer sv = new ScrollViewer();
@@ -420,7 +424,7 @@ namespace OpenUI.Wpf
             Controller = new SurfaceController(o, surface, theme);
             Controller.Rec.Ctx.Owner = Win;
             Controller.Rec.Ctx.Offscreen = o.Offscreen;
-            if (o.Broker != null) o.Broker.Owner = Win;
+            if (o.Broker != null) { o.Broker.Owner = Win; o.Broker.Theme = theme; }
             Controller.Changed += Refresh;
             _send.Click += delegate { SendPrompt(); };
             _stop.Click += delegate { Controller.Stop(); };
@@ -504,6 +508,7 @@ namespace OpenUI.Wpf
         public bool IsOpen { get { return _open; } }
         public string Title { get { return WpfHost.Invoke<string>(delegate { return Win.Title; }); } }
         public string Source { get { return _open ? WpfHost.Invoke<string>(delegate { return Controller.Source; }) : _finalSource; } }
+        public string PromptText { get { return WpfHost.Invoke<string>(delegate { return _prompt.Text; }); } }
         public string Status { get { return WpfHost.Invoke<string>(delegate { return Controller.Status; }); } }
         public bool IsBusy { get { return _open && WpfHost.Invoke<bool>(delegate { return Controller.Busy; }); } }
 

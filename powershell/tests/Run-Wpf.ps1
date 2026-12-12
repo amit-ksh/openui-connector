@@ -451,6 +451,7 @@ try {
     $key = ConvertTo-SecureString 'sk-e2e-key' -AsPlainText -Force
     Set-OpenUIEndpoint -BaseUrl $fake.BaseUrl -Model 'fake-model' -ApiKey $key
     $h = Show-OpenUI -Prompt 'a dashboard' -Offscreen
+    Check 'prompt box shows the -Prompt text' ($h.PromptText -ceq 'a dashboard')
     Check 'LLM stream: generation finishes' ($h.WaitIdle(15000))
     Start-Sleep -Milliseconds 300
     Check 'LLM stream: program received intact' ($h.Source.TrimEnd() -ceq $dashSrc.TrimEnd()) "$($h.Source.Length) vs $($dashSrc.Length)"
@@ -477,6 +478,38 @@ try {
     $h2.Close()
 }
 finally { $fake.Dispose(); & $script:ModuleInfo { $script:Endpoint.Model = ''; $script:Endpoint.BaseUrl = ''; $script:Endpoint.ApiKey = $null } }
+# ---- 13. host chrome follows the theme: tabs, scrollbars, confirm dialog; prompt box shows the prompt ------------------------------
+$refsC = @([OpenUI.Wpf.WpfHost].Assembly.Location, ([OpenUI.Core.Library]).Assembly.Location, [System.Windows.Window].Assembly.Location,
+    [System.Windows.UIElement].Assembly.Location, [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlType].Assembly.Location)
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $refsC += @('System.dll', 'System.Core.dll') }
+else { $refsC += @('System.Runtime', 'System.Collections', 'System.Threading', 'System.ObjectModel', 'System.ComponentModel.Primitives') }
+if (-not ('OpenUI.Tests.ChromeProbe' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'ChromeProbe.cs') -ReferencedAssemblies $refsC }
+function ColorOf($b) { if ($b -is [System.Windows.Media.SolidColorBrush]) { $b.Color.ToString() } else { '-' } }
+function Find-Controls($root, [type]$t) { $a = New-Object System.Collections.ArrayList; Walk $root $a; $a | Where-Object { $_ -is $t } }
+$cdef = New-Object OpenUI.Wpf.ToolDef
+$cdef.Name = 'stop_process'; $cdef.Description = 'Stop a process by id.'; $cdef.Mutation = $true
+foreach ($tn in 'Light', 'Dark') {
+    $th = if ($tn -eq 'Dark') { [OpenUI.Wpf.Theme]::DarkTheme() } else { [OpenUI.Wpf.Theme]::Light() }
+    $dlg = [OpenUI.Wpf.ConfirmDialog]::Build($null, $cdef, (Json '{"id":"4242"}'), $th)
+    $btns = @(Find-Controls $dlg ([System.Windows.Controls.Button]))
+    $cancel = $btns | Where-Object { $_.Content -eq 'Cancel' }
+    $run = $btns | Where-Object { $_.Content -eq 'Run it' }
+    $mono = @(Find-Controls $dlg ([System.Windows.Controls.TextBlock]) | Where-Object { $_.FontFamily.Source -eq 'Consolas' })
+    $box = @(Find-Controls $dlg ([System.Windows.Controls.Border]))[0]
+    Check "$tn dialog: title and window brushes" ($dlg.Title -ceq 'Allow this action?' -and (ColorOf $dlg.Background) -ceq (ColorOf $th.Window))
+    Check "$tn dialog: primary button is the accent, cancel is the secondary surface" ((ColorOf $run.Background) -ceq (ColorOf $th.Accent) -and (ColorOf $cancel.Background) -ceq (ColorOf $th.Surface) -and (ColorOf $run.Foreground) -ceq (ColorOf $th.AccentText))
+    Check "$tn dialog: arguments in a themed monospace block" ($mono.Count -eq 1 -and $mono[0].Text.Contains('Tool: stop_process') -and $mono[0].Text.Contains('id = "4242"') -and (ColorOf $box.Background) -ceq (ColorOf $th.Sunk) -and (ColorOf $mono[0].Foreground) -ceq (ColorOf $th.Text))
+    Check "$tn dialog: Esc cancels, Enter hits Cancel unless Run it is focused" ($cancel.IsCancel -and $cancel.IsDefault -and -not $run.IsDefault -and -not $run.IsCancel)
+    $pr = Show-OpenUI -Source 'root = TextContent("chrome")' -Offscreen -Theme $tn -Title 'chrome'
+    $tabs = @([OpenUI.Tests.ChromeProbe]::Tabs($pr))
+    $sel = @($tabs | Where-Object { $_ -like '*|True' })[0]
+    $uns = @($tabs | Where-Object { $_ -like '*|False' })[0]
+    Check "$tn tabs: three flat headers, selected has the accent underline" ($tabs.Count -eq 3 -and $sel -ceq ('UI|' + (ColorOf $th.Accent) + '|' + (ColorOf $th.Text) + '|True')) ($tabs -join ' ; ')
+    Check "$tn tabs: unselected header is muted with no underline" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False')) ($tabs -join ' ; ')
+    Check "$tn scrollbars use the themed style" ([OpenUI.Tests.ChromeProbe]::HasScrollBarStyle($pr))
+    $pr.Close(); [void]$pr.WaitForClose(5000)
+}
+
 Check 'no unhandled dispatcher exceptions' ([OpenUI.Wpf.WpfHost]::UnhandledErrors.Count -eq 0) (([OpenUI.Wpf.WpfHost]::UnhandledErrors) -join ';')
 
 Write-Host ('wpf {0}/{1}' -f $script:passed, $script:total)
