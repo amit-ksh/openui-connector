@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenUI connector docs</title>
-<meta name="claude:search" content="Documentation site for the OpenUI connector, which renders streaming OpenUI Lang as native UI in Godot, Blender and PowerShell WPF windows. A dark docs layout with a searchable left sidebar, short step-by-step pages and copyable code blocks, styled with a green glow, grid lines and condensed uppercase headings. Covers install, first UI, tools, safety and connecting a model.">
+<meta name="claude:search" content="Documentation site for the OpenUI connector, which renders streaming OpenUI Lang as native UI in Godot, Blender and PowerShell WPF windows. A dark docs layout with a searchable left sidebar, short step-by-step pages and copyable code blocks, styled with a green glow, grid lines and condensed uppercase headings. Covers downloads and setup, install, first UI, tools, safety and connecting a model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -82,6 +82,16 @@ p code,li code,td code{font-size:13.5px;background:var(--gsoft);color:var(--g);b
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--rule)}
 .stats div{font:400 30px/1 Anton,Impact,sans-serif}
 .stats small{display:block;font:500 12.5px Inter,sans-serif;color:var(--mute);margin-top:6px}
+.dl{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--g);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 18px;min-height:48px;margin:6px 10px 6px 0}
+.dl small{font:500 12px "JetBrains Mono",monospace;opacity:.85}
+.dl:hover,.dl:focus-visible{filter:brightness(1.08);outline:2px solid var(--g);outline-offset:2px}
+.dl.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
+.dlcard{border:1px solid var(--rule);background:var(--panel);border-radius:14px;padding:18px 20px;margin:14px 0}
+.dlcard .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.dlcard h2{margin:0;font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+.dlcard .req{font:500 12.5px "JetBrains Mono",monospace;color:var(--mute)}
+.dlcard ol{margin:10px 0 0;padding-left:20px;color:var(--mute)}
+.dlcard li{margin:3px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14.5px;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel)}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -106,6 +116,7 @@ tr:last-child td{border-bottom:0}
   </a>
   <nav class="tabs" aria-label="Sections">
     <a href="#quick-start" data-tab="guides" class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Guides</a>
+    <a href="#downloads" data-tab="downloads"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Downloads</a>
     <a href="#conformance" data-tab="reference"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Reference</a>
     <a href="https://github.com/amit-ksh/openui-connector"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.5 5.5 2.8 5.5 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21"/></svg>GitHub</a>
   </nav>
@@ -118,6 +129,7 @@ tr:last-child td{border-bottom:0}
     <nav id="nav" aria-label="Docs pages">
       <div class="grp">Introduction</div>
       <a href="#quick-start">Quick start</a>
+      <a href="#downloads">Downloads &amp; setup</a>
       <a href="#model">Connect a model</a>
       <div class="grp">Godot</div>
       <a href="#godot-install">Install</a>
@@ -149,11 +161,46 @@ tr:last-child td{border-bottom:0}
     <a href="#blender-install"><span class="lab">[ Blender 4.2+ ]</span><strong>Blender</strong><span>An OpenUI tab in the 3D Viewport sidebar.</span></a>
     <a href="#ps-install"><span class="lab">[ PowerShell 5.1 / 7 ]</span><strong>PowerShell</strong><span>Native WPF windows from one cmdlet.</span></a>
   </div>
+  <p style="margin-top:18px"><a class="dl" href="#downloads"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Get the downloads</a></p>
   <div class="stats">
     <div>59/59<small>Official program fixtures</small></div>
     <div>12/12<small>Interaction fixtures</small></div>
     <div>~1.5 s<small>To first control, live model</small></div>
   </div>
+</article>
+
+<article id="downloads">
+  <div class="crumb">[ Downloads ]</div>
+  <h1>Download and set up</h1>
+  <p class="intro">Pick your platform, download the zip, follow three steps. Every download runs offline first, no API key needed.</p>
+
+  <div class="dlcard">
+    <div class="top"><h2>Godot plugin</h2><span class="req">[ Godot 4.4+ · Windows, macOS, Linux ]</span></div>
+    <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui-godot-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download plugin<small>openui-godot-0.1.0.zip</small></a><a class="dl alt" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui-godot-demo-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Demo project<small>openui-godot-demo-0.1.0.zip</small></a>
+    <ol><li>Unzip and copy the <code>addons/openui/</code> folder into your project folder.</li>
+    <li>Project → Project Settings → Plugins → enable <b>OpenUI</b>.</li>
+    <li>Open the OpenUI dock on the right, keep Offline on, press <b>Send</b>.</li></ol>
+  </div>
+
+  <div class="dlcard">
+    <div class="top"><h2>Blender extension</h2><span class="req">[ Blender 4.2 LTS+ ]</span></div>
+    <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui_blender-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download extension<small>openui_blender-0.1.0.zip</small></a>
+    <ol><li>Edit → Preferences → Get Extensions → menu (top right) → <b>Install from Disk</b>. Pick the zip as is, don't unzip it.</li>
+    <li>Check that <b>OpenUI</b> is enabled.</li>
+    <li>In the 3D Viewport press <b>N</b> → OpenUI tab → <b>Send</b>.</li></ol>
+  </div>
+
+  <div class="dlcard">
+    <div class="top"><h2>PowerShell module</h2><span class="req">[ Windows · PowerShell 5.1 or 7 ]</span></div>
+    <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui-powershell-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download module<small>openui-powershell-0.1.0.zip</small></a>
+    <ol><li>Right-click the zip → Properties → <b>Unblock</b>, then unzip it anywhere.</li>
+    <li>Open PowerShell in that folder and import the module.</li>
+    <li>Open a sample window:</li></ol>
+    <div class="code"><div class="bar">PowerShell<button class="copy" type="button">Copy</button></div><pre><span class="f">Import-Module</span> .\OpenUI\OpenUI.psd1
+<span class="f">Show-OpenUI</span> -Offline -Sample dashboard</pre></div>
+  </div>
+
+  <div class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Next: connect a live model</b><p>Set one key and pick a provider. See <a href="#model">Connect a model</a>. All files and checksums are on the <a href="https://github.com/amit-ksh/openui-connector/releases/latest">releases page</a>.</p></div></div>
 </article>
 
 <article id="model">
@@ -175,6 +222,7 @@ tr:last-child td{border-bottom:0}
   <div class="crumb">[ Godot ]</div>
   <h1>Install in Godot</h1>
   <p class="intro">Pure GDScript. Copy one folder, enable the plugin.</p>
+  <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui-godot-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download plugin<small>openui-godot-0.1.0.zip</small></a>
   <div class="step"><h2><span>01</span>Copy the addon</h2><p>Unzip <code>openui-godot-0.1.0.zip</code> and copy <code>addons/openui/</code> into your project.</p></div>
   <div class="step"><h2><span>02</span>Enable it</h2><p>Project → Project Settings → Plugins → enable <b>OpenUI</b>. The OpenUI dock appears on the right.</p></div>
   <div class="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><b>Just want to see it?</b><p>Open <code>godot/project.godot</code> from the repo and press F5.</p></div></div>
@@ -208,6 +256,7 @@ tr:last-child td{border-bottom:0}
   <div class="crumb">[ Blender ]</div>
   <h1>Install in Blender</h1>
   <p class="intro">A pure Python extension for Blender 4.2 and newer.</p>
+  <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui_blender-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download extension<small>openui_blender-0.1.0.zip</small></a>
   <div class="step"><h2><span>01</span>Install from disk</h2><p>Edit → Preferences → Get Extensions → menu (top right) → Install from Disk → <code>openui_blender-0.1.0.zip</code>.</p></div>
   <div class="step"><h2><span>02</span>Or from a terminal</h2>
     <div class="code"><div class="bar">terminal<button class="copy" type="button">Copy</button></div><pre><span class="f">blender</span> --command extension install-file -r user_default --enable openui_blender-0.1.0.zip</pre></div></div>
@@ -227,6 +276,8 @@ tr:last-child td{border-bottom:0}
   <div class="crumb">[ PowerShell ]</div>
   <h1>Install in PowerShell</h1>
   <p class="intro">Windows PowerShell 5.1 or PowerShell 7. No .NET SDK needed.</p>
+  <a class="dl" href="https://github.com/amit-ksh/openui-connector/releases/latest/download/openui-powershell-0.1.0.zip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download module<small>openui-powershell-0.1.0.zip</small></a>
+  <p>Unblock the zip (right-click → Properties → Unblock), unzip it, then:</p>
   <div class="step"><h2><span>01</span>Import and open a sample</h2>
     <div class="code"><div class="bar">PowerShell<button class="copy" type="button">Copy</button></div><pre><span class="f">Import-Module</span> .\OpenUI\OpenUI.psd1
 <span class="f">Show-OpenUI</span> -Offline -Sample dashboard</pre></div></div>
@@ -307,7 +358,8 @@ tr:last-child td{border-bottom:0}
     for (const el of document.querySelectorAll('article')) el.classList.toggle('on', el.id === id);
     for (const a of links) a.classList.toggle('on', a.getAttribute('href') === '#' + id);
     const ref = ['safety', 'conformance', 'help'].includes(id);
-    for (const t of document.querySelectorAll('.tabs a[data-tab]')) t.classList.toggle('on', (t.dataset.tab === 'reference') === ref);
+    const tab = id === 'downloads' ? 'downloads' : ref ? 'reference' : 'guides';
+    for (const t of document.querySelectorAll('.tabs a[data-tab]')) t.classList.toggle('on', t.dataset.tab === tab);
     const i = pages.indexOf(id), pv = pages[i - 1], nx = pages[i + 1];
     pager.innerHTML = (pv ? `<a href="#${pv}"><small>Previous</small>${title(pv)}</a>` : '') +
                       (nx ? `<a class="nx" href="#${nx}"><small>Next</small>${title(nx)}</a>` : '');
