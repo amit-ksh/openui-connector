@@ -18,12 +18,16 @@ namespace OpenUI.Wpf
     {
         public string Placeholder = "";
         public Brush HintBrush = Brushes.Gray;
+        /// <summary>Rounded background painted by the control itself (the themed template is transparent so the hint stays visible).</summary>
+        public Brush Fill;
+        public double FillRadius;
 
         public HintTextBox() { TextChanged += delegate { InvalidateVisual(); }; }
 
         protected override void OnRender(DrawingContext dc)
         {
             base.OnRender(dc);
+            if (Fill != null) dc.DrawRoundedRectangle(Fill, null, new Rect(0, 0, ActualWidth, ActualHeight), FillRadius, FillRadius);
             if (Text.Length > 0 || Placeholder == "") return;
 #pragma warning disable 618
             FormattedText ft = new FormattedText(Placeholder, CultureInfo.CurrentUICulture, FlowDirection,

@@ -92,7 +92,7 @@ namespace OpenUI.Wpf
                         if (m != null && pos.TryGetValue(m.Key, out rc))
                         {
                             Grid.SetRow(fe, rc[0]); Grid.SetColumn(fe, rc[1]); Grid.SetColumnSpan(fe, rc[2]);
-                            if (m.Key.IndexOf("|line:", StringComparison.Ordinal) < 0) fe.Margin = new Thickness(8, 6, 8, 6);
+                            if (m.Key.IndexOf("|line:", StringComparison.Ordinal) < 0) fe.Margin = c.Theme.Airy ? new Thickness(10, 9, 10, 9) : new Thickness(8, 6, 8, 6);
                         }
                     }
                 });

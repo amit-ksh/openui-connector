@@ -233,7 +233,7 @@ namespace OpenUI.Wpf
                 used.Add(key);
                 string typeName = spec.Node.Get("typeName") as string ?? "_text";
                 string shape = spec.Comp.Shape(spec.Node);
-                FrameworkElement c;
+                FrameworkElement c, fresh = null;
                 existing.TryGetValue(key, out c);
                 if (c != null)
                 {
@@ -257,6 +257,7 @@ namespace OpenUI.Wpf
                     nm.Key = key; nm.TypeName = typeName; nm.Shape = shape; nm.Comp = spec.Comp;
                     c.Tag = nm;
                     parent.Children.Insert(Math.Min(pos, parent.Children.Count), c);
+                    if (Streaming) fresh = c;
                 }
                 else if (pos >= parent.Children.Count || !ReferenceEquals(parent.Children[pos], c))
                 {
@@ -271,6 +272,7 @@ namespace OpenUI.Wpf
                 try { spec.Comp.Update(c, spec.Node, this); }
                 catch (Exception ex) { Faults.Add(typeName + ": " + ex.Message); }
                 finally { Updating--; }
+                if (fresh != null) Motion.Enter(fresh);
             }
             foreach (KeyValuePair<string, FrameworkElement> kv in existing)
                 if (!used.Contains(kv.Key)) Drop(parent, kv.Value);

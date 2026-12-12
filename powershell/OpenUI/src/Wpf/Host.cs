@@ -90,7 +90,7 @@ namespace OpenUI.Wpf
     {
         public Library Lib;
         public string Title = "OpenUI";
-        public string ThemeName = "Auto";
+        public string ThemeName = "Light";
         public ToolBroker Broker;
         public LlmOptions Llm;
         public bool Offline;
@@ -380,18 +380,18 @@ namespace OpenUI.Wpf
 
             DockPanel root = new DockPanel();
             Grid bar = new Grid();
-            bar.Margin = new Thickness(10, 10, 10, 6);
+            bar.Margin = new Thickness(16, 14, 16, 10);
             bar.ColumnDefinitions.Add(new ColumnDefinition());
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             HintTextBox pt = new HintTextBox();
-            theme.StyleInput(pt);
+            theme.StyleInput(pt, true);
             pt.Placeholder = o.Offline ? "Offline: describe what you want (picks a recorded sample)" : "Describe the UI you want, or ask for a change";
-            pt.HintBrush = theme.Muted; pt.FontSize = 14; pt.Padding = new Thickness(8, 6, 8, 6);
+            pt.HintBrush = theme.Muted; pt.FontSize = 14; pt.Padding = new Thickness(16, 8, 16, 8);
             _prompt = pt;
             if (o.Prompt != "") pt.Text = o.Prompt;   // show the prompt that was given
-            _send = new Button(); _send.Content = "Send"; theme.StyleButton(_send, "primary", false); _send.Margin = new Thickness(8, 0, 0, 0);
-            _stop = new Button(); _stop.Content = "Stop"; theme.StyleButton(_stop, "secondary", false); _stop.Margin = new Thickness(8, 0, 0, 0);
+            _send = new Button(); _send.Content = "Send"; theme.StyleButton(_send, "primary", false, true); _send.Margin = new Thickness(8, 0, 0, 0);
+            _stop = new Button(); _stop.Content = "Stop"; theme.StyleButton(_stop, "secondary", false, true); _stop.Margin = new Thickness(8, 0, 0, 0);
             Grid.SetColumn(_send, 1); Grid.SetColumn(_stop, 2);
             bar.Children.Add(pt); bar.Children.Add(_send); bar.Children.Add(_stop);
             DockPanel.SetDock(bar, Dock.Top);
@@ -403,7 +403,7 @@ namespace OpenUI.Wpf
             root.Children.Add(_status);
 
             TabControl tabs = new TabControl();
-            tabs.Margin = new Thickness(10, 0, 10, 0);
+            tabs.Margin = new Thickness(16, 0, 16, 0);
             tabs.Background = theme.Window; tabs.BorderBrush = theme.Line; tabs.Foreground = theme.Text;
             tabs.Style = (Style)theme.ChromeResources["OuiTabControl"];
             tabs.ItemContainerStyle = (Style)theme.ChromeResources["OuiTabItem"];

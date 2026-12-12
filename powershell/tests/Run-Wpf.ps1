@@ -85,6 +85,12 @@ $missing = @($lib.ComponentNames | Where-Object { ($dataOnly -notcontains $_) -a
 Check 'library has 50 components' ($lib.ComponentNames.Count -eq 50) "$($lib.ComponentNames.Count)"
 Check 'every renderable component has a WPF renderer' ($missing.Count -eq 0) ($missing -join ',')
 Check 'themes build' (([OpenUI.Wpf.Theme]::DarkTheme()).Dark -and -not ([OpenUI.Wpf.Theme]::Light()).Dark)
+Check 'Light is the default theme' (-not ([OpenUI.Wpf.Theme]::Create('Light')).Dark -and -not ([OpenUI.Wpf.Theme]::Create('')).Dark -and ([OpenUI.Wpf.Theme]::Create('Dark')).Dark -and (New-Object OpenUI.Wpf.SurfaceOptions).ThemeName -ceq 'Light' -and (Get-Command Show-OpenUI).Parameters['Theme'].Attributes.Where({ $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues -contains 'Dark')
+$lt = [OpenUI.Wpf.Theme]::Light(); $dk = [OpenUI.Wpf.Theme]::DarkTheme()
+function Hexof($b) { $b.Color.ToString() }
+Check 'light palette: grey canvas, white cards, one blue accent, near-black text' ((Hexof $lt.Window) -ceq '#FFEBEDF0' -and (Hexof $lt.Surface) -ceq '#FFFFFFFF' -and (Hexof $lt.Accent) -ceq '#FF2F6BFF' -and (Hexof $lt.Text) -ceq '#FF1D2125' -and (Hexof $lt.Primary) -ceq '#FF1D2125' -and (Hexof $lt.Muted) -ceq '#FF8A9099' -and $lt.CardRadius -eq 16 -and $lt.Airy)
+Check 'dark palette unchanged: dark canvas, blue primary, 8 px cards' ((Hexof $dk.Window) -ceq '#FF16181D' -and (Hexof $dk.Surface) -ceq '#FF1F2229' -and (Hexof $dk.Primary) -ceq (Hexof $dk.Accent) -and $dk.CardRadius -eq 8 -and -not $dk.Airy)
+Check 'animation is off in tests' (-not [OpenUI.Wpf.Motion]::Enabled)
 
 # ---- 2. every sample streamed in chunks ---------------------------------------------------------
 foreach ($name in 'dashboard', 'shop', 'showcase', 'node_tuning', 'process_dashboard') {
@@ -497,18 +503,46 @@ foreach ($tn in 'Light', 'Dark') {
     $mono = @(Find-Controls $dlg ([System.Windows.Controls.TextBlock]) | Where-Object { $_.FontFamily.Source -eq 'Consolas' })
     $box = @(Find-Controls $dlg ([System.Windows.Controls.Border]))[0]
     Check "$tn dialog: title and window brushes" ($dlg.Title -ceq 'Allow this action?' -and (ColorOf $dlg.Background) -ceq (ColorOf $th.Window))
-    Check "$tn dialog: primary button is the accent, cancel is the secondary surface" ((ColorOf $run.Background) -ceq (ColorOf $th.Accent) -and (ColorOf $cancel.Background) -ceq (ColorOf $th.Surface) -and (ColorOf $run.Foreground) -ceq (ColorOf $th.AccentText))
+    Check "$tn dialog: primary button uses the theme primary fill, cancel is the secondary surface" ((ColorOf $run.Background) -ceq (ColorOf $th.Primary) -and (ColorOf $cancel.Background) -ceq (ColorOf $th.Surface) -and (ColorOf $run.Foreground) -ceq (ColorOf $th.PrimaryText))
     Check "$tn dialog: arguments in a themed monospace block" ($mono.Count -eq 1 -and $mono[0].Text.Contains('Tool: stop_process') -and $mono[0].Text.Contains('id = "4242"') -and (ColorOf $box.Background) -ceq (ColorOf $th.Sunk) -and (ColorOf $mono[0].Foreground) -ceq (ColorOf $th.Text))
     Check "$tn dialog: Esc cancels, Enter hits Cancel unless Run it is focused" ($cancel.IsCancel -and $cancel.IsDefault -and -not $run.IsDefault -and -not $run.IsCancel)
     $pr = Show-OpenUI -Source 'root = TextContent("chrome")' -Offscreen -Theme $tn -Title 'chrome'
     $tabs = @([OpenUI.Tests.ChromeProbe]::Tabs($pr))
-    $sel = @($tabs | Where-Object { $_ -like '*|True' })[0]
-    $uns = @($tabs | Where-Object { $_ -like '*|False' })[0]
-    Check "$tn tabs: three flat headers, selected has the accent underline" ($tabs.Count -eq 3 -and $sel -ceq ('UI|' + (ColorOf $th.Accent) + '|' + (ColorOf $th.Text) + '|True')) ($tabs -join ' ; ')
-    Check "$tn tabs: unselected header is muted with no underline" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False')) ($tabs -join ' ; ')
+    $sel = @($tabs | Where-Object { $_ -like '*|True|*' })[0]
+    $uns = @($tabs | Where-Object { $_ -like '*|False|*' })[0]
+    if ($tn -eq 'Dark') {
+        Check "$tn tabs: three flat headers, selected has the accent underline" ($tabs.Count -eq 3 -and $sel -ceq ('UI|' + (ColorOf $th.Accent) + '|' + (ColorOf $th.Text) + '|True|#00FFFFFF')) ($tabs -join ' ; ')
+        Check "$tn tabs: unselected header is muted with no underline" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False|*')) ($tabs -join ' ; ')
+    } else {
+        Check "$tn tabs: segmented control, selected header sits on a white pill" ($tabs.Count -eq 3 -and $sel -ceq ('UI|#00FFFFFF|' + (ColorOf $th.Text) + '|True|' + (ColorOf $th.Surface))) ($tabs -join ' ; ')
+        Check "$tn tabs: unselected header is muted on the track" ($uns -like ('*|#00FFFFFF|' + (ColorOf $th.Muted) + '|False|#00FFFFFF')) ($tabs -join ' ; ')
+    }
     Check "$tn scrollbars use the themed style" ([OpenUI.Tests.ChromeProbe]::HasScrollBarStyle($pr))
     $pr.Close(); [void]$pr.WaitForClose(5000)
 }
+
+# ---- 14. motion (visual only; on for this block, off everywhere else) ------------------------
+[OpenUI.Wpf.Motion]::Enabled = $true
+$tb = New-Object System.Windows.Controls.TextBlock
+$mt = New-Object OpenUI.Wpf.Meta
+[OpenUI.Wpf.Motion]::CountUp($tb, '1,234 MB', $mt)
+Check 'count-up: starts below the final value' ($tb.Text -cne '1,234 MB')
+[void](Pump-Until { $tb.Text -ceq '1,234 MB' } 2000)
+Check 'count-up: ends on the exact text' ($tb.Text -ceq '1,234 MB')
+[OpenUI.Wpf.Motion]::CountUp($tb, '12.5%', $mt)
+[void](Pump-Until { $tb.Text -ceq '12.5%' } 2000)
+Check 'count-up: decimals and suffix survive' ($tb.Text -ceq '12.5%')
+[OpenUI.Wpf.Motion]::CountUp($tb, 'n/a', $mt)
+Check 'count-up: non-numbers are shown as is' ($tb.Text -ceq 'n/a')
+$fe = New-Object System.Windows.Controls.Border
+[OpenUI.Wpf.Motion]::Enter($fe)
+Check 'enter: fades and slides while running' ($fe.RenderTransform -is [System.Windows.Media.TranslateTransform])
+[void](Pump-Until { $fe.RenderTransform.Value.IsIdentity } 2000)
+Check 'enter: settles with no leftover transform and full opacity' ($fe.RenderTransform.Value.IsIdentity -and $fe.Opacity -eq 1)
+[OpenUI.Wpf.Motion]::Enabled = $false
+$fe2 = New-Object System.Windows.Controls.Border
+[OpenUI.Wpf.Motion]::Enter($fe2)
+Check 'motion switch off: nothing animates' ($fe2.RenderTransform.Value.IsIdentity)
 
 Check 'no unhandled dispatcher exceptions' ([OpenUI.Wpf.WpfHost]::UnhandledErrors.Count -eq 0) (([OpenUI.Wpf.WpfHost]::UnhandledErrors) -join ';')
 

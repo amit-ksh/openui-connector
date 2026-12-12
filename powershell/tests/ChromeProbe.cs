@@ -25,7 +25,7 @@ namespace OpenUI.Tests
 
         private static string Col(Brush b) { SolidColorBrush s = b as SolidColorBrush; return s == null ? "-" : s.Color.ToString(); }
 
-        /// <summary>One entry per tab: "Header|border colour|foreground colour|selected".</summary>
+        /// <summary>One entry per tab: "Header|border colour|foreground colour|selected|background".</summary>
         public static string[] Tabs(OpenUIWindow w)
         {
             return WpfHost.Invoke<string[]>(delegate
@@ -38,7 +38,7 @@ namespace OpenUI.Tests
                     TabItem ti = (TabItem)o;
                     ti.ApplyTemplate();
                     Border bd = ti.Template.FindName("bd", ti) as Border;
-                    l.Add(ti.Header + "|" + (bd == null ? "none" : Col(bd.BorderBrush)) + "|" + Col(ti.Foreground) + "|" + ti.IsSelected);
+                    l.Add(ti.Header + "|" + (bd == null ? "none" : Col(bd.BorderBrush)) + "|" + Col(ti.Foreground) + "|" + ti.IsSelected + "|" + (bd == null ? "none" : Col(bd.Background)));
                 }
                 return l.ToArray();
             });

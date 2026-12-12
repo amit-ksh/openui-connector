@@ -51,7 +51,7 @@ function Show-OpenUI {
     With -Wait, return the window handle instead of the result.
 
     .PARAMETER Theme
-    Auto (follows Windows), Light or Dark.
+    Light (default), Dark, or Auto (follows the Windows app theme).
 
     .PARAMETER ReplaySpeed
     Speed factor for recorded streams (default 1).
@@ -93,7 +93,7 @@ function Show-OpenUI {
         [switch]$Wait,
         [switch]$PassThru,
         [string]$Title = 'OpenUI',
-        [ValidateSet('Auto', 'Light', 'Dark')][string]$Theme = 'Auto',
+        [ValidateSet('Auto', 'Light', 'Dark')][string]$Theme = 'Light',
         [double]$ReplaySpeed = 1.0,
         [string[]]$Property,
         [int]$MaxItems = 50,

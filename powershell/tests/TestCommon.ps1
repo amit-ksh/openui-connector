@@ -7,6 +7,7 @@ $script:GoldenDir = Join-Path $script:RepoRoot 'godot\tests\golden'
 
 Import-Module (Join-Path $script:PsRoot 'OpenUI\OpenUI.psd1') -Force
 
+$env:OPENUI_NO_ANIMATION = '1'
 function Initialize-TestHelpers {
     if ('OpenUI.Tests.Conformance' -as [type]) { return }
     $info = Get-OpenUICoreInfo

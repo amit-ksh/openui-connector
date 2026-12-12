@@ -40,8 +40,20 @@ namespace OpenUI.Wpf
 
         public static void SetText(TextBlock t, string s) { if (t.Text != s) t.Text = s; }
 
-        public static double GapOf(object g)
+        public static double GapOf(object g) { return GapOf(g, false); }
+
+        /// <summary>Gap in px; the airy theme opens the larger gaps up (12 / 20 / 28 / 36).</summary>
+        public static double GapOf(object g, bool airy)
         {
+            if (airy)
+                switch (g as string)
+                {
+                    case "none": case "xs": case "s": break;
+                    case "l": return 20;
+                    case "xl": return 28;
+                    case "2xl": return 36;
+                    default: return 12;
+                }
             switch (g as string)
             {
                 case "none": return 0;
@@ -54,11 +66,13 @@ namespace OpenUI.Wpf
             }
         }
 
-        public static void ConfigStack(FlowStack s, OMap p, string defaultDirection)
+        public static void ConfigStack(FlowStack s, OMap p, string defaultDirection) { ConfigStack(s, p, defaultDirection, false); }
+
+        public static void ConfigStack(FlowStack s, OMap p, string defaultDirection, bool airy)
         {
             s.Vertical = RenderCtx.Str(p.Get("direction"), defaultDirection) != "row";
             s.Wrap = p.Get("wrap") is bool && (bool)p.Get("wrap");
-            s.Gap = GapOf(p.Get("gap"));
+            s.Gap = GapOf(p.Get("gap"), airy);
             string al = RenderCtx.Str(p.Get("align"), "stretch");
             s.Align = al == "baseline" ? "start" : al;
             s.Justify = RenderCtx.Str(p.Get("justify"), "start");
@@ -90,6 +104,7 @@ namespace OpenUI.Wpf
                     SetText(t, RenderCtx.Text(n.Get("text")));
                     string v = RenderCtx.Str(n.Get("variant"), "");
                     t.FontWeight = v == "header" ? FontWeights.SemiBold : FontWeights.Normal;
+                    if (ctx.Theme.Airy && v == "header") t.FontSize = 12;
                     t.Foreground = v == "header" ? ctx.Theme.Muted : ctx.Theme.Text;
                     t.TextAlignment = RenderCtx.Is(n.Get("align"), "right") ? TextAlignment.Right : TextAlignment.Left;
                 });
@@ -115,7 +130,7 @@ namespace OpenUI.Wpf
                 {
                     FlowStack s = (FlowStack)el;
                     OMap p = Props(n);
-                    ConfigStack(s, p, "column");
+                    ConfigStack(s, p, "column", c.Theme.Airy);
                     c.SyncChildren(s, p.Get("children"), "c", RenderCtx.FormOf(s));
                 });
 
@@ -139,7 +154,7 @@ namespace OpenUI.Wpf
                         c.Theme.StyleCard(b, variant);
                     }
                     FlowStack s = (FlowStack)b.Child;
-                    ConfigStack(s, p, "column");
+                    ConfigStack(s, p, "column", c.Theme.Airy);
                     c.SyncChildren(s, p.Get("children"), "c", m.Form);
                 });
 
@@ -236,7 +251,7 @@ namespace OpenUI.Wpf
                 delegate(RenderCtx c, OMap n)
                 {
                     Border b = new Border();
-                    b.CornerRadius = new CornerRadius(10); b.Padding = new Thickness(8, 2, 8, 2);
+                    b.CornerRadius = new CornerRadius(c.Theme.Airy ? 12 : 10); b.Padding = c.Theme.Airy ? new Thickness(10, 3, 10, 3) : new Thickness(8, 2, 8, 2);
                     b.HorizontalAlignment = HorizontalAlignment.Left;
                     b.Child = c.Theme.Label("", 12, true, null);
                     return b;
@@ -259,7 +274,7 @@ namespace OpenUI.Wpf
                     while (s.Children.Count < tags.Count)
                     {
                         Border b = new Border();
-                        b.CornerRadius = new CornerRadius(10); b.Padding = new Thickness(8, 2, 8, 2);
+                        b.CornerRadius = new CornerRadius(c.Theme.Airy ? 12 : 10); b.Padding = c.Theme.Airy ? new Thickness(10, 3, 10, 3) : new Thickness(8, 2, 8, 2);
                         b.Child = c.Theme.Label("", 12, true, null);
                         s.Children.Add(b);
                     }
@@ -305,7 +320,7 @@ namespace OpenUI.Wpf
                 {
                     StackPanel sp = new StackPanel();
                     sp.Children.Add(c.Theme.Label("", 12, false, c.Theme.Muted));
-                    sp.Children.Add(c.Theme.Label("", 24, true, null));
+                    sp.Children.Add(c.Theme.Label("", c.Theme.Airy ? 34 : 24, true, null));
                     sp.Children.Add(c.Theme.Label("", 12, true, null));
                     return sp;
                 },
@@ -314,7 +329,9 @@ namespace OpenUI.Wpf
                     StackPanel sp = (StackPanel)el;
                     OMap p = Props(n);
                     SetText((TextBlock)sp.Children[0], RenderCtx.Text(p.Get("label")));
-                    SetText((TextBlock)sp.Children[1], RenderCtx.Text(p.Get("value")));
+                    Meta mm = RenderCtx.MetaOf(sp);
+                    if (mm != null) Motion.CountUp((TextBlock)sp.Children[1], RenderCtx.Text(p.Get("value")), mm);
+                    else SetText((TextBlock)sp.Children[1], RenderCtx.Text(p.Get("value")));
                     TextBlock d = (TextBlock)sp.Children[2];
                     SetText(d, RenderCtx.Text(p.Get("delta")));
                     d.Foreground = c.Theme.Tone(RenderCtx.Str(p.Get("variant"), "neutral"));
@@ -327,7 +344,8 @@ namespace OpenUI.Wpf
                     StackPanel sp = new StackPanel();
                     sp.Children.Add(c.Theme.Label("", 12, false, c.Theme.Muted));
                     ProgressBar pb = new ProgressBar();
-                    pb.Height = 8; pb.Foreground = c.Theme.Accent; pb.Background = c.Theme.Sunk; pb.BorderThickness = new Thickness(0);
+                    pb.Height = c.Theme.Airy ? 6 : 8; pb.Foreground = c.Theme.Accent; pb.Background = c.Theme.Sunk; pb.BorderThickness = new Thickness(0);
+                    if (c.Theme.Airy) { pb.Template = c.Theme.ProgressTemplate; pb.Margin = new Thickness(0, 4, 0, 0); }
                     sp.Children.Add(pb);
                     return sp;
                 },
@@ -363,6 +381,7 @@ namespace OpenUI.Wpf
             if (variant == "neutral") t.Foreground = c.Theme.Text;
             b.Background = c.Theme.ToneBg(variant);
             t.FontSize = size == "sm" ? 11 : size == "lg" ? 14 : 12;
+            if (c.Theme.Airy) t.FontFamily = new FontFamily(c.Theme.MonoFont);
         }
 
         private static readonly Dictionary<string, string> Glyphs = BuildGlyphs();

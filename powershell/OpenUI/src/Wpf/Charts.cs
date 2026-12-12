@@ -133,9 +133,10 @@ namespace OpenUI.Wpf
             double min;
             double step;
             double ymax = NiceMax(Max(stacked, out min), out step);
-            double left = horizontal ? 60 : 44, right = 14, bottom = 26 + (XLabel != "" ? 14 : 0);
+            double left = horizontal ? (Theme.Airy ? 104 : 60) + (YLabel != "" ? 16 : 0) : 44, right = 14, bottom = 26 + (XLabel != "" ? 14 : 0);
             Rect plot = new Rect(left, top, Math.Max(10, W - left - right), Math.Max(10, H - top - bottom));
             Pen grid = new Pen(Theme.Line, 1);
+            if (Theme.Airy) grid.DashStyle = new DashStyle(new double[] { 3, 4 }, 0);
             int n = Labels.Count;
             for (double v = 0; v <= ymax + 1e-9; v += step)
             {
@@ -155,17 +156,23 @@ namespace OpenUI.Wpf
             }
             double band = (horizontal ? plot.Height : plot.Width) / n;
             int sc = Series.Count;
+            int hi = -1;
+            if (sc == 1)
+            {
+                double best = double.MinValue;
+                for (int q = 0; q < n && q < Series[0].Length; q++) if (Series[0][q] > best) { best = Series[0][q]; hi = q; }
+            }
             for (int i = 0; i < n; i++)
             {
                 FormattedText lt = Text(Labels[i], 10.5, Theme.Muted);
-                lt.MaxTextWidth = Math.Max(10, horizontal ? left - 8 : band); lt.MaxLineCount = 1; lt.Trimming = TextTrimming.CharacterEllipsis;
+                lt.MaxTextWidth = Math.Max(10, horizontal ? left - 8 - (YLabel != "" ? 16 : 0) : band); lt.MaxLineCount = 1; lt.Trimming = TextTrimming.CharacterEllipsis;
                 double stackPos = 0;
                 for (int s = 0; s < sc; s++)
                 {
                     double v = i < Series[s].Length ? Math.Max(0, Series[s][i]) : 0;
                     double len = (horizontal ? plot.Width : plot.Height) * v / ymax;
-                    double thick = stacked ? band * 0.62 : band * 0.7 / sc;
-                    double off = stacked ? band * 0.19 : band * 0.15 + s * thick;
+                    double thick = stacked ? band * 0.62 : band * (Theme.Airy ? 0.56 : 0.7) / sc;
+                    double off = stacked ? band * 0.19 : band * (Theme.Airy ? 0.22 : 0.15) + s * thick;
                     Rect r;
                     if (horizontal)
                         r = new Rect(plot.Left + (stacked ? stackPos : 0), plot.Top + i * band + off, len, thick);
@@ -174,11 +181,18 @@ namespace OpenUI.Wpf
                     if (stacked) stackPos += len;
                     if (len > 0)
                     {
-                        dc.DrawRoundedRectangle(SeriesBrush(s), null, r, 2, 2);
+                        Brush fillB = SeriesBrush(s);
+                        double rad = 2;
+                        if (Theme.Airy)
+                        {
+                            rad = Math.Max(2, Math.Min(8, (horizontal ? r.Height : r.Width) / 2));
+                            if (sc == 1 && !stacked) fillB = i == hi ? Theme.BarHigh : Theme.BarBase;
+                        }
+                        dc.DrawRoundedRectangle(fillB, null, r, rad, rad);
                         _hits.Add(new KeyValuePair<Rect, string>(r, Names[s] + " / " + Labels[i] + ": " + Num(v)));
                     }
                 }
-                if (horizontal) dc.DrawText(lt, new Point(4, plot.Top + i * band + band / 2 - lt.Height / 2));
+                if (horizontal) dc.DrawText(lt, new Point(YLabel != "" ? 22 : 4, plot.Top + i * band + band / 2 - lt.Height / 2));
                 else dc.DrawText(lt, new Point(plot.Left + i * band + (band - Math.Min(lt.Width, band)) / 2, plot.Bottom + 4));
             }
             DrawAxisTitles(dc, W, H, plot);
@@ -209,6 +223,7 @@ namespace OpenUI.Wpf
             double left = 44, right = 16, bottom = 26 + (XLabel != "" ? 14 : 0);
             Rect plot = new Rect(left, top, Math.Max(10, W - left - right), Math.Max(10, H - top - bottom));
             Pen grid = new Pen(Theme.Line, 1);
+            if (Theme.Airy) grid.DashStyle = new DashStyle(new double[] { 3, 4 }, 0);
             for (double v = 0; v <= ymax + 1e-9; v += step)
             {
                 double y = plot.Bottom - plot.Height * v / ymax;
@@ -274,12 +289,20 @@ namespace OpenUI.Wpf
                     }
                     fill.Freeze();
                     Color c = Theme.SeriesColor(s); c.A = 56;
-                    dc.DrawGeometry(new SolidColorBrush(c), null, fill);
+                    Brush areaB = new SolidColorBrush(c);
+                    if (Theme.Airy)
+                    {
+                        Color c0 = Theme.SeriesColor(s), c1 = c0; c0.A = 110; c1.A = 0;
+                        areaB = new LinearGradientBrush(c0, c1, 90);
+                    }
+                    dc.DrawGeometry(areaB, null, fill);
                 }
-                dc.DrawGeometry(null, new Pen(color, 2), g);
+                Pen linePen = new Pen(color, Theme.Airy ? 2.5 : 2);
+                if (Theme.Airy) { linePen.LineJoin = PenLineJoin.Round; linePen.StartLineCap = PenLineCap.Round; linePen.EndLineCap = PenLineCap.Round; }
+                dc.DrawGeometry(null, linePen, g);
                 for (int i = 0; i < pts.Count; i++)
                 {
-                    dc.DrawEllipse(Theme.Surface, new Pen(color, 2), pts[i], 3.5, 3.5);
+                    if (!Theme.Airy || i == pts.Count - 1) dc.DrawEllipse(Theme.Surface, new Pen(color, 2), pts[i], 3.5, 3.5);
                     double v = i < Series[s].Length ? Series[s][i] : 0;
                     _hits.Add(new KeyValuePair<Rect, string>(new Rect(pts[i].X - 8, pts[i].Y - 8, 16, 16), Names[s] + " / " + Labels[i] + ": " + Num(v)));
                 }
@@ -306,7 +329,7 @@ namespace OpenUI.Wpf
                 double v = Math.Max(0, values[i]);
                 if (v <= 0) continue;
                 double sweep = sweepTotal * v / total;
-                Geometry g = Wedge(center, r, donut ? r * 0.55 : 0, start, sweep);
+                Geometry g = Wedge(center, r, donut ? r * (Theme.Airy ? 0.68 : 0.55) : 0, start, sweep);
                 dc.DrawGeometry(SeriesBrush(i), new Pen(Theme.Surface, 1.5), g);
                 string name = i < Labels.Count ? Labels[i] : "";
                 _hits.Add(new KeyValuePair<Rect, string>(WedgeBounds(center, r, start, sweep), name + ": " + Num(values[i]) + " (" + Num(100 * v / total) + "%)"));
