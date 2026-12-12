@@ -4,7 +4,7 @@
 
 ## Competition reality
 
-Two strong Blender renderers already exist (`himanshu748/openui-blender`, `Marc-Dvci/blender-lang`). Both claim 59/59 + 12/12 conformance, both have demo films, and one has CI and Blender 4.2 to 5.2 support. A third entry needs a clear difference to be worth a separate submission. Candidate differences:
+Two strong community Blender renderers already exist. Both claim 59/59 + 12/12 conformance, both have demo films, and one has CI and Blender 4.2 to 5.2 support. A third entry needs a clear difference to be worth a separate submission. Candidate differences:
 - "One protocol, two native hosts": the same prompt renders in Godot and Blender from one shared library vocabulary and one test suite.
 - Node-editor-centric UI (Geometry Nodes or shader parameter panels), not sidebar-only.
 - Otherwise ship it as part of the project after the hackathon, not as a competing entry.

@@ -55,7 +55,7 @@ The site leaderboard is not open yet ("The leaderboard opens soon"), so this com
 | Stack | Entries found | Their level | Implication |
 |-------|---------------|-------------|-------------|
 | **Godot** | **None found** (repo and code search) | n/a | **Open field. Godot is on the official stack list. Best fit.** |
-| **Blender** | `himanshu748/openui-blender` (claims 59/59 + 12/12 conformance, 72 s demo); `Marc-Dvci/blender-lang` (59/59 + 12/12, CI, YouTube film, Blender 4.2 to 5.2) | Both strong and already submitted-quality | Crowded. A third Blender entry would need to beat two polished ones. |
+| **Blender** | Two existing community renderers (both report 59/59 + 12/12 conformance; one has CI and supports Blender 4.2 to 5.2) | Both strong and already submitted-quality | Crowded. A third Blender entry would need to beat two polished ones. |
 | **Terminal / TUI** | `NgDG24/openui-tui` (Python, claims 71/71), `Nirikshak01/openui-go` (Go, Bubble Tea), `Nirikshak01/openui-vi` (Python, 59/59), `phileas98/openui-terminal` (TS/Bun), `newtonapple/pi-openui` (TS, 24 stars), `boxxxie/openui_tui` (Elixir), `arjuns-sics/opencode-openui-tui` | Many, several conformant | Very crowded. A PowerShell TUI would likely be judged "terminal, already covered". |
 | Unity | None found | n/a | Open, but no time before Dec 20. Good post-hackathon target. |
 | Others | GPUI (2 entries), Flutter (2), .NET, Rust cores (`wenod/openui-lang`, `FireBird1998/openui-rs`, `voxell-tech/openui-rs`), Telegram, Open WebUI | Various | Rust cores are reusable references (MIT). |
@@ -86,4 +86,4 @@ The requested order is Godot, then Blender, then PowerShell. Recommendation:
 
 ## Naming
 
-"OpenUI Forge" uses the OpenUI name. Community projects commonly do this (`openui-go`, `openui-blender`), so it is low risk, but say "unofficial, not affiliated with Thesys" in the README, as `wenod/openui-lang` does. Suggested repo and addon names: `openui-godot` and `addons/openui/`. These are short, searchable, and match the ecosystem pattern.
+"OpenUI Forge" uses the OpenUI name. Community projects commonly do this (for example `openui-go`), so it is low risk, but say "unofficial, not affiliated with Thesys" in the README, as `wenod/openui-lang` does. Suggested repo and addon names: `openui-godot` and `addons/openui/`. These are short, searchable, and match the ecosystem pattern.

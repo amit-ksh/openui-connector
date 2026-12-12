@@ -40,7 +40,7 @@ You are continuing work on **openui-connector**, a native **OpenUI Lang renderer
 ## Rules and gotchas learned so far
 
 - Pure GDScript only. No GDExtension, C#, or Node at runtime. Nothing under `core/ render/ net/ runtime/` may reference editor-only classes.
-- **Do not copy code from competing entries** (e.g. `himanshu748/openui-blender`, `Marc-Dvci/blender-lang`, `NgDG24/openui-tui`). Porting the MIT reference `thesysdev/openui` is fine, with attribution in `THIRD_PARTY_NOTICES.md`.
+- **Do not copy code from competing entries** (other community renderers in this track). Porting the MIT reference `thesysdev/openui` is fine, with attribution in `THIRD_PARTY_NOTICES.md`.
 - Numbers are always `float` in the core. Never use `str()` on numbers. Use `OUIEcma.number_to_string` and `to_js_string`.
 - JS `Map.set` keeps the original position of a duplicate key, and so does Godot Dictionary assignment. **Don't erase and re-insert.**
 - Never use a Dictionary as a Dictionary key (keys hash by value, and mutation breaks lookup). Use arrays with `is_same`.
