@@ -1,0 +1,12 @@
+{
+  "library": {
+    "root": "Stack",
+    "components": {
+      "Stack": { "signature": "Stack(children: any[])" },
+      "Field": { "signature": "Field(name: string, value?: $binding<number>)", "description": "A field" }
+    },
+    "functions": { "Twice": { "signature": "Twice(n: number) → number", "description": "Doubles" } },
+    "actions": { "Beep": { "signature": "Beep()", "description": "Beeps" } }
+  },
+  "promptOptions": { "bindings": true, "builtinFunctions": false }
+}

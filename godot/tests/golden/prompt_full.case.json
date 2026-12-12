@@ -1,0 +1,42 @@
+{
+  "library": {
+    "id": "demo",
+    "root": "Card",
+    "components": {
+      "Card": { "signature": "Card(children: any[], title?: string)", "description": "A container" },
+      "Text": { "signature": "Text(text: string)" },
+      "Button": { "signature": "Button(label: string, action?: ActionExpression, variant?: \"primary\" | \"secondary\", share?: @OpenUrl | @ToAssistant)", "description": "A clickable button" },
+      "Input": { "signature": "Input(name: string, value?: $binding<string>)", "description": "A text field" },
+      "Select": { "signature": "Select(name: string, items: any[], value?: $binding<string>)" },
+      "Orphan": { "signature": "Orphan(x: number)", "description": "Not in any group" }
+    },
+    "componentGroups": [
+      { "name": "Layout", "components": ["Card", "Text", "Missing", "Card"], "notes": ["- Prefer Card as the root."] },
+      { "name": "Forms", "components": ["Input", "Select", "Button"] }
+    ],
+    "functions": { "Upper": { "signature": "Upper(text: string) → string", "description": "Upper case" } },
+    "actions": { "Beep": { "signature": "Beep(times?: number)", "description": "Plays a sound" } }
+  },
+  "promptOptions": {
+    "preamble": "You build Godot UI panels with openui-lang.",
+    "tools": [
+      "plain_tool",
+      {
+        "name": "get_selection",
+        "description": "Returns the selected nodes",
+        "inputSchema": { "type": "object", "properties": { "limit": { "type": "number" }, "mode": { "type": "string", "enum": ["a", "b"] } }, "required": ["mode"] },
+        "outputSchema": { "type": "object", "properties": { "nodes": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "visible": { "type": "boolean" } }, "required": ["name"] } }, "count": { "type": "integer" } } }
+      },
+      {
+        "name": "ping",
+        "inputSchema": { "type": "object" },
+        "outputSchema": { "type": "string" }
+      }
+    ],
+    "editMode": true,
+    "inlineMode": true,
+    "examples": ["Example A:\n```\nroot = Card([t])\nt = Text(\"hi\")\n```"],
+    "toolExamples": ["Example B:\n```\nd = Query(\"get_selection\", {mode: \"a\"}, {nodes: []})\n```"],
+    "additionalRules": ["Never use emoji.", "Keep titles short."]
+  }
+}

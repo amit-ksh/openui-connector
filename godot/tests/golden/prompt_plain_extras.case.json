@@ -1,0 +1,7 @@
+{
+  "library": {
+    "components": { "Stack": { "signature": "Stack(children: any[])" } },
+    "functions": { "Twice": { "signature": "Twice(n: number) → number", "description": "Doubles" } },
+    "actions": { "Beep": { "signature": "Beep()", "description": "Beeps" } }
+  }
+}

@@ -1,0 +1,10 @@
+# Byte-exact goldens and fixtures: always LF, on every OS.
+* text=auto eol=lf
+*.docx binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
