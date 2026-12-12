@@ -1,0 +1,13 @@
+$open = false
+$when = null
+$range = null
+root = Stack([head, Tabs([layout, charts, content, formTab]), dialog])
+head = Stack([Icon("star"), TextContent("Component showcase", "large-heavy"), Tag("new", Icon("circle-check"), "sm", "success")], "row", "m", "center")
+layout = TabItem("layout", "Layout", [howto, spread, slides])
+howto = Steps([StepsItem("Pick a sample", "Choose **showcase** in the picker."), StepsItem("Press Replay", "Watch the *Controls* appear while the text streams in."), StepsItem("Open the dialog", "Use the button on the Form tab.")])
+spread = Stack([Tag("left", null, "sm", "info"), Tag("middle", null, "sm", "neutral"), Tag("right", null, "sm", "warning")], "row", "m", "center", "between")
+slides = Carousel([[Callout("info", "Page one", "Use the arrows to move.")], [Callout("success", "Page two", "Pages keep their place while streaming.")], [TextContent("Page three")]], "card")
+charts = TabItem("charts", "Charts", [AreaChart(["Mon", "Tue", "Wed", "Thu", "Fri"], [Series("Gold", [12, 19, 8, 15, 22]), Series("Silver", [5, 9, 14, 7, 11])], "natural"), HorizontalBarChart(["Warrior", "Mage", "Rogue"], [Series("Wins", [45, 30, 25]), Series("Losses", [12, 20, 8])]), RadarChart(["Attack", "Defence", "Speed", "Magic", "Luck"], [Series("Ranger", [70, 45, 90, 30, 60]), Series("Knight", [60, 90, 35, 20, 40])])])
+content = TabItem("content", "Content", [MarkDownRenderer("## Notes\nA **bold** claim, some *emphasis* and `inline code`.\n- first item\n- second item\n\n1. step one\n2. step two", "sunk"), CodeBlock("gdscript", "func _ready() -> void:\n\tprint(\"hello\")"), ImageGallery([{src: "res://icon.svg", alt: "Icon", details: "The project icon"}, {src: "res://missing.png", alt: "Missing image"}]), Stack([IconButton("Settings", Icon("settings"), Action([@ToAssistant("Open settings")]), "primary"), IconButton("Search", Icon("search"), Action([@ToAssistant("Search")])), IconButton("Delete", Icon("trash"), Action([@ToAssistant("Delete")]), "tertiary", "small")], "row", "s")])
+formTab = TabItem("form", "Form", [Form("booking", Buttons([Button("Open dialog", Action([@Set($open, true)]), "secondary"), Button("Book", Action([@ToAssistant("Book " + $when)]), "primary")]), [FormControl("Date", DatePicker("when", "single", null, $when)), FormControl("Stay", DatePicker("stay", "range", null, $range))]), TextContent("Picked: " + $when)])
+dialog = Modal("Confirm booking", $open, [TextContent("Book the room for " + $when + "?"), Buttons([Button("Yes", Action([@ToAssistant("Confirmed " + $when), @Set($open, false)]), "primary"), Button("Cancel", Action([@Set($open, false)]), "tertiary")])], "md")

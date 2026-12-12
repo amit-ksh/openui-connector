@@ -1,0 +1,2 @@
+reset = Button("Reset", Action([@Reset($rot, $scale, $tint)]), "secondary")
+apply_row = Buttons([apply, reset])

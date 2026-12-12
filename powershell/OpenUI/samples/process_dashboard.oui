@@ -1,0 +1,10 @@
+$pid = ""
+procs = Query("get_processes", {top: 8}, {count: 0, rows: [{name: "-", id: 0, cpu: 0, memoryMB: 0}]})
+stopIt = Mutation("stop_process", {id: $pid})
+root = Stack([head, kpis, charts, tbl, control, result])
+head = Stack([TextContent("Busiest processes", "large-heavy"), TagBlock(["live data", "PowerShell tools"], "sm")], "row", "m", "center")
+kpis = Stack([Metric("Processes shown", "" + procs.count), Metric("Top by CPU", procs.rows[0].name, "" + procs.rows[0].cpu + " s", "warning"), Metric("Memory in view (MB)", "" + @Sum(procs.rows.memoryMB))], "row", "l")
+charts = Card([CardHeader("Memory by process", "Working set in MB"), BarChart(procs.rows.name, [Series("Memory MB", procs.rows.memoryMB)])])
+tbl = Card([CardHeader("Details"), Table([Col("Process", procs.rows.name), Col("PID", procs.rows.id, "number"), Col("CPU (s)", procs.rows.cpu, "number"), Col("Memory (MB)", procs.rows.memoryMB, "number")])])
+control = Card([CardHeader("Stop a process", "Changes the machine, so you are asked to confirm first."), Form("stop", Buttons([Button("Stop process", Action([@Run(stopIt), @Run(procs)]), "secondary", "destructive"), Button("Refresh", Action([@Run(procs)]), "tertiary")]), [FormControl("Process id", Input("pid", "for example 4242", "number", null, $pid))])])
+result = stopIt.status == "success" ? Callout("success", "Stop process", stopIt.data.message) : (stopIt.status == "error" ? Callout("error", "Stop process failed", stopIt.error) : null)

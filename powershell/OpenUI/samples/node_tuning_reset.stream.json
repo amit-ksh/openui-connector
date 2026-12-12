@@ -1,0 +1,22 @@
+[
+  {"t":0,"text":"reset = "},
+  {"t":39,"text":"Bu"},
+  {"t":75,"text":"tton(\"R"},
+  {"t":104,"text":"eset"},
+  {"t":122,"text":"\","},
+  {"t":161,"text":" Action"},
+  {"t":177,"text":"([@R"},
+  {"t":192,"text":"eset($ro"},
+  {"t":224,"text":"t, $s"},
+  {"t":248,"text":"cale, $"},
+  {"t":288,"text":"tint)]),"},
+  {"t":318,"text":" \"se"},
+  {"t":350,"text":"condary\""},
+  {"t":379,"text":")\napply"},
+  {"t":419,"text":"_row = "},
+  {"t":441,"text":"Buttons("},
+  {"t":465,"text":"[a"},
+  {"t":491,"text":"pply, re"},
+  {"t":521,"text":"set]"},
+  {"t":552,"text":")\n"}
+]

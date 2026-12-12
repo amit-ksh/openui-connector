@@ -20,8 +20,10 @@ foreach ($f in (Get-ChildItem -Path $root -Recurse -Include '*.cs', '*.ps1', '*.
 }
 if ($bad.Count -gt 0) { Write-Host ("FAIL ascii: " + ($bad -join ', ')); $failed++ } else { Write-Host 'ascii OK' }
 
-foreach ($t in 'Run-Conformance.ps1', 'Run-Prompt.ps1', 'Run-Net.ps1') {
-    & $HostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tests\$t")
+foreach ($t in 'Run-Conformance.ps1', 'Run-Prompt.ps1', 'Run-Net.ps1', 'Run-Wpf.ps1') {
+    # WPF needs an STA thread (Run-Wpf.ps1 also re-launches itself with -STA when needed).
+    $sta = @(); if ($t -eq 'Run-Wpf.ps1') { $sta = @('-STA') }
+    & $HostExe -NoProfile @sta -ExecutionPolicy Bypass -File (Join-Path $root "tests\$t")
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $t (exit $LASTEXITCODE)"; $failed++ }
 }
 if ($failed -gt 0) { Write-Host "$failed test script(s) failed"; exit 1 }

@@ -13,7 +13,7 @@ function Initialize-TestHelpers {
     $core = ([OpenUI.Core.Library]).Assembly.Location
     $refs = @($core)
     if ($PSVersionTable.PSEdition -eq 'Desktop') { $refs += @('System.dll', 'System.Core.dll') }
-    else { $refs += @('System.Text.RegularExpressions', 'System.Collections') }
+    else { $refs += @('System.Text.RegularExpressions', 'System.Collections', 'System.Net.HttpListener', 'System.Net.Primitives', 'System.Net.Sockets', 'System.Threading', 'System.Threading.Thread', 'System.Runtime', 'System.IO', 'System.Text.Encoding.Extensions', 'System.Collections.Specialized') }
     $src = @(Get-ChildItem -Path (Join-Path $PSScriptRoot 'src') -Filter '*.cs' | ForEach-Object { $_.FullName })
     Add-Type -Path $src -ReferencedAssemblies $refs -ErrorAction Stop
 }
